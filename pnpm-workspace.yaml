@@ -1,0 +1,32 @@
+allowBuilds:
+  esbuild: true
+  lightningcss: true
+  better-sqlite3: true
+packages:
+  - .
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
+  vite-plus: 1.10.0
+overrides:
+  vite@*: "catalog:"
+permissions:
+  "@tanstack/devtools-vite":
+    skills: true
+  "@tanstack/match-sorter-utils":
+    skills: true
+  "@tanstack/react-router":
+    skills: [migrate-from-react-router, react-router, router-query]
+  "@tanstack/react-start":
+    skills: [react-start]
+  "@tanstack/react-table":
+    skills: [getting-started, table-state]
+  varlock:
+    skills: true
+skills:
+  dirs:
+    - .agent/skills
+    - .agents/skills
+    - .claude/skills
+    - .cursor/skills
+    - .gemini/skills
+    - .github/skills

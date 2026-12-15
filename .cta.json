@@ -1,0 +1,22 @@
+{
+  "bundler": "vite",
+  "projectName": "vantage-suite",
+  "mode": "file-router",
+  "typescript": true,
+  "packageManager": "pnpm",
+  "includeExamples": false,
+  "tailwind": true,
+  "projectPreset": "default",
+  "routerOnly": false,
+  "addOnOptions": {
+    "drizzle": {
+      "database": "postgresql"
+    }
+  },
+  "git": true,
+  "install": false,
+  "intent": true,
+  "version": 1,
+  "framework": "react",
+  "chosenAddOns": ["railway", "drizzle", "form", "shadcn", "table", "better-auth", "tanstack-query"]
+}

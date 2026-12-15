@@ -18,6 +18,7 @@
     "db:studio": "drizzle-kit studio",
     "db:start": "docker compose up -d",
     "db:stop": "docker compose down",
+    "db:seed-admin": "vpx ./scripts/seed-admin.ts",
     "prepare": "vp config"
   },
   "dependencies": {

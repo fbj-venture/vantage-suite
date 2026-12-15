@@ -15,5 +15,15 @@ export const auth = betterAuth({
     // Closed registration: accounts are created by an admin, never self-service.
     disableSignUp: true,
   },
+  // Covers requests through the HTTP handler (/api/auth/*). On by default only in
+  // production, so it is enabled explicitly. In-memory: per process, reset on restart.
+  rateLimit: {
+    enabled: true,
+    window: 60,
+    max: 100,
+    customRules: {
+      "/sign-in/email": { window: 60, max: 5 },
+    },
+  },
   plugins: [admin(), tanstackStartCookies()],
 });

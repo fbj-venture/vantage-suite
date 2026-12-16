@@ -1,18 +1,20 @@
-import { defineConfig, lazyPlugins } from "vite-plus";
-import { devtools } from "@tanstack/devtools-vite";
+import { devtools } from "@tanstack/devtools-vite"
+import { defineConfig, lazyPlugins } from "vite-plus"
 
-import { varlockVitePlugin } from "@varlock/vite-integration";
-import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite"
+import { varlockVitePlugin } from "@varlock/vite-integration"
 
-import viteReact from "@vitejs/plugin-react";
-import tailwindcss from "@tailwindcss/vite";
-import { nitro } from "nitro/vite";
+import tailwindcss from "@tailwindcss/vite"
+import viteReact from "@vitejs/plugin-react"
+import { nitro } from "nitro/vite"
 
 const config = defineConfig({
   staged: {
     "*": "vp check --fix",
   },
-  fmt: {},
+  fmt: {
+    semi: false,
+  },
   lint: {
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     rules: { "vite-plus/prefer-vite-plus-imports": "error" },
@@ -31,6 +33,6 @@ const config = defineConfig({
     port: 3330,
     strictPort: true,
   },
-});
+})
 
-export default config;
+export default config

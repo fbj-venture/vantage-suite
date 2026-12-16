@@ -1,10 +1,10 @@
-import { betterAuth } from "better-auth";
-import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { admin } from "better-auth/plugins";
-import { tanstackStartCookies } from "better-auth/tanstack-start";
-import { ENV } from "varlock/env";
+import { betterAuth } from "better-auth"
+import { drizzleAdapter } from "better-auth/adapters/drizzle"
+import { admin } from "better-auth/plugins"
+import { tanstackStartCookies } from "better-auth/tanstack-start"
+import { ENV } from "varlock/env"
 
-import { db } from "../db/index.ts";
+import { db } from "../db/index.ts"
 
 export const auth = betterAuth({
   baseURL: ENV.BETTER_AUTH_URL,
@@ -26,4 +26,7 @@ export const auth = betterAuth({
     },
   },
   plugins: [admin(), tanstackStartCookies()],
-});
+})
+
+export type Session = typeof auth.$Infer.Session
+export type User = typeof auth.$Infer.Session.user

@@ -1,19 +1,22 @@
-import { LoginForm } from "#/components/login-form.tsx";
-import { getSessionUser } from "#/server/session";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { LoginForm } from "#/components/login-form.tsx"
+import { createFileRoute, redirect } from "@tanstack/react-router"
+import { useUserSignedIn } from "./admin/permissions"
 
 export const Route = createFileRoute("/")({
   // Already signed in: skip the login page.
   beforeLoad: async () => {
-    if (await getSessionUser()) throw redirect({ to: "/dashboard" });
+    const outcome = await useUserSignedIn()
+    outcome.match().with("Success", () => {
+      throw redirect({ to: "/dashboard" })
+    })
   },
   component: Home,
-});
+})
 
 function Home() {
   return (
-    <div className="grid min-h-svh lg:grid-cols-2">
-      <div className="flex flex-col gap-4 p-6 md:p-10">
+    <div className="grid min-h-svh lg:grid-cols-5">
+      <div className="flex flex-col gap-4 p-6 md:p-10 lg:col-span-2">
         <div className="flex justify-center gap-2 md:justify-start">
           <a
             href="https://venturechurch.co.za"
@@ -30,9 +33,9 @@ function Home() {
           </div>
         </div>
       </div>
-      <div className="relative hidden bg-muted lg:block">
+      <div className="relative hidden bg-muted lg:block lg:col-span-3">
         <img src="/login-art.svg" alt="" className="absolute inset-0 h-full w-full object-cover" />
       </div>
     </div>
-  );
+  )
 }

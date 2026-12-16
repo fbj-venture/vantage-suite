@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Layered hills at dusk with five lights, one for each Vantage app">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="oklch(0.16 0.035 265)" />
+      <stop offset="0.55" stop-color="oklch(0.3 0.07 258)" />
+      <stop offset="1" stop-color="oklch(0.4 0.08 250)" />
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="oklch(0.85 0.12 75)" stop-opacity="0.55" />
+      <stop offset="1" stop-color="oklch(0.85 0.12 75)" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect width="1000" height="1400" fill="url(#sky)" />
+  <circle cx="540" cy="700" r="420" fill="url(#glow)" />
+
+  <path d="M0 760 C150 700 250 640 380 690 S600 560 720 640 S900 600 1000 660 V1400 H0Z" fill="oklch(0.3 0.055 258)" />
+  <path d="M0 900 C120 820 230 780 360 830 S560 700 680 790 S900 760 1000 820 V1400 H0Z" fill="oklch(0.25 0.045 260)" />
+  <path d="M0 1040 C140 960 260 930 400 980 S620 870 760 950 S920 930 1000 980 V1400 H0Z" fill="oklch(0.2 0.038 261)" />
+  <path d="M0 1190 C160 1120 300 1100 440 1140 S700 1060 820 1120 S950 1110 1000 1140 V1400 H0Z" fill="oklch(0.155 0.03 262)" />
+
+  <!-- One light per app, using the app accent colours -->
+  <g>
+    <circle cx="380" cy="690" r="22" fill="oklch(0.72 0.145 250)" opacity="0.25" />
+    <circle cx="380" cy="690" r="5" fill="oklch(0.82 0.12 250)" />
+    <circle cx="720" cy="640" r="22" fill="oklch(0.72 0.135 150)" opacity="0.25" />
+    <circle cx="720" cy="640" r="5" fill="oklch(0.82 0.12 150)" />
+    <circle cx="360" cy="830" r="22" fill="oklch(0.72 0.175 5)" opacity="0.25" />
+    <circle cx="360" cy="830" r="5" fill="oklch(0.82 0.13 5)" />
+    <circle cx="680" cy="790" r="22" fill="oklch(0.72 0.15 300)" opacity="0.25" />
+    <circle cx="680" cy="790" r="5" fill="oklch(0.82 0.12 300)" />
+    <circle cx="760" cy="950" r="22" fill="oklch(0.78 0.15 65)" opacity="0.25" />
+    <circle cx="760" cy="950" r="5" fill="oklch(0.86 0.13 65)" />
+  </g>
+</svg>

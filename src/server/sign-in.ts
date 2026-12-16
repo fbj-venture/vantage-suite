@@ -4,7 +4,7 @@ import { APIError } from "better-auth/api";
 import * as v from "valibot";
 
 import { auth } from "#/lib/auth";
-import { blockedFor, clearFailures, recordFailure } from "#/server/rate-limit";
+import { blockedFor, clearFailures, recordFailure } from "./rate-limit";
 
 export const SignInSchema = v.object({
   email: v.pipe(

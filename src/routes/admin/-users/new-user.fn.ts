@@ -45,18 +45,20 @@ export const createUserAccount = createServerFn({ method: "POST" })
 
     if (!verified) {
       try {
-        await auth.api.sendVerificationEmail({
-          body: { email: data.email, callbackURL: "/" },
+        // The reset link doubles as the invitation: it lets them choose a password, and using it
+        // also marks the email verified (see onPasswordReset in lib/auth.ts).
+        await auth.api.requestPasswordReset({
+          body: { email: data.email, redirectTo: "/reset-password" },
           headers,
         })
       } catch (error) {
         // The account exists; only the email failed. Say so, so the admin is not left guessing.
-        console.error("Could not send verification email", error)
+        console.error("Could not send password link email", error)
         return {
           ok: true,
           userId,
           warning:
-            "The account was created, but the verification email could not be sent. They can request a new link by trying to sign in.",
+            "The account was created, but the email could not be sent. They can request a new link from the Forgot your password page.",
         }
       }
     }

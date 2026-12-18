@@ -41,8 +41,8 @@ const initial: NewUserInput = {
 const VERIFICATION_OPTIONS: { value: EmailVerification; title: string; hint: string }[] = [
   {
     value: "send",
-    title: "Ask them to verify their email",
-    hint: "We email them a link and set no password. They cannot sign in until they use it.",
+    title: "Email them a link to choose their own password",
+    hint: "We set no password. Using the link verifies their email, and they cannot sign in until they do.",
   },
   {
     value: "verified",

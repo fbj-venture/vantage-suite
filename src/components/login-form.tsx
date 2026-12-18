@@ -1,5 +1,5 @@
 import { revalidateLogic, useForm } from "@tanstack/react-form"
-import { useRouter } from "@tanstack/react-router"
+import { Link, useRouter } from "@tanstack/react-router"
 import { cn } from "cn"
 import { useState } from "react"
 
@@ -76,9 +76,9 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"form">)
               <Field data-invalid={invalid}>
                 <div className="flex items-center">
                   <FieldLabel htmlFor={field.name}>Password</FieldLabel>
-                  <a href="#" className="ml-auto text-sm underline-offset-4 hover:underline">
-                    Forgot your password?
-                  </a>
+                  <Link to="/forgot-password" className="ml-auto text-sm">
+                    <p className=" text-blue-700 hover:text-blue-600">Forgot your password?</p>
+                  </Link>
                 </div>
                 <Input
                   id={field.name}

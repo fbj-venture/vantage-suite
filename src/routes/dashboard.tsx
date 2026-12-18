@@ -1,4 +1,5 @@
 import { SignOutButton } from "#/components/sign-out-button"
+import { ThemeSwitcher } from "#/components/theme-switcher"
 import {
   Item,
   ItemActions,
@@ -43,7 +44,10 @@ function RouteComponent() {
     <>
       <nav className="flex items-center justify-between p-6 border-b">
         <p>Signed in as {user.email}</p>
-        <SignOutButton />
+        <div className="flex items-center gap-2">
+          <ThemeSwitcher />
+          <SignOutButton />
+        </div>
       </nav>
       <main>
         <div className="w-2xl m-auto my-5">

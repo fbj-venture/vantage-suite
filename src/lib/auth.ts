@@ -9,6 +9,17 @@ import { user as userTable } from "#/db/schema"
 import { sendPasswordResetLink, sendVerificationLink } from "#/server/mailer"
 import { db } from "../db/index.ts"
 
+/**
+ * Whoever asks for a verification link (an admin changing an email, a sign-in attempt) the
+ * person who clicks it always ends up on the dashboard, which shows a "verified" toast. Better
+ * Auth adds `&error=<CODE>` to this address if the link is bad or has expired.
+ */
+function afterVerifyUrl(url: string) {
+  const link = new URL(url)
+  link.searchParams.set("callbackURL", "/dashboard?emailVerified=1")
+  return link.toString()
+}
+
 export const auth = betterAuth({
   baseURL: ENV.BETTER_AUTH_URL,
   secret: ENV.BETTER_AUTH_SECRET,
@@ -41,8 +52,10 @@ export const auth = betterAuth({
   emailVerification: {
     // An unverified user who tries to sign in (right password) is sent a fresh link.
     sendOnSignIn: true,
+    // Using the link signs them in, so they can land on the dashboard.
+    autoSignInAfterVerification: true,
     sendVerificationEmail: async ({ user, url }) => {
-      await sendVerificationLink({ to: user.email, name: user.name, url })
+      await sendVerificationLink({ to: user.email, name: user.name, url: afterVerifyUrl(url) })
     },
   },
   // Covers requests through the HTTP handler (/api/auth/*). On by default only in

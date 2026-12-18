@@ -1,17 +1,17 @@
-import { revalidateLogic, useForm } from "@tanstack/react-form";
-import { useRouter } from "@tanstack/react-router";
-import { cn } from "cn";
-import { useState } from "react";
+import { revalidateLogic, useForm } from "@tanstack/react-form"
+import { useRouter } from "@tanstack/react-router"
+import { cn } from "cn"
+import { useState } from "react"
 
-import type { SignInInput } from "#/server/sign-in";
-import { signIn, SignInSchema } from "#/server/sign-in";
-import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldGroup, FieldLabel, FieldSeparator } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import type { SignInInput } from "#/server/sign-in"
+import { signIn, SignInSchema } from "#/server/sign-in"
+import { Button } from "@/components/ui/button"
+import { Field, FieldError, FieldGroup, FieldLabel, FieldSeparator } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
 
 export function LoginForm({ className, ...props }: React.ComponentProps<"form">) {
-  const router = useRouter();
-  const [serverError, setServerError] = useState<string | null>(null);
+  const router = useRouter()
+  const [serverError, setServerError] = useState<string | null>(null)
 
   const form = useForm({
     defaultValues: { email: "", password: "" } satisfies SignInInput,
@@ -19,15 +19,15 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"form">)
     validationLogic: revalidateLogic({ mode: "submit", modeAfterSubmission: "change" }),
     validators: { onDynamic: SignInSchema },
     onSubmit: async ({ value }) => {
-      setServerError(null);
-      const result = await signIn({ data: value });
+      setServerError(null)
+      const result = await signIn({ data: value })
       if (result.ok) {
-        await router.navigate({ to: "/dashboard" });
-        return;
+        await router.navigate({ to: "/dashboard" })
+        return
       }
-      setServerError(result.error);
+      setServerError(result.error)
     },
-  });
+  })
 
   return (
     <form
@@ -35,9 +35,9 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"form">)
       noValidate
       {...props}
       onSubmit={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        void form.handleSubmit();
+        e.preventDefault()
+        e.stopPropagation()
+        void form.handleSubmit()
       }}
     >
       <FieldGroup>
@@ -49,7 +49,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"form">)
         </div>
         <form.Field name="email">
           {(field) => {
-            const invalid = field.state.meta.isTouched && !field.state.meta.isValid;
+            const invalid = field.state.meta.isTouched && !field.state.meta.isValid
             return (
               <Field data-invalid={invalid}>
                 <FieldLabel htmlFor={field.name}>Email</FieldLabel>
@@ -66,12 +66,12 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"form">)
                 />
                 {invalid && <FieldError errors={field.state.meta.errors} />}
               </Field>
-            );
+            )
           }}
         </form.Field>
         <form.Field name="password">
           {(field) => {
-            const invalid = field.state.meta.isTouched && !field.state.meta.isValid;
+            const invalid = field.state.meta.isTouched && !field.state.meta.isValid
             return (
               <Field data-invalid={invalid}>
                 <div className="flex items-center">
@@ -92,7 +92,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"form">)
                 />
                 {invalid && <FieldError errors={field.state.meta.errors} />}
               </Field>
-            );
+            )
           }}
         </form.Field>
         <Field>
@@ -112,5 +112,5 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"form">)
         <FieldSeparator></FieldSeparator>
       </FieldGroup>
     </form>
-  );
+  )
 }

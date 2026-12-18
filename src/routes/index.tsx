@@ -1,11 +1,11 @@
 import { LoginForm } from "#/components/login-form.tsx"
 import { createFileRoute, redirect } from "@tanstack/react-router"
-import { useUserSignedIn } from "./admin/permissions"
+import { isUserSignedIn } from "../permissions/app-access"
 
 export const Route = createFileRoute("/")({
   // Already signed in: skip the login page.
   beforeLoad: async () => {
-    const outcome = await useUserSignedIn()
+    const outcome = await isUserSignedIn()
     outcome.match().with("Success", () => {
       throw redirect({ to: "/dashboard" })
     })

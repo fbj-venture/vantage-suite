@@ -44,6 +44,11 @@ export function ProfileForm({ user, onDone }: { user: ProfileUser; onDone: () =>
       }
       // Refresh this user's page and the users list.
       await queryClient.invalidateQueries({ queryKey: ["admin"] })
+      if (result.warning) {
+        // Saved, but a follow-up step failed: keep the dialog open so the message is read.
+        setServerError(result.warning)
+        return
+      }
       onDone()
     },
   })
@@ -102,8 +107,9 @@ export function ProfileForm({ user, onDone }: { user: ProfileUser; onDone: () =>
                 ) : (
                   changed && (
                     <FieldDescription>
-                      Changing the email address marks it as unverified, and they must verify it
-                      before they can sign in again.
+                      Changing the email address signs them out everywhere and marks it as
+                      unverified. We email a verification link to the new address, and they must use
+                      it before they can sign in again.
                     </FieldDescription>
                   )
                 )}

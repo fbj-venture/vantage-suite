@@ -33,6 +33,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import { useEffect, useState } from "react"
+import { toast } from "sonner"
 import { getUserApps, isUserSignedIn } from "../permissions/app-access"
 
 // Each app is a card in a wrapping row: 1 across on a phone, 2 on a portrait tablet (md, 768px)
@@ -146,6 +147,13 @@ function applyOrder(entries: AppEntry[], savedOrder: string[]): AppEntry[] {
 }
 
 export const Route = createFileRoute("/dashboard")({
+  // Set by the email verification link: `emailVerified=1`, plus `error=<CODE>` if it failed.
+  validateSearch: (search: Record<string, unknown>): { emailVerified?: 1; error?: string } => ({
+    ...(search.emailVerified === 1 || search.emailVerified === "1"
+      ? { emailVerified: 1 as const }
+      : {}),
+    ...(typeof search.error === "string" ? { error: search.error } : {}),
+  }),
   // Route guard: runs on the server for direct loads and on navigation, before the page renders.
   beforeLoad: async () => {
     // const user = await getSessionUser();
@@ -167,6 +175,23 @@ export const Route = createFileRoute("/dashboard")({
 
 function RouteComponent() {
   const userApps = Route.useLoaderData()
+  const { emailVerified, error } = Route.useSearch()
+  const navigate = Route.useNavigate()
+
+  // Report the result of an email verification link, then tidy the address bar.
+  useEffect(() => {
+    if (!emailVerified && !error) return
+    if (error) {
+      toast.error(
+        error === "TOKEN_EXPIRED"
+          ? "That verification link has expired. Try signing in to get a new one."
+          : "That verification link is not valid. Try signing in to get a new one.",
+      )
+    } else {
+      toast.success("Your email address has been verified.")
+    }
+    void navigate({ search: {}, replace: true })
+  }, [emailVerified, error, navigate])
 
   const { user } = Route.useRouteContext()
   return (

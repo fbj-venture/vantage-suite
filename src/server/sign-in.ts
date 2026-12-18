@@ -59,6 +59,15 @@ export const signIn = createServerFn({ method: "POST" })
       clearFailures(emailKey)
       return { ok: true }
     } catch (error) {
+      // Better Auth only reaches this check after the password has been verified, so saying so
+      // reveals nothing to someone who does not already know the password.
+      if (error instanceof APIError && error.body?.code === "EMAIL_NOT_VERIFIED") {
+        clearFailures(emailKey)
+        return {
+          ok: false,
+          error: "Verify your email address before signing in. We have sent you a new link.",
+        }
+      }
       if (error instanceof APIError) {
         recordFailure(emailKey, WINDOW_MS)
         recordFailure(ipKey, WINDOW_MS)

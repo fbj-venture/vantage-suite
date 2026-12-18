@@ -24,7 +24,7 @@ function Home() {
             className="flex items-center gap-2 font-medium "
           >
             <img src="/church-logo.svg" alt="" className="size-8" />
-            <p className="pt-2 text-blue-950 hover:text-blue-900">Venture Church</p>
+            <p className="pt-2 text-blue-700 hover:text-blue-600">Venture Church</p>
           </a>
         </div>
         <div className="flex flex-1 items-center justify-center">

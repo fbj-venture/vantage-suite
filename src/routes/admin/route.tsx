@@ -3,7 +3,7 @@ import { UserRoundCogIcon } from "lucide-react"
 
 import { ThemeSwitcher } from "#/components/theme-switcher"
 import { UserMenu } from "#/components/user-menu"
-import { useIsAdmin } from "#/hooks/use-admin"
+import { getAdminUser } from "#/permissions/app-access"
 
 // Layout route for everything under /admin. It renders inside the root document, so the
 // root head, stylesheet and theme script all still apply; only what is set here is overridden.
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/admin")({
     meta: [{ title: "Admin | Vantage Suite" }],
   }),
   // Returns the admin user (redirects away if not one), so the layout can show who is signed in.
-  loader: () => useIsAdmin(),
+  loader: () => getAdminUser(),
   component: AdminLayout,
 })
 
@@ -43,7 +43,7 @@ function AdminLayout() {
           </div>
         </nav>
       </header>
-      <main className="m-auto my-7 w-full max-w-4xl px-6">
+      <main className="m-auto my-7 w-full max-w-screen-2xl px-6">
         <Outlet />
       </main>
     </>

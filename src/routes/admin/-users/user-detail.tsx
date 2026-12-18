@@ -1,0 +1,233 @@
+import { useSuspenseQuery } from "@tanstack/react-query"
+import { UserIcon } from "lucide-react"
+
+import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar"
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "#/components/ui/card"
+import { Badge } from "#/components/ui/badge"
+import { appBadgeClass } from "./app-colours"
+import { EditDialog } from "./edit-dialog"
+import { ProfileForm } from "./profile-form"
+import { UsersBreadcrumb } from "./users-breadcrumb"
+import { adminUserQuery } from "./user.queries"
+
+const dateTime = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" })
+const formatDateTime = (value: Date | null | undefined) => (value ? dateTime.format(value) : "")
+
+const PROVIDER_LABELS: Record<string, string> = { credential: "Email and password" }
+
+/** One label/value pair. Empty values render as a muted dash so gaps are visible. */
+function Field({ label, children }: { label: string; children?: React.ReactNode }) {
+  const empty = children === undefined || children === null || children === ""
+  return (
+    <div className="grid grid-cols-[10rem_1fr] items-baseline gap-3 py-2 text-sm">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 [overflow-wrap:anywhere]">
+        {empty ? <span className="text-muted-foreground">-</span> : children}
+      </dd>
+    </div>
+  )
+}
+
+function Section({
+  title,
+  description,
+  action,
+  children,
+}: {
+  title: string
+  description: string
+  action?: React.ReactNode
+  children: React.ReactNode
+}) {
+  return (
+    <Card className="bg-card/50">
+      <CardHeader>
+        <CardTitle className="font-display">{title}</CardTitle>
+        <CardDescription>{description}</CardDescription>
+        {action && <CardAction>{action}</CardAction>}
+      </CardHeader>
+      <CardContent>
+        <dl className="divide-y">{children}</dl>
+      </CardContent>
+    </Card>
+  )
+}
+
+export function UserDetail({ userId }: { userId: string }) {
+  const { data } = useSuspenseQuery(adminUserQuery(userId))
+  // The route loader throws notFound() before this renders without data.
+  if (!data) return null
+
+  const { user, permissions, accounts, sessions, lastSignIn } = data
+
+  const banActive =
+    user.banned === true && (user.banExpires === null || user.banExpires.getTime() > Date.now())
+
+  const apps = [
+    { name: "People", levels: permissions.people },
+    { name: "Serving", levels: permissions.serving },
+    { name: "Groups", levels: permissions.groups },
+    { name: "Shepherding", levels: permissions.shepherding },
+    { name: "Calendar", levels: permissions.calendar },
+  ]
+
+  return (
+    <div className="flex flex-col gap-6">
+      <UsersBreadcrumb current={user.name} />
+
+      <header className="flex items-center gap-4">
+        <Avatar className="size-14">
+          {user.image && <AvatarImage src={user.image} alt="" />}
+          <AvatarFallback>
+            <UserIcon className="size-6" />
+          </AvatarFallback>
+        </Avatar>
+        <div className="min-w-0">
+          <h1 className="font-display truncate text-2xl font-bold">{user.name}</h1>
+          <p className="truncate text-sm text-muted-foreground">{user.email}</p>
+        </div>
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+          <Badge variant="secondary">{user.role ?? "user"}</Badge>
+          {banActive && <Badge variant="destructive">Banned</Badge>}
+        </div>
+      </header>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Section
+          title="Profile"
+          description="Who this person is in the system, and their role."
+          action={
+            <EditDialog
+              label="Edit profile"
+              title="Edit profile"
+              description="Change this user's name, email address and role. Admins can manage every user and all permissions."
+            >
+              {({ close }) => <ProfileForm user={user} onDone={close} />}
+            </EditDialog>
+          }
+        >
+          <Field label="Name">{user.name}</Field>
+          <Field label="Email">{user.email}</Field>
+          <Field label="Email verified">
+            <Badge variant={user.emailVerified ? "outline" : "secondary"}>
+              {user.emailVerified ? "Verified" : "Unverified"}
+            </Badge>
+          </Field>
+          <Field label="Role">
+            <Badge variant="secondary">{user.role ?? "user"}</Badge>
+          </Field>
+          <Field label="Admin access">{user.role === "admin" ? "Yes" : "No"}</Field>
+          <Field label="User ID">
+            <code>{user.id}</code>
+          </Field>
+        </Section>
+
+        <Section
+          title="App permissions"
+          description="Which applications they can open, and at what level."
+          action={
+            <EditDialog
+              label="Edit app permissions"
+              title="Edit app permissions"
+              description="Set the access level this user has in each application."
+            />
+          }
+        >
+          {apps.map(({ name, levels }) => (
+            <Field key={name} label={name}>
+              {levels.length === 0 ? (
+                <span className="text-muted-foreground">No access</span>
+              ) : (
+                <span className="flex flex-wrap items-center gap-2">
+                  <Badge className={appBadgeClass(name)}>{name}</Badge>
+                  <span className="text-muted-foreground">{levels.join(", ")}</span>
+                </span>
+              )}
+            </Field>
+          ))}
+        </Section>
+
+        <Section
+          title="Ban"
+          description="Whether this person is currently blocked from signing in."
+          action={
+            <EditDialog
+              label="Manage ban"
+              title="Manage ban"
+              description="Ban or unban this user, with a reason and an optional expiry date."
+            />
+          }
+        >
+          <Field label="Banned">
+            <Badge variant={banActive ? "destructive" : "outline"}>
+              {banActive ? "Banned" : "Not banned"}
+            </Badge>
+          </Field>
+          <Field label="Reason">{user.banReason}</Field>
+          <Field label="Expires">
+            {user.banned ? (user.banExpires ? formatDateTime(user.banExpires) : "Never") : null}
+          </Field>
+        </Section>
+
+        <Section
+          title="Sign-in and security"
+          description="How they sign in, and where they are signed in now."
+          action={
+            <EditDialog
+              label="Security actions"
+              title="Security actions"
+              description="Reset the password or sign this user out everywhere."
+            />
+          }
+        >
+          <Field label="Last sign-in">
+            {lastSignIn ? formatDateTime(lastSignIn) : "No recent sign-in on record"}
+          </Field>
+          <Field label="Sign-in methods">
+            {accounts.length === 0
+              ? null
+              : accounts.map((a) => PROVIDER_LABELS[a.providerId] ?? a.providerId).join(", ")}
+          </Field>
+          <Field label="Active sessions">
+            {sessions.length === 0 ? (
+              "None"
+            ) : (
+              <ul className="flex flex-col gap-2">
+                {sessions.map((s) => (
+                  <li key={s.id} className="rounded-md border p-2">
+                    <p>Signed in {formatDateTime(s.createdAt)}</p>
+                    <p className="text-xs text-muted-foreground">
+                      Expires {formatDateTime(s.expiresAt)}
+                      {s.ipAddress ? ` - ${s.ipAddress}` : ""}
+                      {s.impersonatedBy ? " - impersonated" : ""}
+                    </p>
+                    {s.userAgent && (
+                      <p className="truncate text-xs text-muted-foreground" title={s.userAgent}>
+                        {s.userAgent}
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Field>
+        </Section>
+
+        <Section
+          title="Account history"
+          description="When this account was created and last changed."
+        >
+          <Field label="Created">{formatDateTime(user.createdAt)}</Field>
+          <Field label="Last updated">{formatDateTime(user.updatedAt)}</Field>
+        </Section>
+      </div>
+    </div>
+  )
+}

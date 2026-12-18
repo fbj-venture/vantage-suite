@@ -15,6 +15,20 @@
       "when": 1797584917395,
       "tag": "0001_eager_ma_gnuci",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797597304672,
+      "tag": "0002_premium_vindicator",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797610744040,
+      "tag": "0003_next_hellion",
+      "breakpoints": true
     }
   ]
 }

@@ -7,6 +7,7 @@
     "#/*": "./src/*"
   },
   "scripts": {
+    "email:dev": "email dev --dir src/email/templates --port 3010",
     "dev": "vp dev --port 3000",
     "generate-routes": "vp build",
     "build": "vp build",
@@ -55,6 +56,8 @@
     "radix-ui": "^1.8.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-email": "^6.11.21",
+    "resend": "^6.48.0",
     "tailwind-merge": "^3.7.3",
     "tailwindcss": "^4.3.5",
     "tw-animate-css": "^1.5.0",

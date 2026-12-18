@@ -1,4 +1,4 @@
-import { MoreHorizontalIcon, VenetianMaskIcon } from "lucide-react"
+import { MailIcon, MoreHorizontalIcon, VenetianMaskIcon } from "lucide-react"
 import { useState } from "react"
 
 import { Button } from "#/components/ui/button"
@@ -9,17 +9,43 @@ import {
   DropdownMenuTrigger,
 } from "#/components/ui/dropdown-menu"
 import { ImpersonateDialog } from "./impersonate-dialog"
+import { sendPasswordLink } from "./send-password-link.fn"
 import type { AdminUser } from "./users.fn"
 
-/** The "..." menu at the end of a table row. For now its only action is Impersonate. */
+/** The "..." menu at the end of a table row: email a password link, impersonate. */
 export function RowActions({ user }: { user: AdminUser }) {
   const [confirming, setConfirming] = useState(false)
+  const [notice, setNotice] = useState<{ text: string; failed: boolean } | null>(null)
+
+  async function emailLink() {
+    setNotice({ text: "Sending…", failed: false })
+    try {
+      const result = await sendPasswordLink({ data: { userId: user.id } })
+      setNotice(
+        result.ok
+          ? { text: `Link sent to ${result.email}`, failed: false }
+          : { text: result.error, failed: true },
+      )
+    } catch {
+      setNotice({ text: "The email could not be sent.", failed: true })
+    }
+    // Leave failures up until the next try; clear the success message after a few seconds.
+    setTimeout(() => setNotice((current) => (current?.failed ? current : null)), 5000)
+  }
 
   // Better Auth does not allow impersonating admins, so don't offer it.
   const isAdmin = user.role === "admin"
 
   return (
-    <>
+    <div className="flex items-center justify-end gap-2">
+      {notice && (
+        <span
+          role="status"
+          className={`max-w-48 text-xs ${notice.failed ? "text-destructive" : "text-muted-foreground"}`}
+        >
+          {notice.text}
+        </span>
+      )}
       {/* Not modal, so the page is not left unclickable when the dialog opens from this menu. */}
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
@@ -28,6 +54,10 @@ export function RowActions({ user }: { user: AdminUser }) {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          <DropdownMenuItem onSelect={() => void emailLink()}>
+            <MailIcon />
+            Email a password link
+          </DropdownMenuItem>
           <DropdownMenuItem
             disabled={isAdmin}
             title={isAdmin ? "Admins cannot be impersonated" : undefined}
@@ -41,6 +71,6 @@ export function RowActions({ user }: { user: AdminUser }) {
 
       {/* Lives beside the menu, not inside it, because the menu unmounts its items when it closes. */}
       <ImpersonateDialog user={user} open={confirming} onOpenChange={setConfirming} />
-    </>
+    </div>
   )
 }

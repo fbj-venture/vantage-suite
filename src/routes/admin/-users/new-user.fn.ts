@@ -4,6 +4,7 @@ import { APIError } from "better-auth/api"
 
 import { auth } from "#/lib/auth"
 import { requireAdmin } from "#/server/require-admin"
+import { emailPasswordLink } from "#/server/password-link"
 import { NewUserSchema } from "./schemas/new-user"
 
 export type CreateUserResult =
@@ -44,21 +45,15 @@ export const createUserAccount = createServerFn({ method: "POST" })
     }
 
     if (!verified) {
-      try {
-        // The reset link doubles as the invitation: it lets them choose a password, and using it
-        // also marks the email verified (see onPasswordReset in lib/auth.ts).
-        await auth.api.requestPasswordReset({
-          body: { email: data.email, redirectTo: "/reset-password" },
-          headers,
-        })
-      } catch (error) {
+      // The reset link doubles as the invitation: it lets them choose a password, and using it
+      // also marks the email verified (see onPasswordReset in lib/auth.ts).
+      const sent = await emailPasswordLink(data.email, headers)
+      if (!sent.ok) {
         // The account exists; only the email failed. Say so, so the admin is not left guessing.
-        console.error("Could not send password link email", error)
         return {
           ok: true,
           userId,
-          warning:
-            "The account was created, but the email could not be sent. They can request a new link from the Forgot your password page.",
+          warning: `The account was created, but the invitation email could not be sent (${sent.error}). Send it again from the "..." menu on the Users list, or they can use "Forgot your password?".`,
         }
       }
     }

@@ -4,6 +4,8 @@ import { APIError } from "better-auth/api"
 import * as v from "valibot"
 
 import { auth } from "#/lib/auth"
+import { emailPasswordLink } from "./password-link"
+import { getSessionUser } from "./session"
 import { PasswordSchema } from "#/lib/validators/password"
 import { blockedFor, recordFailure } from "./rate-limit"
 
@@ -110,3 +112,31 @@ export const resetPassword = createServerFn({ method: "POST" })
       return { ok: false, error: "Something went wrong. Please try again." }
     }
   })
+
+export type SendMyPasswordLinkResult = { ok: true; email: string } | { ok: false; error: string }
+
+/**
+ * Emails the signed-in user a link to choose a new password ("change my password"). The address
+ * is the one on their session, never one from the request. Unlike the public form, this tells the
+ * user when the email could not be sent, since they are known and asking for themselves.
+ */
+export const sendMyPasswordLink = createServerFn({ method: "POST" }).handler(
+  async (): Promise<SendMyPasswordLinkResult> => {
+    const me = await getSessionUser()
+    if (!me) return { ok: false, error: "You are not signed in." }
+
+    // Same limit as the public form, so the menu item can't be used to flood an inbox.
+    const emailKey = `reset:email:${me.email.toLowerCase()}`
+    const wait = blockedFor(emailKey, MAX_REQUESTS_PER_EMAIL)
+    if (wait > 0) {
+      return {
+        ok: false,
+        error: `Too many requests. Try again in ${Math.ceil(wait / 60)} minute(s).`,
+      }
+    }
+    recordFailure(emailKey, WINDOW_MS)
+
+    const result = await emailPasswordLink(me.email, getRequestHeaders())
+    return result.ok ? { ok: true, email: me.email } : result
+  },
+)

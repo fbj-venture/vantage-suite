@@ -26,7 +26,7 @@ export const auth = betterAuth({
     // "Forgot password", and also how a user created without one chooses their first. The link
     // is valid for an hour (the default) and works once.
     sendResetPassword: async ({ user, url }) => {
-      await sendPasswordResetLink({ to: user.email, url })
+      await sendPasswordResetLink({ to: user.email, name: user.name, url })
     },
     // Changing a password signs it out everywhere else.
     revokeSessionsOnPasswordReset: true,
@@ -42,7 +42,7 @@ export const auth = betterAuth({
     // An unverified user who tries to sign in (right password) is sent a fresh link.
     sendOnSignIn: true,
     sendVerificationEmail: async ({ user, url }) => {
-      await sendVerificationLink({ to: user.email, url })
+      await sendVerificationLink({ to: user.email, name: user.name, url })
     },
   },
   // Covers requests through the HTTP handler (/api/auth/*). On by default only in

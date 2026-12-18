@@ -1,5 +1,6 @@
 import { revalidateLogic, useForm } from "@tanstack/react-form"
 import { createFileRoute, Link } from "@tanstack/react-router"
+import { ArrowLeftIcon } from "lucide-react"
 import { useState } from "react"
 
 import { AuthPage } from "#/components/auth-page"
@@ -16,6 +17,18 @@ export const Route = createFileRoute("/forgot-password")({
   head: () => ({ meta: [{ title: "Forgot password | Vantage Suite" }] }),
   component: ForgotPassword,
 })
+
+function BackToSignIn() {
+  return (
+    <Link
+      to="/"
+      className="inline-flex items-center gap-1.5 self-start text-sm underline-offset-4 hover:underline pt-2"
+    >
+      <ArrowLeftIcon className="size-4" />
+      Back to sign in
+    </Link>
+  )
+}
 
 function ForgotPassword() {
   const [sentTo, setSentTo] = useState<string | null>(null)
@@ -43,9 +56,7 @@ function ForgotPassword() {
           If there is an account for <strong className="text-foreground">{sentTo}</strong>, we have
           sent a link for choosing a password. It works once and expires in an hour.
         </p>
-        <Button variant="outline" asChild>
-          <Link to="/">Back to sign in</Link>
-        </Button>
+        <BackToSignIn />
       </AuthPage>
     )
   }
@@ -99,9 +110,7 @@ function ForgotPassword() {
                 </Button>
               )}
             </form.Subscribe>
-            <Button variant="ghost" asChild>
-              <Link to="/">Back to sign in</Link>
-            </Button>
+            <BackToSignIn />
           </Field>
         </FieldGroup>
       </form>

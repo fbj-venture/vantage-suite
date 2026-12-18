@@ -9,7 +9,7 @@ import {
   ItemTitle,
 } from "@/components/ui/item"
 import { createFileRoute, Link, redirect } from "@tanstack/react-router"
-import { ChevronRightIcon, UserRoundCogIcon } from "lucide-react"
+import { ChevronRightIcon, UserRoundCogIcon, UsersIcon } from "lucide-react"
 import { getUserApps, isUserSignedIn } from "../permissions/app-access"
 
 export const Route = createFileRoute("/dashboard")({
@@ -50,17 +50,38 @@ function RouteComponent() {
         </div>
       </nav>
       <main>
-        <div className="w-2xl m-auto my-5">
+        <div className="w-2xl m-auto my-7 flex flex-col gap-3">
           {userApps.admin && (
             <Link to="/admin">
               <Item variant="outline">
                 <ItemMedia variant="icon">
-                  <UserRoundCogIcon className="size-5" />
+                  <UserRoundCogIcon className="size-5 text-app-admin" />
                 </ItemMedia>
                 <ItemContent>
-                  <ItemTitle>Admin</ItemTitle>
+                  <ItemTitle className="text-app-admin">Admin</ItemTitle>
                   <ItemDescription>
-                    <p>Manage users accounts and their permissions</p>
+                    <p>
+                      Manage users accounts, which applications in the suite they may access, and
+                      what they may do in them.
+                    </p>
+                  </ItemDescription>
+                </ItemContent>
+                <ItemActions>
+                  <ChevronRightIcon className="size-4" />
+                </ItemActions>
+              </Item>
+            </Link>
+          )}
+          {userApps.people && (
+            <Link to="/people">
+              <Item variant="outline">
+                <ItemMedia variant="icon">
+                  <UsersIcon className="size-5 text-app-people" />
+                </ItemMedia>
+                <ItemContent>
+                  <ItemTitle className="text-app-people">People</ItemTitle>
+                  <ItemDescription>
+                    <p>The list of everybody that the system knows about and their details.</p>
                   </ItemDescription>
                 </ItemContent>
                 <ItemActions>

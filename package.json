@@ -24,6 +24,8 @@
   "dependencies": {
     "@casl/ability": "^7.1.4",
     "@faker-js/faker": "^10.6.0",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource-variable/sora": "^5.3.1",
     "@judgeknot/outcomes": "^0.2.2",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/match-sorter-utils": "9.2.6",

@@ -1,0 +1,1 @@
+ALTER TABLE "auth"."user_permissions" ALTER COLUMN "people" SET DATA TYPE "public"."people_permissions"[] USING "people"::text::"public"."people_permissions"[];

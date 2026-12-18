@@ -1,11 +1,11 @@
 import { LoginForm } from "#/components/login-form.tsx"
 import { createFileRoute, redirect } from "@tanstack/react-router"
-import { useUserSignedIn } from "./admin/permissions"
+import { isUserSignedIn } from "../permissions/app-access"
 
 export const Route = createFileRoute("/")({
   // Already signed in: skip the login page.
   beforeLoad: async () => {
-    const outcome = await useUserSignedIn()
+    const outcome = await isUserSignedIn()
     outcome.match().with("Success", () => {
       throw redirect({ to: "/dashboard" })
     })
@@ -24,7 +24,7 @@ function Home() {
             className="flex items-center gap-2 font-medium "
           >
             <img src="/church-logo.svg" alt="" className="size-8" />
-            <p className="pt-2 text-blue-950 hover:text-blue-900">Venture Church</p>
+            <p className="pt-2 text-blue-700 hover:text-blue-600">Venture Church</p>
           </a>
         </div>
         <div className="flex flex-1 items-center justify-center">

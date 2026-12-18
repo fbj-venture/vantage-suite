@@ -1,6 +1,6 @@
-import "varlock/auto-load";
-import { defineConfig } from "drizzle-kit";
-import { ENV } from "varlock/env";
+import "varlock/auto-load"
+import { defineConfig } from "drizzle-kit"
+import { ENV } from "varlock/env"
 
 export default defineConfig({
   out: "./drizzle",
@@ -9,4 +9,4 @@ export default defineConfig({
   dbCredentials: {
     url: ENV.DATABASE_URL,
   },
-});
+})

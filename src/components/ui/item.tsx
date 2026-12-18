@@ -34,7 +34,7 @@ const itemVariants = cva(
       variant: {
         default: "bg-card/60",
         outline:
-          "border-border bg-card/10 hover:bg-card/20 text-card-foreground/80 hover:text-card-foreground",
+          "border-border bg-card/10 hover:bg-card/30 text-card-foreground/80 hover:text-card-foreground",
         muted: "bg-muted/50",
       },
       size: {

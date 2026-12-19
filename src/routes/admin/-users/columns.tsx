@@ -19,6 +19,7 @@ import {
 import { Badge } from "#/components/ui/badge"
 import { appBadgeClass } from "./app-colours"
 import { RowActions } from "./row-actions"
+import { isInactive } from "./user-status"
 import type { AdminUser } from "./users.fn"
 
 // Module scope so the references stay stable between renders.
@@ -40,9 +41,6 @@ export const features = tableFeatures({
 })
 
 const helper = createColumnHelper<typeof features, AdminUser>()
-
-const isBanned = (user: AdminUser) =>
-  user.banned === true && (user.banExpires === null || user.banExpires.getTime() > Date.now())
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" })
 const formatDate = (value: Date | null | undefined) => (value ? dateFormat.format(value) : "")
@@ -98,10 +96,10 @@ export const columns = helper.columns([
         </div>
       ),
   }),
-  // True while a ban is in force: flagged banned, and either permanent or not yet expired.
-  helper.accessor((row) => isBanned(row), {
-    id: "banned",
-    header: "Banned",
+  // True unless the user has been made inactive (Better Auth's ban).
+  helper.accessor((row) => !isInactive(row), {
+    id: "active",
+    header: "Active",
     sortFn: "basic",
     // Display-only: not focusable and ignores clicks, so it can never be toggled.
     cell: ({ row, getValue }) => (
@@ -110,8 +108,8 @@ export const columns = helper.columns([
         checked={getValue()}
         readOnly
         tabIndex={-1}
-        aria-label={`${row.original.name} is ${getValue() ? "banned" : "not banned"}`}
-        className="pointer-events-none size-4 accent-destructive"
+        aria-label={`${row.original.name} is ${getValue() ? "active" : "inactive"}`}
+        className="pointer-events-none size-4 accent-primary"
       />
     ),
   }),

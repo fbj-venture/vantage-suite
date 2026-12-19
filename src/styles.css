@@ -211,6 +211,21 @@ a:hover {
   color: var(--link-hover);
 }
 
+/*
+ * The signed-out pages (sign in, forgot and reset password) use the blue of the Login button as
+ * their primary colour, so their buttons and links match it. Scoped to these pages: the rest of
+ * the suite keeps the navy primary. The links are redefined here because --link is resolved on
+ * :root, where it still points at the navy.
+ */
+.entry-theme {
+  --primary: var(--color-blue-800);
+  --primary-foreground: var(--color-blue-50);
+  --ring: var(--color-blue-700);
+  --link: var(--primary);
+  --link-hover: var(--color-blue-700);
+  --link-underline: color-mix(in oklab, var(--primary) 40%, transparent);
+}
+
 code {
   font-size: 0.9em;
   border: 1px solid var(--line);

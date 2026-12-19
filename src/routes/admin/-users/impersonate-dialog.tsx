@@ -15,6 +15,7 @@ import {
 import { FieldError } from "#/components/ui/field"
 import { appBadgeClass } from "./app-colours"
 import { startImpersonation } from "./start-impersonation"
+import { isInactive } from "./user-status"
 import type { AdminUser } from "./users.fn"
 
 function Detail({ label, children }: { label: string; children: React.ReactNode }) {
@@ -41,7 +42,7 @@ export function ImpersonateDialog({
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const banned = user.banned === true
+  const inactive = isInactive(user)
 
   async function confirm() {
     setPending(true)
@@ -92,8 +93,8 @@ export function ImpersonateDialog({
             )}
           </Detail>
           <Detail label="Status">
-            <Badge variant={banned ? "destructive" : "outline"}>
-              {banned ? "Banned" : "Not banned"}
+            <Badge variant={inactive ? "destructive" : "outline"}>
+              {inactive ? "Inactive" : "Active"}
             </Badge>
           </Detail>
         </dl>

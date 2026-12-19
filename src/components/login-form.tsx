@@ -42,7 +42,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"form">)
     >
       <FieldGroup>
         <div className="flex flex-col items-center gap-1 text-center">
-          <h1 className="text-4xl mb-4 font-bold text-blue-800">Vantage Login</h1>
+          <h1 className="text-4xl mb-4 font-bold text-blue-600">Vantage Login</h1>
           <p className="text-sm text-muted-foreground">
             Please enter your email and password to login
           </p>
@@ -77,7 +77,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"form">)
                 <div className="flex items-center">
                   <FieldLabel htmlFor={field.name}>Password</FieldLabel>
                   <Link to="/forgot-password" className="ml-auto text-sm">
-                    <p className=" text-blue-700 hover:text-blue-600">Forgot your password?</p>
+                    <p className=" text-blue-600 hover:text-blue-500">Forgot your password?</p>
                   </Link>
                 </div>
                 <Input
@@ -99,11 +99,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"form">)
           {serverError && <FieldError>{serverError}</FieldError>}
           <form.Subscribe selector={(state) => state.isSubmitting}>
             {(isSubmitting) => (
-              <Button
-                className="bg-blue-800 hover:bg-blue-700 text-blue-50"
-                type="submit"
-                disabled={isSubmitting}
-              >
+              <Button type="submit" disabled={isSubmitting}>
                 {isSubmitting ? "Signing in…" : "Login"}
               </Button>
             )}

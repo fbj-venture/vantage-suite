@@ -68,10 +68,19 @@ export const signIn = createServerFn({ method: "POST" })
           error: "Verify your email address before signing in. We have sent you a new link.",
         }
       }
+      // An inactive account is a ban in Better Auth. It is thrown while the session is created,
+      // after the password has been verified, so this too is only shown to someone who knows it.
+      if (error instanceof APIError && error.body?.code === "BANNED_USER") {
+        clearFailures(emailKey)
+        return {
+          ok: false,
+          error: "Your account is inactive. Contact an administrator to have it reactivated.",
+        }
+      }
       if (error instanceof APIError) {
         recordFailure(emailKey, WINDOW_MS)
         recordFailure(ipKey, WINDOW_MS)
-        // Same message for unknown email, wrong password and banned users, so the
+        // Same message for unknown email and wrong password, so the
         // response never reveals which accounts exist.
         return { ok: false, error: "Invalid email or password" }
       }

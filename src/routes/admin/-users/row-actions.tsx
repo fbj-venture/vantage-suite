@@ -1,4 +1,10 @@
-import { MailIcon, MoreHorizontalIcon, VenetianMaskIcon } from "lucide-react"
+import {
+  MailIcon,
+  MoreHorizontalIcon,
+  UserCheckIcon,
+  UserXIcon,
+  VenetianMaskIcon,
+} from "lucide-react"
 import { useState } from "react"
 
 import { Button } from "#/components/ui/button"
@@ -8,13 +14,16 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "#/components/ui/dropdown-menu"
+import { ActiveDialog } from "./active-dialog"
 import { ImpersonateDialog } from "./impersonate-dialog"
 import { sendPasswordLink } from "./send-password-link.fn"
 import type { AdminUser } from "./users.fn"
+import { isInactive } from "./user-status"
 
-/** The "..." menu at the end of a table row: email a password link, impersonate. */
+/** The "..." menu at the end of a table row: email a password link, impersonate, set active status. */
 export function RowActions({ user }: { user: AdminUser }) {
   const [confirming, setConfirming] = useState(false)
+  const [activeOpen, setActiveOpen] = useState(false)
   const [notice, setNotice] = useState<{ text: string; failed: boolean } | null>(null)
 
   async function emailLink() {
@@ -35,6 +44,7 @@ export function RowActions({ user }: { user: AdminUser }) {
 
   // Better Auth does not allow impersonating admins, so don't offer it.
   const isAdmin = user.role === "admin"
+  const inactive = isInactive(user)
 
   return (
     <div className="flex items-center justify-end gap-2">
@@ -66,11 +76,16 @@ export function RowActions({ user }: { user: AdminUser }) {
             <VenetianMaskIcon />
             Impersonate
           </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setActiveOpen(true)}>
+            {inactive ? <UserCheckIcon /> : <UserXIcon />}
+            {inactive ? "Reactivate…" : "Make inactive…"}
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
       {/* Lives beside the menu, not inside it, because the menu unmounts its items when it closes. */}
       <ImpersonateDialog user={user} open={confirming} onOpenChange={setConfirming} />
+      <ActiveDialog user={user} open={activeOpen} onOpenChange={setActiveOpen} />
     </div>
   )
 }

@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query"
 import { useRouter } from "@tanstack/react-router"
 import { KeyRoundIcon, LogOutIcon, UserIcon } from "lucide-react"
 import { useState } from "react"
@@ -17,6 +18,7 @@ import { signOut } from "#/server/session"
 /** Avatar button that opens a menu with the signed-in user's details and a log out action. */
 export function UserMenu({ user }: { user: { name?: string | null; email: string } }) {
   const router = useRouter()
+  const queryClient = useQueryClient()
   const [linkStatus, setLinkStatus] = useState<
     | { state: "idle" }
     | { state: "sending" }
@@ -38,6 +40,8 @@ export function UserMenu({ user }: { user: { name?: string | null; email: string
     try {
       await signOut()
     } finally {
+      // Nothing cached for this user (permissions, preferences, admin data) should outlive the session.
+      queryClient.clear()
       // Reload route data so guards see the cleared session, then leave.
       await router.invalidate()
       await router.navigate({ to: "/" })

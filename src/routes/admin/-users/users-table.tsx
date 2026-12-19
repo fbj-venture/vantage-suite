@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { useNavigate } from "@tanstack/react-router"
+import { getRouteApi, useNavigate } from "@tanstack/react-router"
 import { useTable } from "@tanstack/react-table"
 import {
   ArrowDownIcon,
@@ -12,18 +12,28 @@ import {
   SearchIcon,
 } from "lucide-react"
 
+import { toast } from "sonner"
+
 import { Button } from "#/components/ui/button"
 import { Input } from "#/components/ui/input"
+import { TABLE_PAGE_SIZES, type TablePageSize } from "#/lib/preferences"
+import { useTablePageSize } from "#/lib/use-preferences"
 import { cn } from "#/lib/utils"
 import { columns, features } from "./columns"
 import { NewUserDialog } from "./new-user-dialog"
 import { adminUsersQuery } from "./users.queries"
 
-const PAGE_SIZES = [10, 25, 50, 100]
+// The admin layout's loader returns the signed-in admin.
+const adminLayout = getRouteApi("/admin")
 
 export function UsersTable() {
   const { data } = useSuspenseQuery(adminUsersQuery)
   const navigate = useNavigate()
+  const admin = adminLayout.useLoaderData()
+  // The size comes from the user's saved preferences, and is saved again whenever they change it.
+  const [savedPageSize, saveTablePageSize] = useTablePageSize(admin.id, () =>
+    toast.error("Your rows-per-page choice could not be saved."),
+  )
 
   const table = useTable({
     features,
@@ -32,7 +42,7 @@ export function UsersTable() {
     globalFilterFn: "includesString",
     initialState: {
       sorting: [{ id: "name", desc: false }],
-      pagination: { pageIndex: 0, pageSize: 10 },
+      pagination: { pageIndex: 0, pageSize: savedPageSize },
     },
   })
 
@@ -153,10 +163,14 @@ export function UsersTable() {
           Rows per page
           <select
             value={pageSize}
-            onChange={(event) => table.setPageSize(Number(event.target.value))}
+            onChange={(event) => {
+              const size = Number(event.target.value) as TablePageSize
+              table.setPageSize(size)
+              saveTablePageSize(size)
+            }}
             className="h-8 rounded-md border bg-transparent px-2 text-foreground"
           >
-            {PAGE_SIZES.map((size) => (
+            {TABLE_PAGE_SIZES.map((size) => (
               <option key={size} value={size} className="bg-popover">
                 {size}
               </option>

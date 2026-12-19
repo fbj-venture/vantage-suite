@@ -4,6 +4,7 @@ import { UserRoundCogIcon } from "lucide-react"
 import { ThemeSwitcher } from "#/components/theme-switcher"
 import { UserMenu } from "#/components/user-menu"
 import { getAdminUser } from "#/permissions/app-access"
+import { myPermissionsQuery } from "#/server/permissions.queries"
 
 // Layout route for everything under /admin. It renders inside the root document, so the
 // root head, stylesheet and theme script all still apply; only what is set here is overridden.
@@ -13,7 +14,13 @@ export const Route = createFileRoute("/admin")({
     meta: [{ title: "Admin | Vantage Suite" }],
   }),
   // Returns the admin user (redirects away if not one), so the layout can show who is signed in.
-  loader: () => getAdminUser(),
+  // The theme switcher reads the user's preferences, which are cached with their permissions, so
+  // load them here and the header never waits on them.
+  loader: async ({ context }) => {
+    const user = await getAdminUser()
+    await context.queryClient.query(myPermissionsQuery(user.id))
+    return user
+  },
   component: AdminLayout,
 })
 
@@ -38,7 +45,7 @@ function AdminLayout() {
 
           {/* Right: theme and account */}
           <div className="flex items-center justify-end gap-2">
-            <ThemeSwitcher />
+            <ThemeSwitcher userId={user.id} />
             <UserMenu user={user} />
           </div>
         </nav>

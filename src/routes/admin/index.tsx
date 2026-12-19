@@ -5,7 +5,8 @@ import { UsersTable } from "./-users/users-table"
 import { adminUsersQuery } from "./-users/users.queries"
 
 export const Route = createFileRoute("/admin/")({
-  // Prefetch so the table renders with data on first paint.
+  // Prefetch so the table renders with data on first paint. The saved rows per page comes with the
+  // user's preferences, which the admin layout has already loaded.
   loader: ({ context }) => context.queryClient.query(adminUsersQuery),
   component: AdminUsersPage,
 })

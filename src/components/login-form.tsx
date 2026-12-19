@@ -1,4 +1,5 @@
 import { revalidateLogic, useForm } from "@tanstack/react-form"
+import { useQueryClient } from "@tanstack/react-query"
 import { Link, useRouter } from "@tanstack/react-router"
 import { cn } from "cn"
 import { useState } from "react"
@@ -11,6 +12,7 @@ import { Input } from "@/components/ui/input"
 
 export function LoginForm({ className, ...props }: React.ComponentProps<"form">) {
   const router = useRouter()
+  const queryClient = useQueryClient()
   const [serverError, setServerError] = useState<string | null>(null)
 
   const form = useForm({
@@ -22,6 +24,9 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"form">)
       setServerError(null)
       const result = await signIn({ data: value })
       if (result.ok) {
+        // Drop any permissions and preferences cached from an earlier session in this tab, so the
+        // dashboard loads this sign-in's from the server.
+        queryClient.removeQueries({ queryKey: ["permissions"] })
         await router.navigate({ to: "/dashboard" })
         return
       }

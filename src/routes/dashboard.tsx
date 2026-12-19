@@ -32,8 +32,10 @@ import {
   UsersRoundIcon,
   type LucideIcon,
 } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useEffect } from "react"
 import { toast } from "sonner"
+import { DASHBOARD_ORDER_MAX } from "#/lib/preferences"
+import { usePreferences, useSavePreferences } from "#/lib/use-preferences"
 import { getUserApps, isUserSignedIn } from "../permissions/app-access"
 
 // Each app is a card in a wrapping row: 1 across on a phone, 2 on a portrait tablet (md, 768px)
@@ -125,13 +127,18 @@ const APPS: {
 
 type AppEntry = (typeof APPS)[number]
 
-// The user's own card order, kept in this browser until it is stored with their account.
-const ORDER_STORAGE_KEY = "dashboard-app-order"
+// Before the order was stored with the account, it was kept in this browser. It is copied to the
+// account once, the first time the dashboard opens for someone with no saved order, then removed.
+const LEGACY_ORDER_STORAGE_KEY = "dashboard-app-order"
 
-function readSavedOrder(): string[] {
+function readLegacyOrder(): string[] {
   try {
-    const saved: unknown = JSON.parse(localStorage.getItem(ORDER_STORAGE_KEY) ?? "[]")
-    return Array.isArray(saved) ? saved.filter((key) => typeof key === "string") : []
+    const saved: unknown = JSON.parse(localStorage.getItem(LEGACY_ORDER_STORAGE_KEY) ?? "[]")
+    return Array.isArray(saved)
+      ? saved
+          .filter((key): key is string => typeof key === "string" && key !== "")
+          .slice(0, DASHBOARD_ORDER_MAX)
+      : []
   } catch {
     return []
   }
@@ -200,11 +207,11 @@ function RouteComponent() {
       {/* Three equal columns keep the title centred whatever is on either side. */}
       <nav className="grid grid-cols-[1fr_auto_1fr] items-center border-b p-6">
         <div />
-        <h1 className="font-display text-2xl font-bold sm:text-6xl text-blue-100 filter-[drop-shadow(0_0_6px_rgb(147_197_253/0.6))_drop-shadow(0_0_20px_rgb(96_165_250/0.4))]">
+        <h1 className="font-display text-2xl font-bold sm:text-6xl text-blue-950 dark:text-blue-100 filter-[drop-shadow(0_0_6px_rgb(147_197_253/0.6))_drop-shadow(0_0_20px_rgb(96_165_250/0.4))]">
           Venture Vantage
         </h1>
         <div className="flex items-center justify-end gap-2">
-          <ThemeSwitcher />
+          <ThemeSwitcher userId={user.id} />
           <UserMenu user={user} />
         </div>
       </nav>
@@ -225,7 +232,7 @@ function RouteComponent() {
               </EmptyHeader>
             </Empty>
           )}
-          <SortableAppCards apps={APPS.filter((app) => userApps[app.key])} />
+          <SortableAppCards userId={user.id} apps={APPS.filter((app) => userApps[app.key])} />
         </div>
       </main>
     </div>
@@ -235,14 +242,25 @@ function RouteComponent() {
 // The app cards, which the user can drag into their own order. Only the grip handle starts a drag,
 // so the card itself stays an ordinary link; the handle also works from the keyboard (focus it,
 // press Space, move with the arrow keys, then Space again).
-function SortableAppCards({ apps }: { apps: AppEntry[] }) {
-  // Start in the default order (what the server renders), then switch to the saved order once
-  // mounted: localStorage does not exist on the server, and reading it during render would make
-  // the server and browser markup differ.
-  const [savedOrder, setSavedOrder] = useState<string[]>([])
-  useEffect(() => setSavedOrder(readSavedOrder()), [])
+function SortableAppCards({ userId, apps }: { userId: string; apps: AppEntry[] }) {
+  // The order comes with the user's permissions, which the route has already loaded, so the
+  // server renders the saved order and the browser matches it.
+  const { dashboardOrder } = usePreferences(userId)
+  const savePreferences = useSavePreferences(userId)
 
-  const items = applyOrder(apps, savedOrder)
+  // One-time move of an order saved in this browser to the account (see LEGACY_ORDER_STORAGE_KEY).
+  useEffect(() => {
+    if (dashboardOrder) return
+    const legacy = readLegacyOrder()
+    if (legacy.length === 0) return
+    savePreferences({ dashboardOrder: legacy })
+      .then(() => localStorage.removeItem(LEGACY_ORDER_STORAGE_KEY))
+      .catch(() => {
+        // Not saved: keep the browser copy and try again next time.
+      })
+  }, [dashboardOrder, savePreferences])
+
+  const items = applyOrder(apps, dashboardOrder ?? [])
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
@@ -253,12 +271,10 @@ function SortableAppCards({ apps }: { apps: AppEntry[] }) {
     if (!over || active.id === over.id) return
     const keys: string[] = items.map((item) => item.key)
     const next = arrayMove(keys, keys.indexOf(String(active.id)), keys.indexOf(String(over.id)))
-    setSavedOrder(next)
-    try {
-      localStorage.setItem(ORDER_STORAGE_KEY, JSON.stringify(next))
-    } catch {
-      // Storage full or blocked: the new order still applies until the page is reloaded.
-    }
+    // The new order shows at once; if it cannot be saved it goes back and the user is told.
+    savePreferences({ dashboardOrder: next }).catch(() => {
+      toast.error("Your card order could not be saved.")
+    })
   }
 
   return (

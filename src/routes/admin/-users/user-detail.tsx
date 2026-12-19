@@ -14,11 +14,13 @@ import {
 } from "#/components/ui/card"
 import { Badge } from "#/components/ui/badge"
 import { Button } from "#/components/ui/button"
-import { appBadgeClass } from "./app-colours"
+import { appTextClass } from "./app-colours"
 import { ActiveDialog } from "./active-dialog"
 import { DeleteDialog } from "./delete-dialog"
 import { EditDialog } from "./edit-dialog"
+import { PermissionsForm } from "./permissions-form"
 import { ProfileForm } from "./profile-form"
+import { ALL_LEVEL, levelLabel } from "./schemas/permissions"
 import { UsersBreadcrumb } from "./users-breadcrumb"
 import { adminUserQuery } from "./user.queries"
 import { isInactive } from "./user-status"
@@ -29,11 +31,19 @@ const formatDateTime = (value: Date | null | undefined) => (value ? dateTime.for
 const PROVIDER_LABELS: Record<string, string> = { credential: "Email and password" }
 
 /** One label/value pair. Empty values render as a muted dash so gaps are visible. */
-function Field({ label, children }: { label: string; children?: React.ReactNode }) {
+function Field({
+  label,
+  labelClassName = "text-muted-foreground",
+  children,
+}: {
+  label: string
+  labelClassName?: string
+  children?: React.ReactNode
+}) {
   const empty = children === undefined || children === null || children === ""
   return (
     <div className="grid grid-cols-[10rem_1fr] items-baseline gap-3 py-2 text-sm">
-      <dt className="text-muted-foreground">{label}</dt>
+      <dt className={labelClassName}>{label}</dt>
       <dd className="min-w-0 [overflow-wrap:anywhere]">
         {empty ? <span className="text-muted-foreground">-</span> : children}
       </dd>
@@ -149,26 +159,39 @@ export function UserDetail({ userId }: { userId: string }) {
         <Section
           title="App permissions"
           description="Which applications they can open, and at what level."
+          // Admins have full access everywhere, so there is nothing to grant them.
           action={
-            <EditDialog
-              label="Edit app permissions"
-              title="Edit app permissions"
-              description="Set the access level this user has in each application."
-            />
+            user.role === "admin" ? undefined : (
+              <EditDialog
+                label="Edit app permissions"
+                title="Edit app permissions"
+                description="Choose the levels this user has in each application. Leave all boxes empty for no access."
+              >
+                {({ close }) => (
+                  <PermissionsForm userId={user.id} current={permissions} onDone={close} />
+                )}
+              </EditDialog>
+            )
           }
         >
-          {apps.map(({ name, levels }) => (
-            <Field key={name} label={name}>
-              {levels.length === 0 ? (
-                <span className="text-muted-foreground">No access</span>
-              ) : (
-                <span className="flex flex-wrap items-center gap-2">
-                  <Badge className={appBadgeClass(name)}>{name}</Badge>
-                  <span className="text-muted-foreground">{levels.join(", ")}</span>
-                </span>
-              )}
-            </Field>
-          ))}
+          {user.role === "admin" && (
+            <p className="py-2 text-sm text-muted-foreground">
+              Admins have full access to every application.
+            </p>
+          )}
+          {user.role !== "admin" &&
+            apps.map(({ name, levels }) => (
+              <Field key={name} label={name} labelClassName={`font-medium ${appTextClass(name)}`}>
+                {levels.length === 0 ? (
+                  <span className="text-muted-foreground">No access</span>
+                ) : // "All" includes every other level, so it stands in for the list.
+                levels.includes(ALL_LEVEL as never) ? (
+                  levelLabel(ALL_LEVEL)
+                ) : (
+                  levels.map(levelLabel).join(", ")
+                )}
+              </Field>
+            ))}
         </Section>
 
         <Section

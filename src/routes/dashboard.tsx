@@ -194,12 +194,13 @@ function RouteComponent() {
   }, [emailVerified, error, navigate])
 
   const { user } = Route.useRouteContext()
+
   return (
     <div className="flex min-h-svh flex-col">
       {/* Three equal columns keep the title centred whatever is on either side. */}
       <nav className="grid grid-cols-[1fr_auto_1fr] items-center border-b p-6">
         <div />
-        <h1 className="font-display text-2xl font-bold sm:text-5xl text-blue-50">
+        <h1 className="font-display text-2xl font-bold sm:text-6xl text-blue-100 filter-[drop-shadow(0_0_6px_rgb(147_197_253/0.6))_drop-shadow(0_0_20px_rgb(96_165_250/0.4))]">
           Venture Vantage
         </h1>
         <div className="flex items-center justify-end gap-2">
@@ -208,7 +209,7 @@ function RouteComponent() {
         </div>
       </nav>
       <main className="flex flex-1 items-center justify-center">
-        <div className="mx-auto my-7 flex w-full max-w-5xl flex-wrap gap-8 px-6">
+        <div className="mx-auto mb-12 mt-4 px-3 flex w-full max-w-5xl flex-wrap gap-8">
           {/* Stub: no access to anything yet. Wording and any next step (e.g. who to ask) to come. */}
           {userApps.none && (
             <Empty className="w-full border border-dashed">

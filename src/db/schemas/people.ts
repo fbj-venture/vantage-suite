@@ -143,8 +143,9 @@ export const address = peopleSchema.table(
       .notNull()
       .references(() => person.id, { onDelete: "cascade" }),
     label: text().notNull(), // Free text, e.g. "home", "work", "mobile".
-    street1: text(),
-    street2: text(),
+    address1: text(),
+    address2: text(),
+    address3: text(),
     city: text(),
     // Free text in the export (Gauteng, GP, Randburg, ...). TODO: normalise on import.
     province: text(),

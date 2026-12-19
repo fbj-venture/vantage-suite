@@ -2,6 +2,7 @@ import * as util from "#/lib/utils"
 import { myPermissionsQuery } from "#/server/permissions.queries"
 import { getSessionUser } from "#/server/session"
 import { Outcome } from "@judgeknot/outcomes"
+import { allowedApps, NO_APPS, type AllowedApps } from "./allowed-apps"
 import type { QueryClient } from "@tanstack/react-query"
 import { redirect } from "@tanstack/react-router"
 
@@ -29,58 +30,13 @@ export const getAdminUser = async () => {
   return user
 }
 
-export type AllowedApps = {
-  readonly none: boolean
-  readonly admin: boolean
-  readonly people: boolean
-  readonly serving: boolean
-  readonly groups: boolean
-  readonly shepherding: boolean
-  readonly calendar: boolean
-}
+export type { AllowedApps }
 
 export const getUserApps = async (queryClient: QueryClient): Promise<AllowedApps> => {
   const user = await getSessionUser()
-  if (!user) {
-    return {
-      admin: false,
-      people: false,
-      serving: false,
-      groups: false,
-      shepherding: false,
-      calendar: false,
-      none: true,
-    } as const
-  }
+  if (!user) return NO_APPS
 
   // Get the user's permissions
   const userPermissions = await queryClient.query(myPermissionsQuery(user.id))
-
-  const isAdmin = user.role === "admin"
-  // An app is available when its permissions array holds at least one value.
-  const hasAccess = (levels: readonly unknown[] | null | undefined) =>
-    !util.isNullOrUndefined(levels) && levels.length > 0
-  const hasPeopleAccess = hasAccess(userPermissions.people)
-  const hasServingAccess = hasAccess(userPermissions.serving)
-  const hasGroupsAccess = hasAccess(userPermissions.groups)
-  const hasShepherdingAccess = hasAccess(userPermissions.shepherding)
-  const hasCalendarAccess = hasAccess(userPermissions.calendar)
-  // No access to anything: not an admin and no app permissions.
-  const isNone =
-    !isAdmin &&
-    !hasPeopleAccess &&
-    !hasServingAccess &&
-    !hasGroupsAccess &&
-    !hasShepherdingAccess &&
-    !hasCalendarAccess
-
-  return {
-    admin: isAdmin,
-    people: hasPeopleAccess,
-    serving: hasServingAccess,
-    groups: hasGroupsAccess,
-    shepherding: hasShepherdingAccess,
-    calendar: hasCalendarAccess,
-    none: isNone,
-  } as const
+  return allowedApps(user.role, userPermissions)
 }

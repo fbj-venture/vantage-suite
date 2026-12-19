@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { UserIcon } from "lucide-react"
+import { PencilIcon, UserIcon } from "lucide-react"
+import { useState } from "react"
 
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar"
 import {
@@ -11,11 +12,14 @@ import {
   CardTitle,
 } from "#/components/ui/card"
 import { Badge } from "#/components/ui/badge"
+import { Button } from "#/components/ui/button"
 import { appBadgeClass } from "./app-colours"
+import { ActiveDialog } from "./active-dialog"
 import { EditDialog } from "./edit-dialog"
 import { ProfileForm } from "./profile-form"
 import { UsersBreadcrumb } from "./users-breadcrumb"
 import { adminUserQuery } from "./user.queries"
+import { isInactive } from "./user-status"
 
 const dateTime = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" })
 const formatDateTime = (value: Date | null | undefined) => (value ? dateTime.format(value) : "")
@@ -62,13 +66,13 @@ function Section({
 
 export function UserDetail({ userId }: { userId: string }) {
   const { data } = useSuspenseQuery(adminUserQuery(userId))
+  const [activeOpen, setActiveOpen] = useState(false)
   // The route loader throws notFound() before this renders without data.
   if (!data) return null
 
   const { user, permissions, accounts, sessions, lastSignIn } = data
 
-  const banActive =
-    user.banned === true && (user.banExpires === null || user.banExpires.getTime() > Date.now())
+  const inactive = isInactive(user)
 
   const apps = [
     { name: "People", levels: permissions.people },
@@ -95,7 +99,7 @@ export function UserDetail({ userId }: { userId: string }) {
         </div>
         <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
           <Badge variant="secondary">{user.role ?? "user"}</Badge>
-          {banActive && <Badge variant="destructive">Banned</Badge>}
+          {inactive && <Badge variant="destructive">Inactive</Badge>}
         </div>
       </header>
 
@@ -155,25 +159,35 @@ export function UserDetail({ userId }: { userId: string }) {
         </Section>
 
         <Section
-          title="Ban"
-          description="Whether this person is currently blocked from signing in."
+          title="Active status"
+          description="Whether this person can sign in. Inactive users cannot."
           action={
-            <EditDialog
-              label="Manage ban"
-              title="Manage ban"
-              description="Ban or unban this user, with a reason and an optional expiry date."
-            />
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                aria-label="Change active status"
+                onClick={() => setActiveOpen(true)}
+              >
+                <PencilIcon />
+                Edit
+              </Button>
+              <ActiveDialog user={user} open={activeOpen} onOpenChange={setActiveOpen} />
+            </>
           }
         >
-          <Field label="Banned">
-            <Badge variant={banActive ? "destructive" : "outline"}>
-              {banActive ? "Banned" : "Not banned"}
-            </Badge>
+          <Field label="Active">
+            {/* Display-only: not focusable and ignores clicks, so it can never be toggled. */}
+            <input
+              type="checkbox"
+              checked={!inactive}
+              readOnly
+              tabIndex={-1}
+              aria-label={`${user.name} is ${inactive ? "inactive" : "active"}`}
+              className="pointer-events-none size-4 accent-primary"
+            />
           </Field>
-          <Field label="Reason">{user.banReason}</Field>
-          <Field label="Expires">
-            {user.banned ? (user.banExpires ? formatDateTime(user.banExpires) : "Never") : null}
-          </Field>
+          <Field label="Reason">{inactive ? user.banReason : null}</Field>
         </Section>
 
         <Section

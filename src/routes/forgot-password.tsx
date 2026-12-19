@@ -20,12 +20,9 @@ export const Route = createFileRoute("/forgot-password")({
 
 function BackToSignIn() {
   return (
-    <Link
-      to="/"
-      className="inline-flex items-center gap-1.5 self-start text-sm underline-offset-4 hover:underline pt-2"
-    >
+    <Link to="/" className="inline-flex items-center gap-1.5 self-start text-sm mt-3">
       <ArrowLeftIcon className="size-4" />
-      Back to sign in
+      <span className=" text-blue-700 hover:text-blue-600">Back to sign in</span>
     </Link>
   )
 }
@@ -102,7 +99,7 @@ function ForgotPassword() {
             <form.Subscribe selector={(state) => state.isSubmitting}>
               {(isSubmitting) => (
                 <Button
-                  className="bg-blue-800 text-blue-50 hover:bg-blue-700"
+                  className="bg-blue-700 text-blue-50 hover:bg-blue-600"
                   type="submit"
                   disabled={isSubmitting}
                 >

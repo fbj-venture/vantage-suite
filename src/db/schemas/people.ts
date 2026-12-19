@@ -1,0 +1,195 @@
+// DRAFT: stubbed from the Planning Center export. Expect this to change until the design is settled.
+// Exported from ../schema.ts, so drizzle-kit will pick it up on the next generate. No migration exists yet.
+import { sql } from "drizzle-orm"
+import {
+  boolean,
+  check,
+  date,
+  index,
+  integer,
+  pgSchema,
+  smallint,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core"
+
+export const peopleSchema = pgSchema("people")
+
+// ---------------------------------------------------------------------------
+// Enums (values are the importer's normalised form of the export's labels)
+// ---------------------------------------------------------------------------
+
+export const gender = peopleSchema.enum("gender", ["male", "female"])
+export const maritalStatus = peopleSchema.enum("marital_status", [
+  "single",
+  "married",
+  "divorced",
+  "widowed",
+])
+
+// Audit columns shared by every table. createdBy/updatedBy hold the NAME of the person who made the
+// change, copied at the time (not a foreign key), so it survives a user being renamed or deleted.
+// $onUpdate cannot know who is acting, so every update must set updatedBy explicitly.
+// The importer script writes "original import"
+// for both (a note for the importer, not a database default). It also sets createdAt and updatedAt from the
+// export's Created At / Updated At, converted from South African time (UTC+2, no DST).
+const auditColumns = {
+  createdAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+  createdBy: text().notNull(),
+  updatedAt: timestamp({ withTimezone: true })
+    .defaultNow()
+    .$onUpdate(() => new Date())
+    .notNull(),
+  updatedBy: text().notNull(),
+}
+
+// ---------------------------------------------------------------------------
+// Household: UUIDv7 key, with the Planning Center household id kept for re-imports (names are not unique in the export).
+// ---------------------------------------------------------------------------
+
+export const household = peopleSchema.table("household", {
+  id: uuid()
+    .primaryKey()
+    .default(sql`uuidv7()`),
+  planningCenterId: integer().notNull().unique(), // Planning Center Household ID
+  name: text().notNull(),
+  // The export marks exactly one primary contact per household. No FK to person here: person
+  // already references household, and a cycle makes inserts order-dependent. The importer sets
+  // this after both tables are loaded. TODO: decide whether to enforce it (deferred FK).
+  primaryContactId: uuid(),
+  ...auditColumns,
+})
+
+// ---------------------------------------------------------------------------
+// Person: UUIDv7 key, with the Planning Center id kept alongside for re-imports.
+// ---------------------------------------------------------------------------
+
+export const person = peopleSchema.table(
+  "person",
+  {
+    id: uuid()
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    planningCenterId: integer().notNull().unique(), // Planning Center Person ID
+
+    // Name. The export's "Given Name" and "Name Suffix" columns are empty, so they are omitted.
+    prefix: text(),
+    firstName: text(),
+    nickname: text(),
+    middleName: text(),
+    lastName: text(),
+
+    // Birthdate is partial for 78 of 178 filled rows (month and day, no year), so it is stored
+    // as parts. Month and day are required together; the year is optional.
+    birthYear: smallint(),
+    birthMonth: smallint(),
+    birthDay: smallint(),
+    anniversary: date(), // Always a full date in the export.
+
+    gender: gender(),
+    maritalStatus: maritalStatus(),
+    isChild: boolean().notNull().default(false),
+
+    // From the export: true when Status is "active" and there is no Inactive Date.
+    isActive: boolean().notNull().default(true),
+    // Export "Membership" column: true when "Attendee"; "Non-attendee" and blank (76 of 245) are false.
+    isAttendee: boolean().notNull().default(false),
+    // No inactive reason or date: we do not track why, and updatedAt shows when isActive last changed.
+
+    // Free-text medical notes (export "Medical Notes", empty in the current file). Sensitive: keep it
+    // out of lists and logs, and limit who can read it.
+    medicalNotes: text(),
+
+    // The person's default phone and email, set by the importer: the mobile number and the home email
+    // (falling back to work, then other, only if no home email exists). These are copies of values that
+    // also live in the phone and email tables, not foreign keys, so keep them in step when editing.
+    phone: text(), // E.164, same format as the phone table.
+    email: text(), // Lower-cased, same as the email table.
+
+    householdId: uuid().references(() => household.id, { onDelete: "set null" }),
+    ...auditColumns,
+  },
+  (t) => [
+    index("person_household_idx").on(t.householdId),
+    index("person_last_first_idx").on(t.lastName, t.firstName),
+    // Every name field is optional, but a person must be identifiable by at least one of these.
+    check(
+      "person_has_a_name",
+      sql`${t.firstName} is not null or ${t.lastName} is not null or ${t.nickname} is not null`,
+    ),
+    check("person_birth_month_range", sql`${t.birthMonth} between 1 and 12`),
+    check("person_birth_day_range", sql`${t.birthDay} between 1 and 31`),
+    check(
+      "person_birth_parts_together",
+      sql`(${t.birthMonth} is null) = (${t.birthDay} is null) and (${t.birthYear} is null or ${t.birthMonth} is not null)`,
+    ),
+  ],
+)
+
+// ---------------------------------------------------------------------------
+// Contact details. The export has no Planning Center ids for these, so they only get a UUIDv7 key.
+// Each person can hold several of each (told apart by label), so these are separate tables, not columns.
+// ---------------------------------------------------------------------------
+
+export const address = peopleSchema.table(
+  "address",
+  {
+    id: uuid()
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    personId: uuid()
+      .notNull()
+      .references(() => person.id, { onDelete: "cascade" }),
+    label: text().notNull(), // Free text, e.g. "home", "work", "mobile".
+    street1: text(),
+    street2: text(),
+    city: text(),
+    // Free text in the export (Gauteng, GP, Randburg, ...). TODO: normalise on import.
+    province: text(),
+    postalCode: text(),
+    countryCode: text().default("ZA"), // ISO 3166-1 alpha-2
+    ...auditColumns,
+  },
+  (t) => [index("address_person_idx").on(t.personId)],
+)
+
+export const phone = peopleSchema.table(
+  "phone",
+  {
+    id: uuid()
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    personId: uuid()
+      .notNull()
+      .references(() => person.id, { onDelete: "cascade" }),
+    label: text().notNull(), // Free text, e.g. "home", "work", "mobile".
+    // E.164 (+27...). The export holds local "082 393 8947" style numbers.
+    number: text().notNull(),
+    ...auditColumns,
+  },
+  (t) => [
+    index("phone_person_idx").on(t.personId),
+    uniqueIndex("phone_person_number_uq").on(t.personId, t.number),
+  ],
+)
+
+export const email = peopleSchema.table(
+  "email",
+  {
+    id: uuid()
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    personId: uuid()
+      .notNull()
+      .references(() => person.id, { onDelete: "cascade" }),
+    label: text().notNull(), // Free text, e.g. "home", "work", "mobile".
+    address: text().notNull(), // Stored lower-cased.
+    ...auditColumns,
+  },
+  (t) => [
+    index("email_person_idx").on(t.personId),
+    uniqueIndex("email_person_address_uq").on(t.personId, t.address),
+  ],
+)

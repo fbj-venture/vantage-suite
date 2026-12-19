@@ -3,4 +3,8 @@ import { ENV } from "varlock/env"
 
 import * as schema from "./schema.ts"
 
-export const db = drizzle(ENV.DATABASE_URL, { schema })
+export const db = drizzle({
+  connection: ENV.DATABASE_URL,
+  schema,
+  casing: "snake_case",
+})

@@ -36,6 +36,13 @@
       "when": 1797684220633,
       "tag": "0004_gifted_mathemanic",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797704275965,
+      "tag": "0005_fast_loners",
+      "breakpoints": true
     }
   ]
 }

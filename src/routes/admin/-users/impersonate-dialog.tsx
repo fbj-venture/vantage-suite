@@ -68,7 +68,8 @@ export function ImpersonateDialog({
           <DialogTitle>Impersonate {user.name}?</DialogTitle>
           <DialogDescription>
             You will be signed in as this person and see the suite exactly as they do. Your own
-            session is replaced for up to an hour; to return to it, sign out and sign in again.
+            session is replaced for up to an hour; use "Stop impersonating" in the banner at the top
+            of the page to return to it.
           </DialogDescription>
         </DialogHeader>
 

@@ -1,9 +1,11 @@
 import { TanStackDevtools } from "@tanstack/react-devtools"
-import { HeadContent, Scripts, createRootRouteWithContext } from "@tanstack/react-router"
+import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from "@tanstack/react-router"
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools"
 
 import { themeInitScript } from "#/components/theme-switcher"
+import { ImpersonationBanner } from "#/components/impersonation-banner"
 import { Toaster } from "#/components/ui/sonner"
+import { getSessionUser } from "#/server/session"
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools"
 
 import appCss from "../styles.css?url"
@@ -37,8 +39,25 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
     // Sets the theme class before first paint, so there is no flash on load.
     scripts: [{ children: themeInitScript }],
   }),
+  // Read on every navigation (and after router.invalidate()), so the impersonation banner
+  // appears and disappears as soon as the session changes.
+  loader: async () => {
+    const user = await getSessionUser()
+    return { impersonating: user?.impersonatedBy ? { name: user.name, email: user.email } : null }
+  },
+  component: RootComponent,
   shellComponent: RootDocument,
 })
+
+function RootComponent() {
+  const { impersonating } = Route.useLoaderData()
+  return (
+    <>
+      {impersonating && <ImpersonationBanner user={impersonating} />}
+      <Outlet />
+    </>
+  )
+}
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (

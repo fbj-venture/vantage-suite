@@ -1,12 +1,9 @@
 import { createServerFn } from "@tanstack/react-start"
-import { asc, eq, sql, type AnyColumn } from "drizzle-orm"
+import { asc, eq } from "drizzle-orm"
 
 import { db } from "#/db"
 import { permission, user } from "#/db/schema"
 import { requireAdmin } from "#/server/require-admin"
-
-/** True when the array column holds at least one value. NULL (no row, or NULL array) is false. */
-const hasAny = (column: AnyColumn) => sql<boolean>`coalesce(cardinality(${column}) > 0, false)`
 
 /**
  * Every system user, for the admin users table. Admin only: the
@@ -16,7 +13,8 @@ const hasAny = (column: AnyColumn) => sql<boolean>`coalesce(cardinality(${column
  *
  * `apps` lists the applications each user can open. A user has access to an app when their
  * user_permissions array for it has at least one value; a user with no row there has none.
- * Admin comes from the role, matching the dashboard.
+ * Admin comes from the role, matching the dashboard. `permissions` holds the levels themselves
+ * (empty for no access), so the table can open the permissions dialog without another fetch.
  */
 export const listUsers = createServerFn({ method: "GET" })
   .middleware([requireAdmin])
@@ -33,25 +31,33 @@ export const listUsers = createServerFn({ method: "GET" })
         banExpires: user.banExpires,
         createdAt: user.createdAt,
         updatedAt: user.updatedAt,
-        people: hasAny(permission.people).as("has_people"),
-        serving: hasAny(permission.serving).as("has_serving"),
-        groups: hasAny(permission.groups).as("has_groups"),
-        shepherding: hasAny(permission.shepherding).as("has_shepherding"),
-        calendar: hasAny(permission.calendar).as("has_calendar"),
+        people: permission.people,
+        serving: permission.serving,
+        groups: permission.groups,
+        shepherding: permission.shepherding,
+        calendar: permission.calendar,
       })
       .from(user)
       .leftJoin(permission, eq(permission.userId, user.id))
       .orderBy(asc(user.name))
 
     return rows.map(({ people, serving, groups, shepherding, calendar, ...rest }) => {
+      // No permission row, or a NULL array, means no access: an empty list.
+      const permissions = {
+        people: people ?? [],
+        serving: serving ?? [],
+        groups: groups ?? [],
+        shepherding: shepherding ?? [],
+        calendar: calendar ?? [],
+      }
       const apps: string[] = []
       if (rest.role === "admin") apps.push("Admin")
-      if (people) apps.push("People")
-      if (serving) apps.push("Serving")
-      if (groups) apps.push("Groups")
-      if (shepherding) apps.push("Shepherding")
-      if (calendar) apps.push("Calendar")
-      return { ...rest, apps }
+      if (permissions.people.length > 0) apps.push("People")
+      if (permissions.serving.length > 0) apps.push("Serving")
+      if (permissions.groups.length > 0) apps.push("Groups")
+      if (permissions.shepherding.length > 0) apps.push("Shepherding")
+      if (permissions.calendar.length > 0) apps.push("Calendar")
+      return { ...rest, apps, permissions }
     })
   })
 

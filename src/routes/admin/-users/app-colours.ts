@@ -13,3 +13,16 @@ const APP_COLOURS: Record<string, string> = {
 /** className for `<Badge>` showing this app; unknown apps fall back to the secondary look. */
 export const appBadgeClass = (app: string) =>
   APP_COLOURS[app] ?? "bg-secondary text-secondary-foreground"
+
+// Text colour for an app's name, from the same --*-app colours. Full class names for Tailwind.
+const APP_TEXT_COLOURS: Record<string, string> = {
+  Admin: "text-app-admin",
+  People: "text-app-people",
+  Serving: "text-app-serving",
+  Groups: "text-app-groups",
+  Shepherding: "text-app-shepherding",
+  Calendar: "text-app-calendar",
+}
+
+/** className colouring an app's name as text; unknown apps keep the default muted colour. */
+export const appTextClass = (app: string) => APP_TEXT_COLOURS[app] ?? "text-muted-foreground"

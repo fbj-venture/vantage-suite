@@ -1,6 +1,7 @@
 import {
   MailIcon,
   MoreHorizontalIcon,
+  Trash2Icon,
   UserCheckIcon,
   UserXIcon,
   VenetianMaskIcon,
@@ -15,6 +16,7 @@ import {
   DropdownMenuTrigger,
 } from "#/components/ui/dropdown-menu"
 import { ActiveDialog } from "./active-dialog"
+import { DeleteDialog } from "./delete-dialog"
 import { ImpersonateDialog } from "./impersonate-dialog"
 import { sendPasswordLink } from "./send-password-link.fn"
 import type { AdminUser } from "./users.fn"
@@ -24,6 +26,7 @@ import { isInactive } from "./user-status"
 export function RowActions({ user }: { user: AdminUser }) {
   const [confirming, setConfirming] = useState(false)
   const [activeOpen, setActiveOpen] = useState(false)
+  const [deleteOpen, setDeleteOpen] = useState(false)
   const [notice, setNotice] = useState<{ text: string; failed: boolean } | null>(null)
 
   async function emailLink() {
@@ -80,12 +83,17 @@ export function RowActions({ user }: { user: AdminUser }) {
             {inactive ? <UserCheckIcon /> : <UserXIcon />}
             {inactive ? "Reactivate…" : "Make inactive…"}
           </DropdownMenuItem>
+          <DropdownMenuItem variant="destructive" onSelect={() => setDeleteOpen(true)}>
+            <Trash2Icon />
+            Delete…
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
       {/* Lives beside the menu, not inside it, because the menu unmounts its items when it closes. */}
       <ImpersonateDialog user={user} open={confirming} onOpenChange={setConfirming} />
       <ActiveDialog user={user} open={activeOpen} onOpenChange={setActiveOpen} />
+      <DeleteDialog user={user} open={deleteOpen} onOpenChange={setDeleteOpen} />
     </div>
   )
 }

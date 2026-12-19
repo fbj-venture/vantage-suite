@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { PencilIcon, UserIcon } from "lucide-react"
+import { useRouter } from "@tanstack/react-router"
+import { PencilIcon, Trash2Icon, UserIcon } from "lucide-react"
 import { useState } from "react"
 
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar"
@@ -15,6 +16,7 @@ import { Badge } from "#/components/ui/badge"
 import { Button } from "#/components/ui/button"
 import { appBadgeClass } from "./app-colours"
 import { ActiveDialog } from "./active-dialog"
+import { DeleteDialog } from "./delete-dialog"
 import { EditDialog } from "./edit-dialog"
 import { ProfileForm } from "./profile-form"
 import { UsersBreadcrumb } from "./users-breadcrumb"
@@ -67,6 +69,8 @@ function Section({
 export function UserDetail({ userId }: { userId: string }) {
   const { data } = useSuspenseQuery(adminUserQuery(userId))
   const [activeOpen, setActiveOpen] = useState(false)
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const router = useRouter()
   // The route loader throws notFound() before this renders without data.
   if (!data) return null
 
@@ -100,6 +104,16 @@ export function UserDetail({ userId }: { userId: string }) {
         <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
           <Badge variant="secondary">{user.role ?? "user"}</Badge>
           {inactive && <Badge variant="destructive">Inactive</Badge>}
+          <Button variant="destructive" size="sm" onClick={() => setDeleteOpen(true)}>
+            <Trash2Icon />
+            Delete
+          </Button>
+          <DeleteDialog
+            user={user}
+            open={deleteOpen}
+            onOpenChange={setDeleteOpen}
+            onDeleted={() => router.navigate({ to: "/admin" })}
+          />
         </div>
       </header>
 
@@ -127,7 +141,6 @@ export function UserDetail({ userId }: { userId: string }) {
           <Field label="Role">
             <Badge variant="secondary">{user.role ?? "user"}</Badge>
           </Field>
-          <Field label="Admin access">{user.role === "admin" ? "Yes" : "No"}</Field>
           <Field label="User ID">
             <code>{user.id}</code>
           </Field>

@@ -159,3 +159,25 @@ describe("PreferencesPatchSchema People dashboard order", () => {
     )
   })
 })
+
+describe("People dashboard hidden cards", () => {
+  it("is saved, read back, and cleared with null", () => {
+    const patch = v.parse(PreferencesPatchSchema, { peopleHiddenCards: ["recent-people"] })
+    expect(patch).toEqual({ peopleHiddenCards: ["recent-people"] })
+    expect(v.safeParse(PreferencesPatchSchema, { peopleHiddenCards: [] }).success).toBe(true)
+    expect(v.safeParse(PreferencesPatchSchema, { peopleHiddenCards: null }).success).toBe(true)
+    const stored = JSON.parse(JSON.stringify({ peopleHiddenCards: ["search"] }))
+    expect(parsePreferences(stored).peopleHiddenCards).toEqual(["search"])
+  })
+
+  it("shows every card when nothing is saved or the saved value is invalid", () => {
+    expect(parsePreferences({}).peopleHiddenCards).toBeUndefined()
+    expect(parsePreferences({ peopleHiddenCards: "search" }).peopleHiddenCards).toBeUndefined()
+  })
+
+  it("rejects an empty key or too many cards", () => {
+    expect(v.safeParse(PreferencesPatchSchema, { peopleHiddenCards: [""] }).success).toBe(false)
+    const tooMany = Array.from({ length: DASHBOARD_ORDER_MAX + 1 }, (_, i) => `card-${i}`)
+    expect(v.safeParse(PreferencesPatchSchema, { peopleHiddenCards: tooMany }).success).toBe(false)
+  })
+})

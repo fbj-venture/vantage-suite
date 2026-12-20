@@ -6,7 +6,9 @@ import { AppBreadcrumb } from "#/components/app-breadcrumb"
 import { SortableCards, type SortableCardDef } from "#/components/sortable-cards"
 import { Label } from "#/components/ui/label"
 import { Switch } from "#/components/ui/switch"
+import { mergeVisibleOrder, orderByKeys } from "#/lib/order"
 import { usePreferences, useSavePreferences } from "#/lib/use-preferences"
+import { CardsMenu } from "./-dashboard/cards-menu"
 import { recentPeopleQuery } from "./-dashboard/dashboard.queries"
 import { RecentPeopleCard } from "./-dashboard/recent-people-card"
 import { SearchCard } from "./-dashboard/search-card"
@@ -21,7 +23,7 @@ const layout = getRouteApi("/people")
 function PeopleDashboardPage() {
   const user = layout.useLoaderData()
   // The card order comes with the user's permissions, which the layout has already loaded.
-  const { peopleDashboardOrder } = usePreferences(user.id)
+  const { peopleDashboardOrder, peopleHiddenCards } = usePreferences(user.id)
   const savePreferences = useSavePreferences(user.id)
 
   // Shown on the search card's title bar, used by the search itself.
@@ -48,20 +50,51 @@ function PeopleDashboardPage() {
     { key: "recent-people", title: "Recent people", children: <RecentPeopleCard /> },
   ]
 
+  const hidden = peopleHiddenCards ?? []
+  const order = peopleDashboardOrder ?? []
+  const visibleCards = cards.filter((card) => !hidden.includes(card.key))
+
+  // The new setting shows at once; if it cannot be saved it goes back and the user is told.
+  const save = (patch: Parameters<typeof savePreferences>[0], failure: string) => {
+    savePreferences(patch).catch(() => {
+      toast.error(failure)
+    })
+  }
+
   return (
     <div className="flex flex-col gap-6">
-      <AppBreadcrumb current="People Dashboard" />
-      <SortableCards
-        id="people-dashboard-cards"
-        cards={cards}
-        order={peopleDashboardOrder ?? []}
-        onOrderChange={(next) => {
-          // The new order shows at once; if it cannot be saved it goes back and the user is told.
-          savePreferences({ peopleDashboardOrder: next }).catch(() => {
-            toast.error("Your card order could not be saved.")
-          })
-        }}
-      />
+      <div className="flex items-center justify-between gap-3">
+        <AppBreadcrumb current="People Dashboard" />
+        <CardsMenu
+          cards={orderByKeys(cards, order, (card) => card.key)}
+          hidden={hidden}
+          onToggle={(key, show) =>
+            save(
+              { peopleHiddenCards: show ? hidden.filter((k) => k !== key) : [...hidden, key] },
+              "Your card choice could not be saved.",
+            )
+          }
+        />
+      </div>
+      {visibleCards.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          All the cards are hidden. Use the menu at the top right to show some.
+        </p>
+      ) : (
+        <SortableCards
+          id="people-dashboard-cards"
+          cards={visibleCards}
+          order={order}
+          onOrderChange={(next) => {
+            // Hidden cards keep their place in the saved order, so showing one again puts it back.
+            const all = orderByKeys(cards, order, (card) => card.key).map((card) => card.key)
+            save(
+              { peopleDashboardOrder: mergeVisibleOrder(all, next) },
+              "Your card order could not be saved.",
+            )
+          }}
+        />
+      )}
     </div>
   )
 }

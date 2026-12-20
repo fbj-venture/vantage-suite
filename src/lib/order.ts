@@ -15,3 +15,18 @@ export function orderByKeys<T>(
   // Array.prototype.sort is stable, so items with no saved position keep their relative order.
   return [...items].sort((a, b) => position(a) - position(b))
 }
+
+/**
+ * The full card order after the user reorders the cards they can see. `fullOrder` is every key as
+ * it is now (hidden ones included); `visibleOrder` is the visible keys in their new order. The
+ * visible keys are put into the visible positions in that order, and each hidden key stays where
+ * it was, so showing a card again puts it back in its place.
+ */
+export function mergeVisibleOrder(
+  fullOrder: readonly string[],
+  visibleOrder: readonly string[],
+): string[] {
+  const visible = new Set(visibleOrder)
+  const queue = [...visibleOrder]
+  return fullOrder.map((key) => (visible.has(key) ? queue.shift()! : key))
+}

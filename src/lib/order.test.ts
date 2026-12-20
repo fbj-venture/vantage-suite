@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { orderByKeys } from "./order"
+import { mergeVisibleOrder, orderByKeys } from "./order"
 
 const items = [{ k: "a" }, { k: "b" }, { k: "c" }]
 const keys = (list: { k: string }[]) => list.map((item) => item.k)
@@ -25,5 +25,23 @@ describe("orderByKeys", () => {
   it("does not change the array it is given", () => {
     orderByKeys(items, ["c"], (item) => item.k)
     expect(keys(items)).toEqual(["a", "b", "c"])
+  })
+})
+
+describe("mergeVisibleOrder", () => {
+  it("is just the new order when nothing is hidden", () => {
+    expect(mergeVisibleOrder(["a", "b", "c"], ["c", "a", "b"])).toEqual(["c", "a", "b"])
+  })
+
+  it("keeps a hidden card where it was while the visible ones swap", () => {
+    expect(mergeVisibleOrder(["a", "h", "b"], ["b", "a"])).toEqual(["b", "h", "a"])
+  })
+
+  it("leaves everything alone when the visible order did not change", () => {
+    expect(mergeVisibleOrder(["a", "h", "b"], ["a", "b"])).toEqual(["a", "h", "b"])
+  })
+
+  it("handles no visible cards", () => {
+    expect(mergeVisibleOrder(["h", "i"], [])).toEqual(["h", "i"])
   })
 })

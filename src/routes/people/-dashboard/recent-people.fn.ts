@@ -1,11 +1,12 @@
 import { createServerFn } from "@tanstack/react-start"
-import { and, desc, eq, notInArray, sql } from "drizzle-orm"
+import { and, desc, eq, notInArray } from "drizzle-orm"
 import * as v from "valibot"
 
 import { db } from "#/db"
 import { permission, person, recentPerson } from "#/db/schema"
 import { shortName } from "#/lib/person-format"
 import { DEFAULT_RECENT_PEOPLE_LIMIT, parsePreferences } from "#/lib/preferences"
+import { assertCan, canViewPeople } from "#/permissions/people-permissions"
 import { requirePeopleViewer } from "#/server/require-people-viewer"
 
 // The signed-in user's own list only: every query here filters on the user from the session (set
@@ -24,6 +25,7 @@ const recentLimitFor = async (userId: string) => {
 export const listRecentPeople = createServerFn({ method: "GET" })
   .middleware([requirePeopleViewer])
   .handler(async ({ context }) => {
+    assertCan(context.ability, canViewPeople)
     const limit = await recentLimitFor(context.person.id)
     const rows = await db
       .select({
@@ -56,7 +58,9 @@ export const recordSelectedPerson = createServerFn({ method: "POST" })
   .middleware([requirePeopleViewer])
   .validator(v.object({ personId: v.pipe(v.string(), v.uuid()) }))
   .handler(async ({ data, context }) => {
+    assertCan(context.ability, canViewPeople)
     const userId = context.person.id
+    const now = new Date()
     const limit = await recentLimitFor(userId)
 
     const [exists] = await db
@@ -70,12 +74,14 @@ export const recordSelectedPerson = createServerFn({ method: "POST" })
       .values({
         userId,
         personId: data.personId,
+        createdAt: now,
         createdBy: context.person.name,
+        updatedAt: now,
         updatedBy: context.person.name,
       })
       .onConflictDoUpdate({
         target: [recentPerson.userId, recentPerson.personId],
-        set: { selectedAt: sql`now()`, updatedBy: context.person.name },
+        set: { selectedAt: now, updatedAt: now, updatedBy: context.person.name },
       })
 
     const keep = db
@@ -96,6 +102,7 @@ export const removeRecentPerson = createServerFn({ method: "POST" })
   .middleware([requirePeopleViewer])
   .validator(v.object({ personId: v.pipe(v.string(), v.uuid()) }))
   .handler(async ({ data, context }) => {
+    assertCan(context.ability, canViewPeople)
     await db
       .delete(recentPerson)
       .where(
@@ -108,6 +115,7 @@ export const removeRecentPerson = createServerFn({ method: "POST" })
 export const clearRecentPeople = createServerFn({ method: "POST" })
   .middleware([requirePeopleViewer])
   .handler(async ({ context }) => {
+    assertCan(context.ability, canViewPeople)
     await db.delete(recentPerson).where(eq(recentPerson.userId, context.person.id))
     return { ok: true as const }
   })

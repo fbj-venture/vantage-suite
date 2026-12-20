@@ -5,6 +5,7 @@ import { db } from "#/db"
 import { household, person } from "#/db/schema"
 import { anniversariesWithin, combineHouseholdAnniversaries } from "#/lib/anniversaries"
 import { calendarDay } from "#/lib/birthdays"
+import { assertCan, canViewPeople } from "#/permissions/people-permissions"
 import { requirePeopleViewer } from "#/server/require-people-viewer"
 
 /** Most anniversaries returned, so the card stays a sensible length however big the church is. */
@@ -18,7 +19,8 @@ const ANNIVERSARY_LIMIT = 100
  */
 export const listAnniversaries = createServerFn({ method: "GET" })
   .middleware([requirePeopleViewer])
-  .handler(async () => {
+  .handler(async ({ context }) => {
+    assertCan(context.ability, canViewPeople)
     const rows = await db
       .select({
         id: person.id,

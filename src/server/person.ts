@@ -4,6 +4,7 @@ import * as v from "valibot"
 
 import { db } from "#/db"
 import { person } from "#/db/schema"
+import { assertCan, canViewPeople } from "#/permissions/people-permissions"
 import { requirePeopleViewer } from "./require-people-viewer"
 
 /**
@@ -14,7 +15,8 @@ import { requirePeopleViewer } from "./require-people-viewer"
 export const getPersonSummary = createServerFn({ method: "GET" })
   .middleware([requirePeopleViewer])
   .validator(v.object({ personId: v.pipe(v.string(), v.uuid()) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    assertCan(context.ability, canViewPeople)
     const [row] = await db
       .select({
         id: person.id,

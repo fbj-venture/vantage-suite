@@ -4,7 +4,12 @@ import * as v from "valibot"
 
 import { db } from "#/db"
 import { address, email, household, person, phone } from "#/db/schema"
-import { canEditPeople, canReadMedicalNotes } from "#/permissions/people-permissions"
+import {
+  assertCan,
+  canEditPeople,
+  canReadMedicalNotes,
+  canViewPeople,
+} from "#/permissions/people-permissions"
 import { requirePeopleViewer } from "#/server/require-people-viewer"
 
 /**
@@ -20,6 +25,7 @@ export const getPersonDetails = createServerFn({ method: "GET" })
   .middleware([requirePeopleViewer])
   .validator(v.object({ personId: v.pipe(v.string(), v.uuid()) }))
   .handler(async ({ data, context }) => {
+    assertCan(context.ability, canViewPeople)
     const [row] = await db
       .select({
         id: person.id,
@@ -115,6 +121,14 @@ export const getPersonDetails = createServerFn({ method: "GET" })
         ({ id, label, address1, address2, address3, city, province, postalCode, countryCode }) => ({
           id,
           label,
+          // The separate parts, for editing; `lines` is the same address ready to display.
+          address1,
+          address2,
+          address3,
+          city,
+          province,
+          postalCode,
+          countryCode,
           lines: [address1, address2, address3, city, province, postalCode, countryCode].filter(
             (line): line is string => Boolean(line),
           ),

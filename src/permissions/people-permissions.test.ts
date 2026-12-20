@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { canEditPeople, canReadMedicalNotes, definePeoplePermissions } from "./people-permissions"
+import {
+  assertCan,
+  canDeletePeopleData,
+  canEditMedicalNotes,
+  canEditPeople,
+  canReadMedicalNotes,
+  canViewPeople,
+  definePeoplePermissions,
+} from "./people-permissions"
 
 describe("definePeoplePermissions", () => {
   it("allows nothing without levels", () => {
@@ -54,5 +62,42 @@ describe("medical notes and editing", () => {
     const ability = definePeoplePermissions(levels)
     expect(canReadMedicalNotes(ability)).toBe(notes)
     expect(canEditPeople(ability)).toBe(edit)
+  })
+
+  it("lets only `all` delete contact details", () => {
+    expect(canDeletePeopleData(definePeoplePermissions(["viewer"]))).toBe(false)
+    expect(canDeletePeopleData(definePeoplePermissions(["editor"]))).toBe(false)
+    expect(canDeletePeopleData(definePeoplePermissions(["viewer", "editor"]))).toBe(false)
+    expect(canDeletePeopleData(definePeoplePermissions(["all"]))).toBe(true)
+    expect(canDeletePeopleData(definePeoplePermissions(null))).toBe(false)
+  })
+})
+
+describe("viewing, medical notes and assertCan", () => {
+  const viewer = definePeoplePermissions(["viewer"])
+  const editor = definePeoplePermissions(["viewer", "editor"])
+  const all = definePeoplePermissions(["all"])
+  const none = definePeoplePermissions(null)
+
+  it("lets viewer, and `all`, view people; editor alone does not (it is a level of its own)", () => {
+    expect(canViewPeople(viewer)).toBe(true)
+    expect(canViewPeople(all)).toBe(true)
+    expect(canViewPeople(definePeoplePermissions(["editor"]))).toBe(false)
+    expect(canViewPeople(none)).toBe(false)
+  })
+
+  it("lets only editors and above change medical notes", () => {
+    expect(canEditMedicalNotes(viewer)).toBe(false)
+    expect(canEditMedicalNotes(editor)).toBe(true)
+    expect(canEditMedicalNotes(all)).toBe(true)
+    expect(canEditMedicalNotes(none)).toBe(false)
+  })
+
+  it("assertCan throws when the rule is not met, and passes when it is", () => {
+    expect(() => assertCan(viewer, canEditPeople)).toThrow("Not authorised")
+    expect(() => assertCan(none, canViewPeople)).toThrow("Not authorised")
+    expect(() => assertCan(editor, canEditPeople)).not.toThrow()
+    expect(() => assertCan(editor, canDeletePeopleData)).toThrow()
+    expect(() => assertCan(all, canDeletePeopleData)).not.toThrow()
   })
 })

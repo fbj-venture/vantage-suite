@@ -3,6 +3,7 @@ import { useRouter } from "@tanstack/react-router"
 import { PencilIcon, Trash2Icon, UserIcon } from "lucide-react"
 import { useState } from "react"
 
+import { formatIsoDateTime } from "#/lib/date-format"
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar"
 import {
   Card,
@@ -24,9 +25,6 @@ import { ALL_LEVEL, levelLabel } from "./schemas/permissions"
 import { UsersBreadcrumb } from "./users-breadcrumb"
 import { adminUserQuery } from "./user.queries"
 import { isInactive } from "./user-status"
-
-const dateTime = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" })
-const formatDateTime = (value: Date | null | undefined) => (value ? dateTime.format(value) : "")
 
 const PROVIDER_LABELS: Record<string, string> = { credential: "Email and password" }
 
@@ -229,7 +227,7 @@ export function UserDetail({ userId }: { userId: string }) {
           }
         >
           <Field label="Last sign-in">
-            {lastSignIn ? formatDateTime(lastSignIn) : "No recent sign-in on record"}
+            {lastSignIn ? formatIsoDateTime(lastSignIn) : "No recent sign-in on record"}
           </Field>
           <Field label="Sign-in methods">
             {accounts.length === 0
@@ -243,9 +241,9 @@ export function UserDetail({ userId }: { userId: string }) {
               <ul className="flex flex-col gap-2">
                 {sessions.map((s) => (
                   <li key={s.id} className="rounded-md border p-2">
-                    <p>Signed in {formatDateTime(s.createdAt)}</p>
+                    <p>Signed in {formatIsoDateTime(s.createdAt)}</p>
                     <p className="text-xs text-muted-foreground">
-                      Expires {formatDateTime(s.expiresAt)}
+                      Expires {formatIsoDateTime(s.expiresAt)}
                       {s.ipAddress ? ` - ${s.ipAddress}` : ""}
                       {s.impersonatedBy ? " - impersonated" : ""}
                     </p>
@@ -265,8 +263,8 @@ export function UserDetail({ userId }: { userId: string }) {
           title="Account history"
           description="When this account was created and last changed."
         >
-          <Field label="Created">{formatDateTime(user.createdAt)}</Field>
-          <Field label="Last updated">{formatDateTime(user.updatedAt)}</Field>
+          <Field label="Created">{formatIsoDateTime(user.createdAt)}</Field>
+          <Field label="Last updated">{formatIsoDateTime(user.updatedAt)}</Field>
         </Section>
       </div>
     </div>

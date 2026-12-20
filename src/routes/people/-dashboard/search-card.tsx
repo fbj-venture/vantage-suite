@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { SearchIcon, UserIcon } from "lucide-react"
-import { useEffect, useRef, useState } from "react"
+import { useRef, useState } from "react"
 import { toast } from "sonner"
 
 import { getRouteApi } from "@tanstack/react-router"
 
+import { useDebounced } from "#/lib/use-debounced"
 import { useCanEditPeople } from "#/permissions/use-people-ability"
 import { Badge } from "#/components/ui/badge"
 import { Input } from "#/components/ui/input"
@@ -15,18 +16,6 @@ import { recordSelectedPerson } from "./recent-people.fn"
 import { normaliseSearch } from "./search-text"
 
 const layout = getRouteApi("/people")
-
-const DEBOUNCE_MS = 400
-
-/** The text after waiting until it has stopped changing for a moment. */
-function useDebounced(value: string) {
-  const [debounced, setDebounced] = useState(value)
-  useEffect(() => {
-    const timer = setTimeout(() => setDebounced(value), DEBOUNCE_MS)
-    return () => clearTimeout(timer)
-  }, [value])
-  return debounced
-}
 
 /**
  * Find a person by name. Results appear as the user types. Choosing a result opens that person's

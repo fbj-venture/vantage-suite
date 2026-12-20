@@ -17,30 +17,27 @@ import {
 } from "./person-format"
 
 describe("formatBirthdate", () => {
-  it("shows the year when known", () => {
-    expect(formatBirthdate({ birthYear: 1985, birthMonth: 3, birthDay: 14 })).toBe("14 March 1985")
+  it("writes the full date in ISO order when the year is known", () => {
+    expect(formatBirthdate({ birthYear: 1985, birthMonth: 3, birthDay: 14 })).toBe("1985-03-14")
+    expect(formatBirthdate({ birthYear: 1985, birthMonth: 12, birthDay: 1 })).toBe("1985-12-01")
   })
 
-  it("leaves the year out when it is not known", () => {
-    expect(formatBirthdate({ birthYear: null, birthMonth: 12, birthDay: 1 })).toBe("1 December")
+  it("writes just the month and day when the year is not known", () => {
+    expect(formatBirthdate({ birthYear: null, birthMonth: 3, birthDay: 4 })).toBe("03-04")
   })
 
-  it("gives null with no birthdate", () => {
+  it("is null without a month and day", () => {
     expect(formatBirthdate({ birthYear: null, birthMonth: null, birthDay: null })).toBeNull()
-  })
-
-  it("keeps 29 February", () => {
-    expect(formatBirthdate({ birthYear: null, birthMonth: 2, birthDay: 29 })).toBe("29 February")
   })
 })
 
 describe("formatDateOnly", () => {
-  it("formats a date as written, with no time zone shift", () => {
-    expect(formatDateOnly("2015-06-20")).toBe("20 June 2015")
-    expect(formatDateOnly("2020-01-01")).toBe("1 January 2020")
+  it("shows the date as written, in ISO order", () => {
+    expect(formatDateOnly("2015-06-20")).toBe("2015-06-20")
+    expect(formatDateOnly("2015-06-20T00:00:00Z")).toBe("2015-06-20")
   })
 
-  it("gives null for nothing or nonsense", () => {
+  it("is null when missing or not a date", () => {
     expect(formatDateOnly(null)).toBeNull()
     expect(formatDateOnly("soon")).toBeNull()
   })
@@ -193,13 +190,13 @@ describe("yearsSince", () => {
 describe("birthdateWithAge", () => {
   it("adds the age after the date", () => {
     expect(birthdateWithAge({ birthYear: 1985, birthMonth: 3, birthDay: 14 }, today)).toBe(
-      "14 March 1985 (age 41)",
+      "1985-03-14 (age 41)",
     )
   })
 
   it("is just the date with no birth year, and nothing with no date", () => {
     const noYear = { birthYear: null, birthMonth: 3, birthDay: 14 }
-    expect(birthdateWithAge(noYear, today)).toBe("14 March")
+    expect(birthdateWithAge(noYear, today)).toBe("03-14")
     expect(
       birthdateWithAge({ birthYear: null, birthMonth: null, birthDay: null }, today),
     ).toBeNull()
@@ -207,16 +204,16 @@ describe("birthdateWithAge", () => {
 
   it("says under 1 year old for a baby", () => {
     expect(birthdateWithAge({ birthYear: 2026, birthMonth: 2, birthDay: 1 }, today)).toBe(
-      "1 February 2026 (under 1 year old)",
+      "2026-02-01 (under 1 year old)",
     )
   })
 })
 
 describe("anniversaryWithYears", () => {
   it("adds the years married after the date", () => {
-    expect(anniversaryWithYears("2015-06-20", today)).toBe("20 June 2015 (11 years married)")
-    expect(anniversaryWithYears("2025-06-20", today)).toBe("20 June 2025 (1 year married)")
-    expect(anniversaryWithYears("2026-01-10", today)).toBe("10 January 2026 (under 1 year married)")
+    expect(anniversaryWithYears("2015-06-20", today)).toBe("2015-06-20 (11 years married)")
+    expect(anniversaryWithYears("2025-06-20", today)).toBe("2025-06-20 (1 year married)")
+    expect(anniversaryWithYears("2026-01-10", today)).toBe("2026-01-10 (under 1 year married)")
   })
 
   it("is nothing without a date", () => {

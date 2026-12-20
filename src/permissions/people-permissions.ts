@@ -35,6 +35,9 @@ export const definePeoplePermissions = (
   return build()
 }
 
+/** Whether the user may read people at all (the `viewer` action). */
+export const canViewPeople = (ability: PeopleAbility) => ability.can("viewer", "People")
+
 /**
  * Whether the user may read a person's medical notes. They are sensitive, so this is the editor
  * action (which `all` also gives), not just viewer. TODO: confirm which role should read them
@@ -44,3 +47,25 @@ export const canReadMedicalNotes = (ability: PeopleAbility) => ability.can("edit
 
 /** Whether the user may change people, so the screen offers an Edit button. */
 export const canEditPeople = (ability: PeopleAbility) => ability.can("editor", "People")
+
+/**
+ * Whether the user may delete people's data (a phone number, email or address). Editing and
+ * adding need only the editor action; deleting needs `all`, which is CASL's `manage`.
+ */
+export const canDeletePeopleData = (ability: PeopleAbility) => ability.can("manage", "People")
+
+/**
+ * Whether the user may change a person's medical notes. Today that is the same as reading them;
+ * it is its own rule so the two can be told apart later. The server uses it, not just the screen.
+ */
+export const canEditMedicalNotes = (ability: PeopleAbility) => canReadMedicalNotes(ability)
+
+/**
+ * Stops a server function that the user is not allowed to run. Every People server function
+ * calls this with the rule for what it does, in its handler, as well as its middleware having
+ * checked the same ability: the middleware decides who gets in, and this says what each function
+ * needs. Hiding a button is only a courtesy; this is the protection.
+ */
+export function assertCan(ability: PeopleAbility, rule: (ability: PeopleAbility) => boolean) {
+  if (!rule(ability)) throw new Error("Not authorised")
+}

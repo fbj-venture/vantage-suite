@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm"
 import { db } from "#/db"
 import { permission } from "#/db/schema"
 import { auth } from "#/lib/auth"
-import { definePeoplePermissions } from "#/permissions/people-permissions"
+import { canViewPeople, definePeoplePermissions } from "#/permissions/people-permissions"
 
 /**
  * Attach to every People server function that reads people: `.middleware([requirePeopleViewer])`.
@@ -28,7 +28,7 @@ export const requirePeopleViewer = createMiddleware({ type: "function" }).server
       .from(permission)
       .where(eq(permission.userId, session.user.id))
     const ability = definePeoplePermissions(row?.people)
-    if (!ability.can("viewer", "People")) {
+    if (!canViewPeople(ability)) {
       throw new Error("Not authorised")
     }
 

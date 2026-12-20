@@ -5,6 +5,7 @@ import { db } from "#/db"
 import { person } from "#/db/schema"
 import { birthdaysWithin, calendarDay } from "#/lib/birthdays"
 import { shortName } from "#/lib/person-format"
+import { assertCan, canViewPeople } from "#/permissions/people-permissions"
 import { requirePeopleViewer } from "#/server/require-people-viewer"
 
 /** Most birthdays returned, so the card stays a sensible length however big the church is. */
@@ -17,7 +18,8 @@ const BIRTHDAY_LIMIT = 100
  */
 export const listBirthdays = createServerFn({ method: "GET" })
   .middleware([requirePeopleViewer])
-  .handler(async () => {
+  .handler(async ({ context }) => {
+    assertCan(context.ability, canViewPeople)
     const rows = await db
       .select({
         id: person.id,

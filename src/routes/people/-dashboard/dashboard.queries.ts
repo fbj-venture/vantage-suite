@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import { listAnniversaries } from "./anniversaries.fn"
+import { searchHouseholds } from "../-components/person-edit.fn"
 import { listBirthdays } from "./birthdays.fn"
 import { listRecentPeople } from "./recent-people.fn"
 import { searchPeople } from "./search.fn"
@@ -33,3 +34,11 @@ export const anniversariesQuery = queryOptions({
   queryFn: () => listAnniversaries(),
   staleTime: 60_000,
 })
+
+/** Households whose name matches the search, for the edit dialog. */
+export const householdSearchQuery = (query: string) =>
+  queryOptions({
+    queryKey: ["people", "household-search", query],
+    queryFn: () => searchHouseholds({ data: { query } }),
+    staleTime: 30_000,
+  })

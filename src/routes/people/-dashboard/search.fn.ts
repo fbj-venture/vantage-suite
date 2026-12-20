@@ -4,6 +4,7 @@ import * as v from "valibot"
 
 import { db } from "#/db"
 import { person } from "#/db/schema"
+import { assertCan, canViewPeople } from "#/permissions/people-permissions"
 import { requirePeopleViewer } from "#/server/require-people-viewer"
 import { shortName } from "#/lib/person-format"
 import { escapeLike, SEARCH_MAX_LENGTH, searchTerms } from "./search-text"
@@ -25,7 +26,8 @@ export const searchPeople = createServerFn({ method: "GET" })
       includeInactive: v.optional(v.boolean(), false),
     }),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    assertCan(context.ability, canViewPeople)
     const terms = searchTerms(data.query)
     if (terms.length === 0) return []
 

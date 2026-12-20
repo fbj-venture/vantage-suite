@@ -16,6 +16,7 @@ import {
   tableFeatures,
 } from "@tanstack/react-table"
 
+import { formatIsoDate } from "#/lib/date-format"
 import { Badge } from "#/components/ui/badge"
 import { appBadgeClass } from "./app-colours"
 import { RowActions } from "./row-actions"
@@ -41,9 +42,6 @@ export const features = tableFeatures({
 })
 
 const helper = createColumnHelper<typeof features, AdminUser>()
-
-const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" })
-const formatDate = (value: Date | null | undefined) => (value ? dateFormat.format(value) : "")
 
 export const columns = helper.columns([
   helper.accessor("name", {
@@ -116,7 +114,7 @@ export const columns = helper.columns([
   helper.accessor("createdAt", {
     header: "Created",
     sortFn: "datetime",
-    cell: (info) => formatDate(info.getValue()),
+    cell: (info) => formatIsoDate(info.getValue()),
   }),
   // Not data, so it can't be sorted or searched. Always the last column.
   helper.display({

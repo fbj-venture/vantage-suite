@@ -9,6 +9,12 @@ export const TABLE_PAGE_SIZES = [10, 25, 50, 100] as const
 export type TablePageSize = (typeof TABLE_PAGE_SIZES)[number]
 export const DEFAULT_TABLE_PAGE_SIZE: TablePageSize = 10
 
+/** How many recently selected people the People app remembers: the suggestions, the limits and the default. */
+export const RECENT_PEOPLE_LIMIT_OPTIONS = [5, 7, 10, 15] as const
+export const RECENT_PEOPLE_LIMIT_MIN = 1
+export const RECENT_PEOPLE_LIMIT_MAX = 20
+export const DEFAULT_RECENT_PEOPLE_LIMIT = 5
+
 /** Most cards the dashboard can hold, so a stored order can never grow without limit. */
 export const DASHBOARD_ORDER_MAX = 20
 
@@ -30,6 +36,13 @@ const dashboardOrderField = v.pipe(
   v.maxLength(DASHBOARD_ORDER_MAX),
 )
 
+const recentPeopleLimitField = v.pipe(
+  v.number(),
+  v.integer(),
+  v.minValue(RECENT_PEOPLE_LIMIT_MIN),
+  v.maxValue(RECENT_PEOPLE_LIMIT_MAX),
+)
+
 export const PreferencesSchema = v.object({
   /** Light or dark. Missing means follow the operating system. */
   theme: v.fallback(v.optional(themeField), undefined),
@@ -37,6 +50,10 @@ export const PreferencesSchema = v.object({
   tablePageSize: v.fallback(v.optional(tablePageSizeField), undefined),
   /** The dashboard app keys in the order the user dragged them. Missing means the default order. */
   dashboardOrder: v.fallback(v.optional(dashboardOrderField), undefined),
+  /** The People dashboard card keys in the order the user dragged them. Missing means default. */
+  peopleDashboardOrder: v.fallback(v.optional(dashboardOrderField), undefined),
+  /** People app: how many recently selected people to remember. Missing means the default. */
+  peopleRecentLimit: v.fallback(v.optional(recentPeopleLimitField), undefined),
 })
 
 export type UserPreferences = v.InferOutput<typeof PreferencesSchema>
@@ -58,6 +75,8 @@ export function parsePreferences(stored: unknown): UserPreferences {
 export const PreferencesPatchSchema = v.object({
   theme: v.optional(v.nullable(themeField)),
   dashboardOrder: v.optional(v.nullable(dashboardOrderField)),
+  peopleDashboardOrder: v.optional(v.nullable(dashboardOrderField)),
+  peopleRecentLimit: v.optional(v.nullable(recentPeopleLimitField)),
   tablePageSize: v.optional(v.nullable(tablePageSizeField)),
 })
 

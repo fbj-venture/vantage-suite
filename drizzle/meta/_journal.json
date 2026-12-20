@@ -50,6 +50,13 @@
       "when": 1797705501683,
       "tag": "0006_powerful_tempest",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797772719361,
+      "tag": "0007_smart_bastion",
+      "breakpoints": true
     }
   ]
 }

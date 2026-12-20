@@ -3,12 +3,18 @@ import { SearchIcon, UserIcon } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 
+import { getRouteApi } from "@tanstack/react-router"
+
+import { useCanEditPeople } from "#/permissions/use-people-ability"
 import { Badge } from "#/components/ui/badge"
 import { Input } from "#/components/ui/input"
+import { EditPersonButton } from "./edit-person-button"
 import { recentPeopleQuery, searchPeopleQuery } from "./dashboard.queries"
 import { PersonDialog } from "./person-dialog"
 import { recordSelectedPerson } from "./recent-people.fn"
 import { normaliseSearch } from "./search-text"
+
+const layout = getRouteApi("/people")
 
 const DEBOUNCE_MS = 400
 
@@ -34,6 +40,8 @@ function useDebounced(value: string) {
  */
 export function SearchCard({ includeInactive }: { includeInactive: boolean }) {
   const queryClient = useQueryClient()
+  const user = layout.useLoaderData()
+  const canEdit = useCanEditPeople(user.id)
   const [text, setText] = useState("")
   // The person whose details are open, if any.
   const [detailsFor, setDetailsFor] = useState<string | null>(null)
@@ -81,7 +89,7 @@ export function SearchCard({ includeInactive }: { includeInactive: boolean }) {
       ) : (
         <ul className="flex flex-col divide-y rounded-md border">
           {results.map((person, index) => (
-            <li key={person.id}>
+            <li key={person.id} className="flex items-center">
               <button
                 type="button"
                 ref={(element) => {
@@ -101,12 +109,13 @@ export function SearchCard({ includeInactive }: { includeInactive: boolean }) {
                   select.mutate(person.id)
                   setDetailsFor(person.id)
                 }}
-                className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm outline-none hover:bg-accent focus-visible:bg-accent"
+                className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2 text-left text-sm outline-none hover:bg-accent focus-visible:bg-accent"
               >
                 <UserIcon className="size-4 shrink-0 text-app-people" />
                 <span className="min-w-0 flex-1 truncate">{person.name}</span>
                 {!person.isActive && <Badge variant="secondary">Inactive</Badge>}
               </button>
+              {canEdit && <EditPersonButton personId={person.id} name={person.name} />}
             </li>
           ))}
         </ul>

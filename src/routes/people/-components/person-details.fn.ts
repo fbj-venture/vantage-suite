@@ -4,16 +4,17 @@ import * as v from "valibot"
 
 import { db } from "#/db"
 import { address, email, household, person, phone } from "#/db/schema"
+import { canEditPeople, canReadMedicalNotes } from "#/permissions/people-permissions"
 import { requirePeopleViewer } from "#/server/require-people-viewer"
 
 /**
- * Everything held about one person, for the full details dialog: the person row, their household
+ * Everything held about one person, for the person page and the full details dialog: the person row, their household
  * and its members, and their addresses, phone numbers and email addresses. Null when not found.
  *
  * Medical notes are the exception to "everything": they are sensitive, so they are only read, and
- * only sent to the browser, when the caller holds the editor action in People (which `all` also
- * gives). Everyone else gets `medicalNotes: null`, the same as a person with none. TODO: confirm
- * which role may read them (issue #27 left this open).
+ * only sent to the browser, when the caller may read them (`canReadMedicalNotes`). Everyone else
+ * gets `medicalNotes: null`, the same as a person with none. `canEdit` tells the screen whether to
+ * offer an Edit button.
  */
 export const getPersonDetails = createServerFn({ method: "GET" })
   .middleware([requirePeopleViewer])
@@ -49,7 +50,7 @@ export const getPersonDetails = createServerFn({ method: "GET" })
     if (!row) return null
 
     let medicalNotes: string | null = null
-    if (context.ability.can("editor", "People")) {
+    if (canReadMedicalNotes(context.ability)) {
       const [notes] = await db
         .select({ medicalNotes: person.medicalNotes })
         .from(person)
@@ -108,6 +109,7 @@ export const getPersonDetails = createServerFn({ method: "GET" })
     return {
       ...personFields,
       medicalNotes,
+      canEdit: canEditPeople(context.ability),
       household: home,
       addresses: addresses.map(
         ({ id, label, address1, address2, address3, city, province, postalCode, countryCode }) => ({

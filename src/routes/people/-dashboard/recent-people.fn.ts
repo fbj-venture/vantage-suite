@@ -67,10 +67,15 @@ export const recordSelectedPerson = createServerFn({ method: "POST" })
 
     await db
       .insert(recentPerson)
-      .values({ userId, personId: data.personId })
+      .values({
+        userId,
+        personId: data.personId,
+        createdBy: context.person.name,
+        updatedBy: context.person.name,
+      })
       .onConflictDoUpdate({
         target: [recentPerson.userId, recentPerson.personId],
-        set: { selectedAt: sql`now()` },
+        set: { selectedAt: sql`now()`, updatedBy: context.person.name },
       })
 
     const keep = db

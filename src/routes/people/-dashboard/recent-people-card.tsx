@@ -7,6 +7,8 @@ import { Badge } from "#/components/ui/badge"
 import { Button } from "#/components/ui/button"
 import { getRouteApi } from "@tanstack/react-router"
 
+import { useCanEditPeople } from "#/permissions/use-people-ability"
+import { EditPersonButton } from "./edit-person-button"
 import { recentPeopleQuery } from "./dashboard.queries"
 import { PersonDialog } from "./person-dialog"
 import { RecentLimitCombobox } from "./recent-limit-combobox"
@@ -18,6 +20,7 @@ const layout = getRouteApi("/people")
 export function RecentPeopleCard() {
   const user = layout.useLoaderData()
   const queryClient = useQueryClient()
+  const canEdit = useCanEditPeople(user.id)
   const { data: people } = useSuspenseQuery(recentPeopleQuery)
   // The person whose full details are open, if any. One dialog serves every row.
   const [detailsFor, setDetailsFor] = useState<string | null>(null)
@@ -57,6 +60,7 @@ export function RecentPeopleCard() {
                 <span className="min-w-0 flex-1 truncate">{person.name}</span>
                 {!person.isActive && <Badge variant="secondary">Inactive</Badge>}
               </button>
+              {canEdit && <EditPersonButton personId={person.id} name={person.name} />}
               <Button
                 variant="ghost"
                 size="icon"

@@ -215,6 +215,7 @@ export const recentPerson = peopleSchema.table(
       .notNull()
       .references(() => person.id, { onDelete: "cascade" }),
     selectedAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+    ...auditColumns,
   },
   (t) => [
     primaryKey({ columns: [t.userId, t.personId] }),

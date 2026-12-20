@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { definePeoplePermissions } from "./people-permissions"
+import { canEditPeople, canReadMedicalNotes, definePeoplePermissions } from "./people-permissions"
 
 describe("definePeoplePermissions", () => {
   it("allows nothing without levels", () => {
@@ -37,5 +37,22 @@ describe("definePeoplePermissions", () => {
     expect(ability.can("viewer", "People")).toBe(true)
     expect(ability.can("editor", "People")).toBe(true)
     expect(ability.can("manage", "People")).toBe(false)
+  })
+})
+
+describe("medical notes and editing", () => {
+  const cases = [
+    { levels: null, notes: false, edit: false },
+    { levels: [], notes: false, edit: false },
+    { levels: ["viewer"], notes: false, edit: false },
+    { levels: ["editor"], notes: true, edit: true },
+    { levels: ["viewer", "editor"], notes: true, edit: true },
+    { levels: ["all"], notes: true, edit: true },
+  ]
+
+  it.each(cases)("levels $levels: medical notes $notes, edit $edit", ({ levels, notes, edit }) => {
+    const ability = definePeoplePermissions(levels)
+    expect(canReadMedicalNotes(ability)).toBe(notes)
+    expect(canEditPeople(ability)).toBe(edit)
   })
 })

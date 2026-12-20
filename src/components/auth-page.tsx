@@ -13,7 +13,7 @@ export function AuthPage({
   return (
     <div className="entry-theme flex min-h-svh flex-col gap-4 p-6 md:p-10">
       <Link to="/" className="flex items-center gap-2 font-medium">
-        <img src="/church-logo.svg" alt="" className="size-8" />
+        <img src="/vantage-icon.svg" alt="" className="size-8" />
         <span className="pt-2 text-blue-600 hover:text-blue-500">Venture Vantage</span>
       </Link>
       <div className="flex flex-1 items-center justify-center">

@@ -19,7 +19,7 @@ function Home() {
       <div className="flex flex-col gap-4 p-6 md:p-10 lg:col-span-2">
         <div className="flex justify-center gap-2 md:justify-start">
           <Link to="/" className="flex items-center gap-2 font-medium ">
-            <img src="/church-logo.svg" alt="" className="size-8" />
+            <img src="/vantage-icon.svg" alt="" className="size-8" />
             <p className="pt-2 text-blue-600 hover:text-blue-500">Venture Vantage</p>
           </Link>
         </div>

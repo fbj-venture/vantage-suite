@@ -57,6 +57,13 @@
       "when": 1797772719361,
       "tag": "0007_smart_bastion",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797780869599,
+      "tag": "0008_new_juggernaut",
+      "breakpoints": true
     }
   ]
 }

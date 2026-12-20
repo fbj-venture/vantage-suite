@@ -9,12 +9,17 @@ import { Switch } from "#/components/ui/switch"
 import { mergeVisibleOrder, orderByKeys } from "#/lib/order"
 import { usePreferences, useSavePreferences } from "#/lib/use-preferences"
 import { CardsMenu } from "./-dashboard/cards-menu"
-import { recentPeopleQuery } from "./-dashboard/dashboard.queries"
+import { BirthdaysCard } from "./-dashboard/birthdays-card"
+import { birthdaysQuery, recentPeopleQuery } from "./-dashboard/dashboard.queries"
 import { RecentPeopleCard } from "./-dashboard/recent-people-card"
 import { SearchCard } from "./-dashboard/search-card"
 
 export const Route = createFileRoute("/people/")({
-  loader: ({ context }) => context.queryClient.query(recentPeopleQuery),
+  loader: ({ context }) =>
+    Promise.all([
+      context.queryClient.query(recentPeopleQuery),
+      context.queryClient.query(birthdaysQuery),
+    ]),
   component: PeopleDashboardPage,
 })
 
@@ -48,6 +53,12 @@ function PeopleDashboardPage() {
       children: <SearchCard includeInactive={includeInactive} />,
     },
     { key: "recent-people", title: "Recent people", children: <RecentPeopleCard /> },
+    {
+      key: "birthdays",
+      title: "Birthdays",
+      description: "The last 2 days and the next 30.",
+      children: <BirthdaysCard />,
+    },
   ]
 
   const hidden = peopleHiddenCards ?? []

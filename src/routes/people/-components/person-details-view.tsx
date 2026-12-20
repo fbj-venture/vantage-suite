@@ -4,7 +4,7 @@ import type { ReactNode } from "react"
 import { EmailLink, MapLink, PhoneLink } from "#/components/contact-link"
 import { DetailRow, FIT_LABEL_LIST, ReadOnlySwitch } from "#/components/detail-row"
 import { Badge } from "#/components/ui/badge"
-import { capitalise, formatBirthdate, formatDateOnly, shortName } from "#/lib/person-format"
+import { capitalise, anniversaryWithYears, birthdateWithAge, shortName } from "#/lib/person-format"
 import type { PersonDetails } from "./person-details.fn"
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -152,10 +152,10 @@ export function PersonDetailsView({
       <Section title="Personal">
         <dl className={FIT_LABEL_LIST}>
           <DetailRow fitLabel label="Birthdate">
-            {formatBirthdate(person)}
+            {birthdateWithAge(person)}
           </DetailRow>
           <DetailRow fitLabel label="Anniversary">
-            {formatDateOnly(person.anniversary)}
+            {anniversaryWithYears(person.anniversary)}
           </DetailRow>
           <DetailRow fitLabel label="Gender">
             {capitalise(person.gender)}

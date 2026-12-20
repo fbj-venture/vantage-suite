@@ -10,6 +10,10 @@ import {
   shortName,
   telHref,
   whatsappHref,
+  ageInYears,
+  anniversaryWithYears,
+  birthdateWithAge,
+  yearsSince,
 } from "./person-format"
 
 describe("formatBirthdate", () => {
@@ -154,5 +158,68 @@ describe("whatsappHref", () => {
   it("is null for text that is not a number", () => {
     expect(whatsappHref("n/a")).toBeNull()
     expect(whatsappHref("+27 ext 5")).toBeNull()
+  })
+})
+
+const today = { year: 2026, month: 6, day: 20 }
+
+describe("ageInYears", () => {
+  it("counts whole years, not yet a year older before the birthday", () => {
+    expect(ageInYears({ birthYear: 1985, birthMonth: 6, birthDay: 21 }, today)).toBe(40)
+    expect(ageInYears({ birthYear: 1985, birthMonth: 6, birthDay: 20 }, today)).toBe(41)
+    expect(ageInYears({ birthYear: 1985, birthMonth: 1, birthDay: 1 }, today)).toBe(41)
+  })
+
+  it("is null without a full date, or for a birth date in the future", () => {
+    expect(ageInYears({ birthYear: null, birthMonth: 6, birthDay: 20 }, today)).toBeNull()
+    expect(ageInYears({ birthYear: null, birthMonth: null, birthDay: null }, today)).toBeNull()
+    expect(ageInYears({ birthYear: 2027, birthMonth: 1, birthDay: 1 }, today)).toBeNull()
+  })
+})
+
+describe("yearsSince", () => {
+  it("counts whole years", () => {
+    expect(yearsSince("2015-06-20", today)).toBe(11)
+    expect(yearsSince("2015-06-21", today)).toBe(10)
+  })
+
+  it("is null when missing, malformed or in the future", () => {
+    expect(yearsSince(null, today)).toBeNull()
+    expect(yearsSince("soon", today)).toBeNull()
+    expect(yearsSince("2030-01-01", today)).toBeNull()
+  })
+})
+
+describe("birthdateWithAge", () => {
+  it("adds the age after the date", () => {
+    expect(birthdateWithAge({ birthYear: 1985, birthMonth: 3, birthDay: 14 }, today)).toBe(
+      "14 March 1985 (age 41)",
+    )
+  })
+
+  it("is just the date with no birth year, and nothing with no date", () => {
+    const noYear = { birthYear: null, birthMonth: 3, birthDay: 14 }
+    expect(birthdateWithAge(noYear, today)).toBe("14 March")
+    expect(
+      birthdateWithAge({ birthYear: null, birthMonth: null, birthDay: null }, today),
+    ).toBeNull()
+  })
+
+  it("says under 1 year old for a baby", () => {
+    expect(birthdateWithAge({ birthYear: 2026, birthMonth: 2, birthDay: 1 }, today)).toBe(
+      "1 February 2026 (under 1 year old)",
+    )
+  })
+})
+
+describe("anniversaryWithYears", () => {
+  it("adds the years married after the date", () => {
+    expect(anniversaryWithYears("2015-06-20", today)).toBe("20 June 2015 (11 years married)")
+    expect(anniversaryWithYears("2025-06-20", today)).toBe("20 June 2025 (1 year married)")
+    expect(anniversaryWithYears("2026-01-10", today)).toBe("10 January 2026 (under 1 year married)")
+  })
+
+  it("is nothing without a date", () => {
+    expect(anniversaryWithYears(null, today)).toBeNull()
   })
 })

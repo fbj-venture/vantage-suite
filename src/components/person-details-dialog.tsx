@@ -5,7 +5,7 @@ import { EmailLink, PhoneLink } from "#/components/contact-link"
 import { DetailRow, FIT_LABEL_LIST, ReadOnlySwitch } from "#/components/detail-row"
 import { Badge } from "#/components/ui/badge"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "#/components/ui/dialog"
-import { capitalise, formatBirthdate, formatDateOnly, fullName } from "#/lib/person-format"
+import { capitalise, anniversaryWithYears, birthdateWithAge, fullName } from "#/lib/person-format"
 import { personSummaryQuery } from "#/server/person.queries"
 
 /**
@@ -60,10 +60,10 @@ export function PersonDetailsDialog({
               {person.email && <EmailLink address={person.email} />}
             </DetailRow>
             <DetailRow fitLabel label="Birthdate">
-              {formatBirthdate(person)}
+              {birthdateWithAge(person)}
             </DetailRow>
             <DetailRow fitLabel label="Anniversary">
-              {formatDateOnly(person.anniversary)}
+              {anniversaryWithYears(person.anniversary)}
             </DetailRow>
             <DetailRow fitLabel label="Gender">
               {capitalise(person.gender)}

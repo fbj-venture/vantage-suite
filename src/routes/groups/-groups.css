@@ -1,0 +1,61 @@
+/*
+ * Groups app theme. Imported by styles.css, so it is always loaded, but every rule is scoped to
+ * pages that contain the Groups layout (AppLayout renders a data-app="groups" wrapper). Navigating
+ * away removes the wrapper, so the rules stop matching and the default theme returns. The
+ * variables are set on the root rather than on the wrapper so that menus, dialogs and toasts,
+ * which render outside it, get the colours too.
+ *
+ * The app colour itself is --groups-app in styles.css; everything below derives from it. The
+ * selectors are more specific than the global :root and .dark rules, so they win whichever order
+ * the rules appear in.
+ */
+html:root:has([data-app="groups"]) {
+  /* Glow behind the app name in the header. Only the glow changes with the theme; the name itself
+     and the links always use the app colour. Light mode: the app hue and chroma with the
+     lightness inverted (1 - L), a darker glow. Dark mode (below) goes the other way, lighter. */
+  --app-glow: oklch(from var(--groups-app) calc(1 - l) c h);
+
+  /* Links use the app colour (styles.css points --link at --primary, but spell it out here). */
+  --link: var(--groups-app);
+  --link-hover: color-mix(in oklab, var(--groups-app) 75%, var(--background));
+  --link-underline: color-mix(in oklab, var(--groups-app) 40%, transparent);
+  --primary: var(--groups-app);
+  --primary-foreground: oklch(0.985 0.004 250);
+  --ring: color-mix(in oklab, var(--groups-app) 70%, white);
+
+  /* Hover and selected tints, a wash of the app colour instead of the neutral blue-grey. */
+  --accent: color-mix(in oklab, var(--groups-app) 10%, var(--background));
+  --accent-foreground: var(--foreground);
+
+  --sidebar-primary: var(--groups-app);
+  --sidebar-primary-foreground: oklch(0.985 0.004 250);
+  --sidebar-accent: color-mix(in oklab, var(--groups-app) 12%, var(--sidebar));
+  --sidebar-accent-foreground: var(--sidebar-foreground);
+  --sidebar-ring: var(--ring);
+}
+
+html:root.dark:has([data-app="groups"]) {
+  --app-glow: oklch(from var(--groups-app) calc(l + 0.2) c h);
+  --link-hover: color-mix(in oklab, var(--groups-app) 70%, white);
+
+  /* The app colour is too dark to read on the dark background, so lift it. */
+  --primary: color-mix(in oklab, var(--groups-app) 65%, white);
+  --primary-foreground: oklch(0.2 0.04 250);
+  --ring: color-mix(in oklab, var(--groups-app) 80%, white);
+
+  --accent: color-mix(in oklab, var(--groups-app) 22%, var(--background));
+  --accent-foreground: var(--foreground);
+
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: color-mix(in oklab, var(--groups-app) 25%, var(--sidebar));
+  --sidebar-ring: var(--ring);
+}
+
+/* Breadcrumb links set their own muted colour and hover, so point them at the link colour too. */
+:root:has([data-app="groups"]) [data-slot="breadcrumb-link"] {
+  color: var(--link);
+}
+:root:has([data-app="groups"]) [data-slot="breadcrumb-link"]:hover {
+  color: var(--link-hover);
+}

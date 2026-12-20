@@ -16,3 +16,4 @@ data/
 !.vscode/settings.json
 !.vscode/extensions.json
 scripts/
+.vitest/

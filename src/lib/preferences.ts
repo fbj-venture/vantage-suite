@@ -52,6 +52,8 @@ export const PreferencesSchema = v.object({
   dashboardOrder: v.fallback(v.optional(dashboardOrderField), undefined),
   /** The People dashboard card keys in the order the user dragged them. Missing means default. */
   peopleDashboardOrder: v.fallback(v.optional(dashboardOrderField), undefined),
+  /** The People dashboard card keys the user has hidden. Missing means every card shows. */
+  peopleHiddenCards: v.fallback(v.optional(dashboardOrderField), undefined),
   /** People app: how many recently selected people to remember. Missing means the default. */
   peopleRecentLimit: v.fallback(v.optional(recentPeopleLimitField), undefined),
 })
@@ -76,6 +78,7 @@ export const PreferencesPatchSchema = v.object({
   theme: v.optional(v.nullable(themeField)),
   dashboardOrder: v.optional(v.nullable(dashboardOrderField)),
   peopleDashboardOrder: v.optional(v.nullable(dashboardOrderField)),
+  peopleHiddenCards: v.optional(v.nullable(dashboardOrderField)),
   peopleRecentLimit: v.optional(v.nullable(recentPeopleLimitField)),
   tablePageSize: v.optional(v.nullable(tablePageSizeField)),
 })

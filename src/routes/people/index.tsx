@@ -9,8 +9,13 @@ import { Switch } from "#/components/ui/switch"
 import { mergeVisibleOrder, orderByKeys } from "#/lib/order"
 import { usePreferences, useSavePreferences } from "#/lib/use-preferences"
 import { CardsMenu } from "./-dashboard/cards-menu"
+import { AnniversariesCard } from "./-dashboard/anniversaries-card"
 import { BirthdaysCard } from "./-dashboard/birthdays-card"
-import { birthdaysQuery, recentPeopleQuery } from "./-dashboard/dashboard.queries"
+import {
+  anniversariesQuery,
+  birthdaysQuery,
+  recentPeopleQuery,
+} from "./-dashboard/dashboard.queries"
 import { RecentPeopleCard } from "./-dashboard/recent-people-card"
 import { SearchCard } from "./-dashboard/search-card"
 
@@ -19,6 +24,7 @@ export const Route = createFileRoute("/people/")({
     Promise.all([
       context.queryClient.query(recentPeopleQuery),
       context.queryClient.query(birthdaysQuery),
+      context.queryClient.query(anniversariesQuery),
     ]),
   component: PeopleDashboardPage,
 })
@@ -58,6 +64,12 @@ function PeopleDashboardPage() {
       title: "Birthdays",
       description: "The last 2 days and the next 30.",
       children: <BirthdaysCard />,
+    },
+    {
+      key: "anniversaries",
+      title: "Anniversaries",
+      description: "The last 2 days and the next 30.",
+      children: <AnniversariesCard />,
     },
   ]
 

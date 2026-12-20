@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
 
+import { listAnniversaries } from "./anniversaries.fn"
 import { listBirthdays } from "./birthdays.fn"
 import { listRecentPeople } from "./recent-people.fn"
 import { searchPeople } from "./search.fn"
@@ -23,5 +24,12 @@ export const searchPeopleQuery = (query: string, includeInactive: boolean) =>
 export const birthdaysQuery = queryOptions({
   queryKey: ["people", "birthdays"],
   queryFn: () => listBirthdays(),
+  staleTime: 60_000,
+})
+
+/** Anniversaries in the last 2 and next 30 days. Today's date is read on the server. */
+export const anniversariesQuery = queryOptions({
+  queryKey: ["people", "anniversaries"],
+  queryFn: () => listAnniversaries(),
   staleTime: 60_000,
 })

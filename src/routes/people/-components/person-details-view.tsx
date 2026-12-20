@@ -4,6 +4,7 @@ import type { ReactNode } from "react"
 import { EmailLink, MapLink, PhoneLink } from "#/components/contact-link"
 import { DetailRow, FIT_LABEL_LIST, ReadOnlySwitch } from "#/components/detail-row"
 import { Badge } from "#/components/ui/badge"
+import { formatIsoDate } from "#/lib/date-format"
 import { capitalise, anniversaryWithYears, birthdateWithAge, shortName } from "#/lib/person-format"
 import type { PersonDetails } from "./person-details.fn"
 
@@ -18,10 +19,10 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 const none = <p className="py-1.5 text-sm text-muted-foreground">None</p>
 
-/** Marks the contact that is the person's main (default) phone or email. */
+/** Marks the contact that is the person's default phone or email. */
 const MainBadge = () => (
   <Badge variant="outline" className="ml-2">
-    Main
+    Default
   </Badge>
 )
 
@@ -224,8 +225,8 @@ export function PersonDetailsView({
       )}
 
       <p className="text-xs text-muted-foreground">
-        Last changed by {person.updatedBy} on {person.updatedAt.toLocaleDateString()}. Added by{" "}
-        {person.createdBy} on {person.createdAt.toLocaleDateString()}.
+        Last changed by {person.updatedBy} on {formatIsoDate(person.updatedAt)}. Added by{" "}
+        {person.createdBy} on {formatIsoDate(person.createdAt)}.
       </p>
     </div>
   )

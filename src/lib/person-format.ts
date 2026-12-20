@@ -1,38 +1,24 @@
 import { calendarDay, type CalendarDay } from "./birthdays"
 
-const MONTHS = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-]
-
-/** Birthdate stored as parts (the year is optional): "14 March 1985", or "14 March" with no year. */
+/**
+ * Birthdate stored as parts (the year is optional), in ISO order: "1985-03-14", or "03-14" (month
+ * and day) when the year is not known.
+ */
 export function formatBirthdate(parts: {
   birthYear: number | null
   birthMonth: number | null
   birthDay: number | null
 }) {
   const { birthYear, birthMonth, birthDay } = parts
-  const month = birthMonth ? MONTHS[birthMonth - 1] : undefined
-  if (!month || !birthDay) return null
-  return [birthDay, month, birthYear].filter(Boolean).join(" ")
+  if (!birthMonth || !birthDay) return null
+  const monthAndDay = `${String(birthMonth).padStart(2, "0")}-${String(birthDay).padStart(2, "0")}`
+  return birthYear ? `${String(birthYear).padStart(4, "0")}-${monthAndDay}` : monthAndDay
 }
 
-/** A date column ("2015-06-20") as "20 June 2015". Read as written, never shifted by a time zone. */
+/** A date column ("2015-06-20") as it is written, in ISO order. Never shifted by a time zone; null when it is not a date. */
 export function formatDateOnly(value: string | null | undefined) {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value ?? "")
-  if (!match) return null
-  const month = MONTHS[Number(match[2]) - 1]
-  return month ? `${Number(match[3])} ${month} ${match[1]}` : null
+  return match ? `${match[1]}-${match[2]}-${match[3]}` : null
 }
 
 const plural = (count: number, unit: string) => `${count} ${unit}${count === 1 ? "" : "s"}`
@@ -67,7 +53,7 @@ export function yearsSince(
   return completedYears(from, today)
 }
 
-/** The birthdate followed by the age when it is known: "14 March 1985 (age 41)". */
+/** The birthdate followed by the age when it is known: "1985-03-14 (age 41)". */
 export function birthdateWithAge(parts: BirthParts, today?: CalendarDay) {
   const date = formatBirthdate(parts)
   const age = ageInYears(parts, today)
@@ -75,7 +61,7 @@ export function birthdateWithAge(parts: BirthParts, today?: CalendarDay) {
   return `${date} (${age === 0 ? "under 1 year old" : `age ${age}`})`
 }
 
-/** The anniversary followed by the years married when it is known: "20 June 2015 (10 years married)". */
+/** The anniversary followed by the years married when it is known: "2015-06-20 (10 years married)". */
 export function anniversaryWithYears(value: string | null | undefined, today?: CalendarDay) {
   const date = formatDateOnly(value)
   const years = yearsSince(value, today)

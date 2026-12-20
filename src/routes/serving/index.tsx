@@ -1,9 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router"
 
+import { AppBreadcrumb } from "#/components/app-breadcrumb"
+
 export const Route = createFileRoute("/serving/")({
-  component: RouteComponent,
+  component: ServingDashboardPage,
 })
 
-function RouteComponent() {
-  return <div>Hello "/serving/"!</div>
+function ServingDashboardPage() {
+  return (
+    <div className="flex flex-col gap-6">
+      <AppBreadcrumb current="Serving Dashboard" />
+    </div>
+  )
 }

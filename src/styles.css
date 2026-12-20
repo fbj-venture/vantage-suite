@@ -5,6 +5,13 @@
 
 @import "tw-animate-css";
 
+/* App themes. Each is scoped to its own app's pages, so all of them can load at once. */
+@import "./routes/people/-people.css";
+@import "./routes/serving/-serving.css";
+@import "./routes/groups/-groups.css";
+@import "./routes/shepherding/-shepherding.css";
+@import "./routes/calendar/-calendar.css";
+
 @custom-variant dark (&:is(.dark *));
 
 :root {

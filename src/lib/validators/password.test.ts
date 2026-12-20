@@ -54,7 +54,7 @@ describe("passwordIssues", () => {
     expect(passwordIssues("abcdefghijkl")).toHaveLength(3)
   })
 
-  it.each([...PASSWORD_SPECIAL_CHARACTERS])("accepts %s as the special character", (char) => {
+  it.each(PASSWORD_SPECIAL_CHARACTERS.split(""))("accepts %s as the special character", (char) => {
     expect(passwordIssues(`Abcdefghij1${char}`)).toEqual([])
   })
 

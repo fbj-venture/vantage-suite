@@ -1,4 +1,3 @@
-import { ThemeSwitcher } from "#/components/theme-switcher"
 import { UserMenu } from "#/components/user-menu"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item"
@@ -211,7 +210,6 @@ function RouteComponent() {
           Venture Vantage
         </h1>
         <div className="flex items-center justify-end gap-2">
-          <ThemeSwitcher userId={user.id} />
           <UserMenu user={user} />
         </div>
       </nav>

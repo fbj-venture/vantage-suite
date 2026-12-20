@@ -7,7 +7,7 @@ const GOOD = "Correct-Horse9"
 const base = { name: "Jo Smith", email: "jo@example.org", role: "user" }
 const issuesOf = (input: unknown) => {
   const result = v.safeParse(NewUserSchema, input)
-  return result.success ? [] : result.issues.map((i) => `${i.path?.[0]?.key}: ${i.message}`)
+  return result.success ? [] : result.issues.map((i) => `${String(i.path?.[0]?.key)}: ${i.message}`)
 }
 
 describe("NewUserSchema", () => {

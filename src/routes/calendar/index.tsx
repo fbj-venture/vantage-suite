@@ -1,9 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router"
 
+import { AppBreadcrumb } from "#/components/app-breadcrumb"
+
 export const Route = createFileRoute("/calendar/")({
-  component: RouteComponent,
+  component: CalendarDashboardPage,
 })
 
-function RouteComponent() {
-  return <div>Hello "/calendar/"!</div>
+function CalendarDashboardPage() {
+  return (
+    <div className="flex flex-col gap-6">
+      <AppBreadcrumb current="Calendar Dashboard" />
+    </div>
+  )
 }

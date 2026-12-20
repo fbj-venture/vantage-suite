@@ -1,7 +1,6 @@
-import { Link, Outlet, createFileRoute } from "@tanstack/react-router"
+import { Outlet, createFileRoute } from "@tanstack/react-router"
 import { UserRoundCogIcon } from "lucide-react"
 
-import { ThemeSwitcher } from "#/components/theme-switcher"
 import { UserMenu } from "#/components/user-menu"
 import { getAdminUser } from "#/permissions/app-access"
 import { myPermissionsQuery } from "#/server/permissions.queries"
@@ -14,7 +13,7 @@ export const Route = createFileRoute("/admin")({
     meta: [{ title: "Admin | Vantage Suite" }],
   }),
   // Returns the admin user (redirects away if not one), so the layout can show who is signed in.
-  // The theme switcher reads the user's preferences, which are cached with their permissions, so
+  // The account menu reads the user's preferences, which are cached with their permissions, so
   // load them here and the header never waits on them.
   loader: async ({ context }) => {
     const user = await getAdminUser()
@@ -32,20 +31,16 @@ function AdminLayout() {
       <header>
         <nav className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 border-b px-6 py-3">
           {/* Left: app brand */}
-          <Link
-            to="/admin"
-            className="flex items-center gap-2.5 font-display text-3xl font-bold text-app-admin no-underline hover:text-app-admin"
-          >
+          <span className="flex items-center gap-2.5 font-display text-3xl font-bold text-app-admin no-underline hover:text-app-admin">
             <UserRoundCogIcon className="size-7" />
             Admin
-          </Link>
+          </span>
 
           {/* Centre: links and menus (to come) */}
           <div className="flex items-center justify-center gap-4" />
 
-          {/* Right: theme and account */}
+          {/* Right: account menu (with the theme button) */}
           <div className="flex items-center justify-end gap-2">
-            <ThemeSwitcher userId={user.id} />
             <UserMenu user={user} />
           </div>
         </nav>

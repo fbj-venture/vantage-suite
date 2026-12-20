@@ -1,9 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router"
 
+import { AppBreadcrumb } from "#/components/app-breadcrumb"
+
 export const Route = createFileRoute("/groups/")({
-  component: RouteComponent,
+  component: GroupsDashboardPage,
 })
 
-function RouteComponent() {
-  return <div>Hello "/groups/"!</div>
+function GroupsDashboardPage() {
+  return (
+    <div className="flex flex-col gap-6">
+      <AppBreadcrumb current="Groups Dashboard" />
+    </div>
+  )
 }

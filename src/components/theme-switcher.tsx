@@ -46,11 +46,11 @@ function readBrowserTheme(): Theme | undefined {
 }
 
 /**
- * The light/dark button. The choice is kept in two places. This browser (localStorage) is what
+ * The light/dark choice, shared by the header button and the account menu entry. The choice is kept in two places. This browser (localStorage) is what
  * the init script reads before first paint, so the page never flashes the wrong theme. The
  * user's account (their preferences) carries it to their other browsers and devices.
  */
-export function ThemeSwitcher({ userId }: { userId: string }) {
+export function useTheme(userId: string) {
   const { theme: savedTheme } = usePreferences(userId)
   const savePreferences = useSavePreferences(userId)
 
@@ -85,17 +85,35 @@ export function ThemeSwitcher({ userId }: { userId: string }) {
     })
   }
 
-  const Icon = theme === "dark" ? MoonIcon : SunIcon
+  return { theme, label: LABELS[theme], toggle }
+}
 
+/** The icon for a theme: a moon in dark, a sun in light. */
+export function ThemeIcon({ theme }: { theme: Theme }) {
+  const Icon = theme === "dark" ? MoonIcon : SunIcon
+  return <Icon />
+}
+
+/** The light/dark button for the header. State comes from `useTheme`. */
+export function ThemeSwitcher({
+  theme,
+  onToggle,
+  className,
+}: {
+  theme: Theme
+  onToggle: () => void
+  className?: string
+}) {
   return (
     <Button
       variant="outline"
       size="icon"
-      onClick={toggle}
+      className={className}
+      onClick={onToggle}
       aria-label={`Theme: ${LABELS[theme]}. Click to switch.`}
       title={`Theme: ${LABELS[theme]}`}
     >
-      <Icon />
+      <ThemeIcon theme={theme} />
     </Button>
   )
 }

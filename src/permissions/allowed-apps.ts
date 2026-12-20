@@ -33,8 +33,9 @@ const hasAccess = (levels: readonly unknown[] | null | undefined) =>
   levels !== null && levels !== undefined && levels.length > 0
 
 /**
- * Which apps a signed-in user can open. Admin comes from the role alone. Every other app is open
- * when the user's levels for it hold at least one value. `none` is true when they can open
+ * Which apps a signed-in user can open. Admin comes from the role alone and covers only the Admin
+ * section: it gives no access to any other app. Every other app is open when the user's levels
+ * for it hold at least one value. `none` is true when they can open
  * nothing at all.
  */
 export const allowedApps = (

@@ -8,12 +8,15 @@ import {
   index,
   integer,
   pgSchema,
+  primaryKey,
   smallint,
   text,
   timestamp,
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core"
+
+import { user } from "./auth-schema"
 
 export const peopleSchema = pgSchema("people")
 
@@ -192,5 +195,29 @@ export const email = peopleSchema.table(
   (t) => [
     index("email_person_idx").on(t.personId),
     uniqueIndex("email_person_address_uq").on(t.personId, t.address),
+  ],
+)
+
+// ---------------------------------------------------------------------------
+// Recently selected people: the people each user last picked from their search results, for the
+// dashboard card. Personal history, so no audit columns. A row goes when the user or the person
+// is deleted. Only the newest few are kept (the server function that records a selection prunes
+// the rest). The names shown come from the person row, so they are always current.
+// ---------------------------------------------------------------------------
+
+export const recentPerson = peopleSchema.table(
+  "recent_person",
+  {
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    personId: uuid()
+      .notNull()
+      .references(() => person.id, { onDelete: "cascade" }),
+    selectedAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.personId] }),
+    index("recent_person_user_time_idx").on(t.userId, t.selectedAt),
   ],
 )

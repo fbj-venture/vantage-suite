@@ -10,6 +10,22 @@ import {
 } from "./preferences"
 
 describe("parsePreferences", () => {
+  it("keeps a valid recent people limit and drops an out-of-range one", () => {
+    expect(parsePreferences({ peopleRecentLimit: 12 })).toEqual({ peopleRecentLimit: 12 })
+    expect(parsePreferences({ peopleRecentLimit: 0, theme: "dark" })).toEqual({ theme: "dark" })
+    expect(parsePreferences({ peopleRecentLimit: 21 })).toEqual({})
+    expect(parsePreferences({ peopleRecentLimit: 2.5 })).toEqual({})
+  })
+
+  it("keeps the People dashboard order separate from the main dashboard order", () => {
+    expect(
+      parsePreferences({ dashboardOrder: ["people"], peopleDashboardOrder: ["recent"] }),
+    ).toEqual({
+      dashboardOrder: ["people"],
+      peopleDashboardOrder: ["recent"],
+    })
+  })
+
   it("keeps valid values", () => {
     expect(parsePreferences({ theme: "dark", dashboardOrder: ["people", "admin"] })).toEqual({
       theme: "dark",
@@ -107,5 +123,39 @@ describe("tablePageSize", () => {
 
   it("keeps the default among the offered sizes", () => {
     expect(TABLE_PAGE_SIZES).toContain(DEFAULT_TABLE_PAGE_SIZE)
+  })
+})
+
+describe("PreferencesPatchSchema recent people limit", () => {
+  it("accepts 1 to 20 and null, and rejects the rest", () => {
+    for (const ok of [1, 7, 20, null]) {
+      expect(v.safeParse(PreferencesPatchSchema, { peopleRecentLimit: ok }).success).toBe(true)
+    }
+    for (const bad of [0, 21, 3.5, "5"]) {
+      expect(v.safeParse(PreferencesPatchSchema, { peopleRecentLimit: bad }).success).toBe(false)
+    }
+  })
+})
+
+describe("PreferencesPatchSchema People dashboard order", () => {
+  it("accepts a card order and clears it with null, so it is saved and can be reset", () => {
+    const patch = v.parse(PreferencesPatchSchema, {
+      peopleDashboardOrder: ["recent-people", "search"],
+    })
+    expect(patch).toEqual({ peopleDashboardOrder: ["recent-people", "search"] })
+    expect(v.safeParse(PreferencesPatchSchema, { peopleDashboardOrder: null }).success).toBe(true)
+  })
+
+  it("keeps the saved order when read back", () => {
+    const stored = JSON.parse(JSON.stringify({ peopleDashboardOrder: ["recent-people", "search"] }))
+    expect(parsePreferences(stored).peopleDashboardOrder).toEqual(["recent-people", "search"])
+  })
+
+  it("rejects an empty key or too many cards", () => {
+    expect(v.safeParse(PreferencesPatchSchema, { peopleDashboardOrder: [""] }).success).toBe(false)
+    const tooMany = Array.from({ length: DASHBOARD_ORDER_MAX + 1 }, (_, i) => `card-${i}`)
+    expect(v.safeParse(PreferencesPatchSchema, { peopleDashboardOrder: tooMany }).success).toBe(
+      false,
+    )
   })
 })

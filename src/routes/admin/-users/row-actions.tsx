@@ -79,11 +79,7 @@ export function RowActions({ user }: { user: AdminUser }) {
             <VenetianMaskIcon />
             Impersonate
           </DropdownMenuItem>
-          <DropdownMenuItem
-            disabled={isAdmin}
-            title={isAdmin ? "Admins have full access" : undefined}
-            onSelect={() => setPermissionsOpen(true)}
-          >
+          <DropdownMenuItem onSelect={() => setPermissionsOpen(true)}>
             <ShieldCheckIcon />
             Edit permissions…
           </DropdownMenuItem>

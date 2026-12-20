@@ -44,6 +44,19 @@ describe("allowedApps", () => {
     expect(result.none).toBe(false)
   })
 
+  it("gives an admin only the apps their levels open, like anyone else", () => {
+    const result = allowedApps("admin", { serving: ["scheduler"] })
+    expect(result).toEqual({
+      admin: true,
+      people: false,
+      serving: true,
+      groups: false,
+      shepherding: false,
+      calendar: false,
+      none: false,
+    })
+  })
+
   it("does not make a non-admin an admin", () => {
     expect(allowedApps(null, { people: ["all"] }).admin).toBe(false)
     expect(allowedApps(undefined, {}).admin).toBe(false)

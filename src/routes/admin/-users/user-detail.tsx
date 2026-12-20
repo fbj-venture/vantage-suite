@@ -159,39 +159,30 @@ export function UserDetail({ userId }: { userId: string }) {
         <Section
           title="App permissions"
           description="Which applications they can open, and at what level."
-          // Admins have full access everywhere, so there is nothing to grant them.
           action={
-            user.role === "admin" ? undefined : (
-              <EditDialog
-                label="Edit app permissions"
-                title="Edit app permissions"
-                description="Choose the levels this user has in each application. Leave all boxes empty for no access."
-              >
-                {({ close }) => (
-                  <PermissionsForm userId={user.id} current={permissions} onDone={close} />
-                )}
-              </EditDialog>
-            )
+            <EditDialog
+              label="Edit app permissions"
+              title="Edit app permissions"
+              description="Choose the levels this user has in each application. Leave all boxes empty for no access."
+            >
+              {({ close }) => (
+                <PermissionsForm userId={user.id} current={permissions} onDone={close} />
+              )}
+            </EditDialog>
           }
         >
-          {user.role === "admin" && (
-            <p className="py-2 text-sm text-muted-foreground">
-              Admins have full access to every application.
-            </p>
-          )}
-          {user.role !== "admin" &&
-            apps.map(({ name, levels }) => (
-              <Field key={name} label={name} labelClassName={`font-medium ${appTextClass(name)}`}>
-                {levels.length === 0 ? (
-                  <span className="text-muted-foreground">No access</span>
-                ) : // "All" includes every other level, so it stands in for the list.
-                levels.includes(ALL_LEVEL as never) ? (
-                  levelLabel(ALL_LEVEL)
-                ) : (
-                  levels.map(levelLabel).join(", ")
-                )}
-              </Field>
-            ))}
+          {apps.map(({ name, levels }) => (
+            <Field key={name} label={name} labelClassName={`font-medium ${appTextClass(name)}`}>
+              {levels.length === 0 ? (
+                <span className="text-muted-foreground">No access</span>
+              ) : // "All" includes every other level, so it stands in for the list.
+              levels.includes(ALL_LEVEL as never) ? (
+                levelLabel(ALL_LEVEL)
+              ) : (
+                levels.map(levelLabel).join(", ")
+              )}
+            </Field>
+          ))}
         </Section>
 
         <Section

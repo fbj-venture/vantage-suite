@@ -27,6 +27,8 @@ const tabsListVariants = cva(
         default: "bg-muted group-data-[orientation=horizontal]/tabs:min-h-9",
         // No padding: each tab's underline sits on the tab's own bottom edge, so a second row of tabs never reaches the content below.
         line: "gap-x-1 gap-y-1 bg-transparent p-0",
+        // Old-style tabs: each has a rounded outline open at the bottom and a line under it (drawn by the tab, so it also crosses the gap to the next tab and every row of wrapped tabs is joined up). The selected one is filled with the app colour.
+        folder: "gap-1 rounded-none bg-transparent p-0",
       },
     },
     defaultVariants: {
@@ -59,6 +61,7 @@ function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPr
         "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-[state=active]:bg-transparent dark:group-data-[variant=line]/tabs-list:data-[state=active]:border-transparent dark:group-data-[variant=line]/tabs-list:data-[state=active]:bg-transparent",
         "data-[state=active]:bg-background data-[state=active]:text-foreground dark:data-[state=active]:border-input dark:data-[state=active]:bg-input/30 dark:data-[state=active]:text-foreground",
         "after:absolute after:bg-primary after:opacity-0 after:transition-opacity group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:bottom-0 group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-right-1 group-data-[orientation=vertical]/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-[state=active]:after:opacity-100",
+        "group-data-[variant=folder]/tabs-list:before:absolute group-data-[variant=folder]/tabs-list:before:bottom-0 group-data-[variant=folder]/tabs-list:before:left-0 group-data-[variant=folder]/tabs-list:before:-right-1 group-data-[variant=folder]/tabs-list:before:h-px group-data-[variant=folder]/tabs-list:before:bg-(color:--tab-outline) group-data-[variant=folder]/tabs-list:last:before:right-0 group-data-[variant=folder]/tabs-list:data-[state=active]:before:left-full group-data-[variant=folder]/tabs-list:data-[state=active]:before:right-auto group-data-[variant=folder]/tabs-list:data-[state=active]:before:w-1 group-data-[variant=folder]/tabs-list:data-[state=active]:last:before:hidden group-data-[variant=folder]/tabs-list:h-auto group-data-[variant=folder]/tabs-list:flex-none group-data-[variant=folder]/tabs-list:rounded-t-lg group-data-[variant=folder]/tabs-list:rounded-b-none group-data-[variant=folder]/tabs-list:border-(color:--tab-outline) group-data-[variant=folder]/tabs-list:border-b-0 group-data-[variant=folder]/tabs-list:px-3 group-data-[variant=folder]/tabs-list:py-2 group-data-[variant=folder]/tabs-list:data-[state=active]:border-primary group-data-[variant=folder]/tabs-list:data-[state=active]:bg-primary group-data-[variant=folder]/tabs-list:data-[state=active]:text-primary-foreground dark:group-data-[variant=folder]/tabs-list:data-[state=active]:border-primary dark:group-data-[variant=folder]/tabs-list:data-[state=active]:bg-primary dark:group-data-[variant=folder]/tabs-list:data-[state=active]:text-primary-foreground",
         className,
       )}
       {...props}

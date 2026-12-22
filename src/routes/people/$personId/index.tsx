@@ -1,22 +1,23 @@
 import { useQuery } from "@tanstack/react-query"
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router"
+import { Link, createFileRoute } from "@tanstack/react-router"
 import { UserIcon } from "lucide-react"
-import { useEffect } from "react"
 import * as v from "valibot"
 
 import { AppBreadcrumb } from "#/components/app-breadcrumb"
 import { Badge } from "#/components/ui/badge"
-import { Button } from "#/components/ui/button"
 import { fullName } from "#/lib/person-format"
-import { personDetailsQuery } from "./-components/person-details.queries"
-import { PersonDetailsView } from "./-components/person-details-view"
-import { PersonEditDialog } from "./-components/person-edit-dialog"
+import { EditPersonButton } from "../-dashboard/edit-person-button"
+import { personDetailsQuery } from "../-components/person-details.queries"
+import { PersonDetailsView } from "../-components/person-details-view"
 
 const IdSchema = v.pipe(v.string(), v.uuid())
 
-export const Route = createFileRoute("/people/$personId")({
-  // `?edit=true` opens the edit dialog, so the pencil buttons elsewhere can link straight to it.
-  validateSearch: v.object({ edit: v.optional(v.boolean()) }),
+/**
+ * A person's details, a page of its own. The dashboard cards, the household list and the edit
+ * pencil all get here by client-side navigation (a link), so the back button returns to where the
+ * user came from. Editing is its own page: `/people/$personId/edit`.
+ */
+export const Route = createFileRoute("/people/$personId/")({
   // Warm the cache so the page renders with data. A malformed id cannot be a person, so skip it.
   loader: ({ context, params }) =>
     v.is(IdSchema, params.personId)
@@ -27,8 +28,6 @@ export const Route = createFileRoute("/people/$personId")({
 
 function PersonPage() {
   const { personId } = Route.useParams()
-  const { edit } = Route.useSearch()
-  const navigate = useNavigate({ from: Route.fullPath })
   const validId = v.is(IdSchema, personId)
   const {
     data: person,
@@ -39,15 +38,10 @@ function PersonPage() {
     enabled: validId,
   })
 
-  // Someone who may not edit has no use for `?edit=true` (typed by hand, or an old link): drop it.
-  useEffect(() => {
-    if (edit && person && !person.canEdit) void navigate({ search: {}, replace: true })
-  }, [edit, person, navigate])
-
   const notFound = !validId || person === null
 
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
+    <div className="flex max-w-4xl flex-col gap-6">
       <AppBreadcrumb
         parent={{ label: "People Dashboard", to: "/people" }}
         current={person ? fullName(person) : "Person"}
@@ -71,29 +65,18 @@ function PersonPage() {
         <>
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="flex items-center gap-2 font-display text-2xl font-bold">
-              <UserIcon className="size-6 shrink-0" />
+              <UserIcon className="size-6 shrink-0 text-primary" />
               {fullName(person)}
             </h1>
             {!person.isActive && <Badge variant="secondary">Inactive</Badge>}
             {/* Only for people who may change people; the server checks again on every change. */}
             {person.canEdit && (
-              <Button variant="outline" size="sm" className="ml-auto" asChild>
-                <Link to="." search={{ edit: true }} replace>
-                  Edit
-                </Link>
-              </Button>
+              <span className="ml-auto">
+                <EditPersonButton personId={person.id} name={fullName(person)} />
+              </span>
             )}
           </div>
           <PersonDetailsView person={person} />
-          {person.canEdit && (
-            <PersonEditDialog
-              personId={person.id}
-              open={edit === true}
-              onOpenChange={(open) =>
-                void navigate({ search: open ? { edit: true } : {}, replace: true })
-              }
-            />
-          )}
         </>
       )}
     </div>

@@ -1,16 +1,14 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
 import { UserIcon, XIcon } from "lucide-react"
-import { useState } from "react"
 import { toast } from "sonner"
 
 import { Badge } from "#/components/ui/badge"
 import { Button } from "#/components/ui/button"
-import { getRouteApi } from "@tanstack/react-router"
+import { getRouteApi, useNavigate } from "@tanstack/react-router"
 
 import { useCanEditPeople } from "#/permissions/use-people-ability"
 import { EditPersonButton } from "./edit-person-button"
 import { recentPeopleQuery } from "./dashboard.queries"
-import { PersonDialog } from "./person-dialog"
 import { RecentLimitCombobox } from "./recent-limit-combobox"
 import { clearRecentPeople, removeRecentPerson } from "./recent-people.fn"
 
@@ -22,8 +20,9 @@ export function RecentPeopleCard() {
   const queryClient = useQueryClient()
   const canEdit = useCanEditPeople(user.id)
   const { data: people } = useSuspenseQuery(recentPeopleQuery)
-  // The person whose full details are open, if any. One dialog serves every row.
-  const [detailsFor, setDetailsFor] = useState<string | null>(null)
+  const navigate = useNavigate()
+  const showDetails = (personId: string) =>
+    void navigate({ to: "/people/$personId", params: { personId } })
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: recentPeopleQuery.queryKey })
   const failed = () => toast.error("That could not be saved. Please try again.")
@@ -52,7 +51,7 @@ export function RecentPeopleCard() {
               {/* Opens the full details; the remove button beside it is separate. */}
               <button
                 type="button"
-                onClick={() => setDetailsFor(person.id)}
+                onClick={() => showDetails(person.id)}
                 className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2 text-left text-sm hover:bg-accent"
               >
                 {/* Square-shouldered icon for people; the round one is kept for system users. */}
@@ -84,15 +83,6 @@ export function RecentPeopleCard() {
           <RecentLimitCombobox userId={user.id} />
         </div>
       </div>
-      {detailsFor && (
-        <PersonDialog
-          personId={detailsFor}
-          open
-          onOpenChange={(open) => {
-            if (!open) setDetailsFor(null)
-          }}
-        />
-      )}
     </div>
   )
 }

@@ -1,13 +1,19 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { UserIcon } from "lucide-react"
-import { useState } from "react"
+import { useNavigate } from "@tanstack/react-router"
 
 import { Badge } from "#/components/ui/badge"
 import { ANNIVERSARY_LOOKBACK_DAYS, ANNIVERSARY_WINDOW_DAYS } from "#/lib/anniversaries"
 import { daysAwayLabel } from "#/lib/birthdays"
-import { formatBirthdate } from "#/lib/person-format"
+import { formatUpcomingDate } from "#/lib/person-format"
 import { anniversariesQuery } from "./dashboard.queries"
-import { PersonDialog } from "./person-dialog"
+
+/** How soon it is, with the years married when known: "Tomorrow · 10 years". */
+function badgeLabel(person: { daysAway: number; turns: number | null }) {
+  const soon = daysAwayLabel(person.daysAway)
+  if (person.turns === null) return soon
+  return `${soon} · ${person.turns} ${person.turns === 1 ? "year" : "years"}`
+}
 
 /**
  * Who had a wedding anniversary in the last two days or has one in the next 30, earliest first:
@@ -16,8 +22,9 @@ import { PersonDialog } from "./person-dialog"
  */
 export function AnniversariesCard() {
   const { data: anniversaries } = useSuspenseQuery(anniversariesQuery)
-  // The person whose details are open, if any. One dialog serves every row.
-  const [detailsFor, setDetailsFor] = useState<string | null>(null)
+  const navigate = useNavigate()
+  const showDetails = (personId: string) =>
+    void navigate({ to: "/people/$personId", params: { personId } })
 
   return (
     <>
@@ -32,42 +39,32 @@ export function AnniversariesCard() {
             <li key={person.id}>
               <button
                 type="button"
-                onClick={() => setDetailsFor(person.id)}
+                onClick={() => showDetails(person.id)}
                 className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-accent"
               >
                 <UserIcon className="size-4 shrink-0 text-app-people" />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate">{person.name}</span>
                   <span className="truncate text-xs text-muted-foreground">
-                    {formatBirthdate({
-                      birthYear: null,
-                      birthMonth: person.month,
-                      birthDay: person.day,
-                    })}
-                    {person.turns !== null &&
-                      ` · ${person.turns} ${person.turns === 1 ? "year" : "years"}`}
+                    {formatUpcomingDate(person.daysAway)}
+                  </span>
+                  {/* On a phone the badge goes on a line of its own under the date. */}
+                  <span className="mt-1 flex sm:hidden">
+                    <Badge variant={person.daysAway === 0 ? "default" : "secondary"}>
+                      {badgeLabel(person)}
+                    </Badge>
                   </span>
                 </span>
                 <Badge
                   variant={person.daysAway === 0 ? "default" : "secondary"}
                   className="hidden sm:inline-flex"
                 >
-                  {daysAwayLabel(person.daysAway)}
+                  {badgeLabel(person)}
                 </Badge>
               </button>
             </li>
           ))}
         </ul>
-      )}
-
-      {detailsFor && (
-        <PersonDialog
-          personId={detailsFor}
-          open
-          onOpenChange={(open) => {
-            if (!open) setDetailsFor(null)
-          }}
-        />
       )}
     </>
   )

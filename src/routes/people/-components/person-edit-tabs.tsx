@@ -94,7 +94,7 @@ export function PersonEditTabs({
 
   return (
     <Tabs value={tab} onValueChange={(next) => onTabChange(next as TabName)}>
-      <TabsList>
+      <TabsList variant="folder">
         <TabsTrigger value="names">Names{namesMark}</TabsTrigger>
         <TabsTrigger value="dates">Dates{datesMark}</TabsTrigger>
         <TabsTrigger value="personal">Personal{personalMark}</TabsTrigger>

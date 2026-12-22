@@ -1,4 +1,6 @@
+import { getRouteApi, Link } from "@tanstack/react-router"
 import {
+  ContactIcon,
   MailIcon,
   MoreHorizontalIcon,
   ShieldCheckIcon,
@@ -15,6 +17,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "#/components/ui/dropdown-menu"
+import { useCanEditPeople } from "#/permissions/use-people-ability"
 import { ActiveDialog } from "./active-dialog"
 import { PermissionsDialog } from "./permissions-dialog"
 import { ImpersonateDialog } from "./impersonate-dialog"
@@ -22,8 +25,11 @@ import { sendPasswordLink } from "./send-password-link.fn"
 import type { AdminUser } from "./users.fn"
 import { isInactive } from "./user-status"
 
-/** The "..." menu at the end of a table row: email a password link, impersonate, edit permissions, set active status. */
+const layout = getRouteApi("/admin")
+
+/** The "..." menu at the end of a table row: email a password link, impersonate, edit permissions, set active status, and (linked accounts) open the person in People. */
 export function RowActions({ user }: { user: AdminUser }) {
+  const canEditPeople = useCanEditPeople(layout.useLoaderData().id)
   const [confirming, setConfirming] = useState(false)
   const [activeOpen, setActiveOpen] = useState(false)
   const [permissionsOpen, setPermissionsOpen] = useState(false)
@@ -67,6 +73,14 @@ export function RowActions({ user }: { user: AdminUser }) {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          {user.personId && canEditPeople && (
+            <DropdownMenuItem asChild>
+              <Link to="/people/$personId" params={{ personId: user.personId }}>
+                <ContactIcon />
+                View in People
+              </Link>
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem onSelect={() => void emailLink()}>
             <MailIcon />
             Email a password link

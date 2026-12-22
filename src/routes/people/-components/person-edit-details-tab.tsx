@@ -123,9 +123,18 @@ export function usePersonalForm({ person, onSaved, onDirtyChange }: FormOptions)
     validators: { onDynamic: PersonalSchema },
     onSubmit: async ({ value, formApi }) => {
       try {
-        await updatePersonPersonal({ data: { personId: person.id, values: value } })
+        const { account } = await updatePersonPersonal({
+          data: { personId: person.id, values: value },
+        })
         formApi.reset(value)
         toast.success("Personal details saved")
+        if (account === "ban") toast.info("Their account was also banned.")
+        if (account === "own-account") {
+          toast.warning("This is your own account, so it was not banned.")
+        }
+        if (account === "last-admin") {
+          toast.warning("Their account was not banned: they are the only active admin.")
+        }
         await onSaved()
       } catch {
         toast.error("The personal details could not be saved. Please try again.")

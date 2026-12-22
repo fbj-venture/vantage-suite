@@ -1,9 +1,10 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { useRouter } from "@tanstack/react-router"
-import { PencilIcon, Trash2Icon, UserIcon } from "lucide-react"
+import { getRouteApi, Link, useRouter } from "@tanstack/react-router"
+import { ContactIcon, PencilIcon, Trash2Icon, UserIcon } from "lucide-react"
 import { useState } from "react"
 
 import { formatIsoDateTime } from "#/lib/date-format"
+import { useCanEditPeople } from "#/permissions/use-people-ability"
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar"
 import {
   Card,
@@ -25,6 +26,8 @@ import { ALL_LEVEL, levelLabel } from "./schemas/permissions"
 import { UsersBreadcrumb } from "./users-breadcrumb"
 import { adminUserQuery } from "./user.queries"
 import { isInactive } from "./user-status"
+
+const layout = getRouteApi("/admin")
 
 const PROVIDER_LABELS: Record<string, string> = { credential: "Email and password" }
 
@@ -79,10 +82,11 @@ export function UserDetail({ userId }: { userId: string }) {
   const [activeOpen, setActiveOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const router = useRouter()
+  const canEditPeople = useCanEditPeople(layout.useLoaderData().id)
   // The route loader throws notFound() before this renders without data.
   if (!data) return null
 
-  const { user, permissions, accounts, sessions, lastSignIn } = data
+  const { user, personId, permissions, accounts, sessions, lastSignIn } = data
 
   const inactive = isInactive(user)
 
@@ -110,8 +114,15 @@ export function UserDetail({ userId }: { userId: string }) {
           <p className="truncate text-sm text-muted-foreground">{user.email}</p>
         </div>
         <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-          <Badge variant="secondary">{user.role ?? "user"}</Badge>
           {inactive && <Badge variant="destructive">Inactive</Badge>}
+          {personId && canEditPeople && (
+            <Button variant="outline" size="sm" asChild>
+              <Link to="/people/$personId" params={{ personId }}>
+                <ContactIcon />
+                View in People
+              </Link>
+            </Button>
+          )}
           <Button variant="destructive" size="sm" onClick={() => setDeleteOpen(true)}>
             <Trash2Icon />
             Delete
@@ -149,6 +160,26 @@ export function UserDetail({ userId }: { userId: string }) {
           <Field label="Role">
             <Badge variant="secondary">{user.role ?? "user"}</Badge>
           </Field>
+          {personId && canEditPeople && (
+            <Field label="Person">
+              <span className="flex flex-wrap gap-x-4 gap-y-1">
+                <Link
+                  to="/people/$personId"
+                  params={{ personId }}
+                  className="font-medium text-app-people underline-offset-4 hover:underline"
+                >
+                  View personal details in People
+                </Link>
+                <Link
+                  to="/people/$personId/edit"
+                  params={{ personId }}
+                  className="font-medium text-app-people underline-offset-4 hover:underline"
+                >
+                  Edit in People
+                </Link>
+              </span>
+            </Field>
+          )}
           <Field label="User ID">
             <code>{user.id}</code>
           </Field>

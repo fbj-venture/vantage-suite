@@ -1,7 +1,11 @@
 import { createServerFn } from "@tanstack/react-start"
 import { getRequestHeaders } from "@tanstack/react-start/server"
 import { APIError } from "better-auth/api"
+import { eq } from "drizzle-orm"
 
+import { db } from "#/db"
+import { person, userPerson } from "#/db/schema"
+import { canHaveAccount } from "#/lib/account-link"
 import { auth } from "#/lib/auth"
 import { requireAdmin } from "#/server/require-admin"
 import { emailPasswordLink } from "#/server/password-link"
@@ -18,9 +22,28 @@ export type CreateUserResult =
 export const createUserAccount = createServerFn({ method: "POST" })
   .middleware([requireAdmin])
   .validator(NewUserSchema)
-  .handler(async ({ data }): Promise<CreateUserResult> => {
+  .handler(async ({ data, context }): Promise<CreateUserResult> => {
     const headers = getRequestHeaders()
     const verified = data.emailVerification === "verified"
+
+    const { personId } = data
+    if (personId) {
+      // The picker only offers these, but this is a public endpoint and things change.
+      const [chosen] = await db
+        .select({
+          isActive: person.isActive,
+          isAttendee: person.isAttendee,
+          isChild: person.isChild,
+          linkedUserId: userPerson.userId,
+        })
+        .from(person)
+        .leftJoin(userPerson, eq(userPerson.personId, person.id))
+        .where(eq(person.id, personId))
+      if (!chosen || !canHaveAccount(chosen)) {
+        return { ok: false, error: "That person cannot be given an account." }
+      }
+      if (chosen.linkedUserId) return { ok: false, error: "That person already has an account." }
+    }
 
     let userId: string
     try {
@@ -42,6 +65,16 @@ export const createUserAccount = createServerFn({ method: "POST" })
         return { ok: false, error: error.message || "The account could not be created." }
       }
       throw error
+    }
+
+    if (personId) {
+      try {
+        await db.insert(userPerson).values({ userId, personId, createdBy: context.admin.name })
+      } catch (error) {
+        // Most likely linked by someone else just now. Leave no unlinked account behind.
+        await auth.api.removeUser({ body: { userId }, headers })
+        throw error
+      }
     }
 
     if (!verified) {

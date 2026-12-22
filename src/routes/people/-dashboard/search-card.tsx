@@ -3,7 +3,7 @@ import { SearchIcon, UserIcon } from "lucide-react"
 import { useRef, useState } from "react"
 import { toast } from "sonner"
 
-import { getRouteApi } from "@tanstack/react-router"
+import { getRouteApi, useNavigate } from "@tanstack/react-router"
 
 import { useDebounced } from "#/lib/use-debounced"
 import { useCanEditPeople } from "#/permissions/use-people-ability"
@@ -11,7 +11,6 @@ import { Badge } from "#/components/ui/badge"
 import { Input } from "#/components/ui/input"
 import { EditPersonButton } from "./edit-person-button"
 import { recentPeopleQuery, searchPeopleQuery } from "./dashboard.queries"
-import { PersonDialog } from "./person-dialog"
 import { recordSelectedPerson } from "./recent-people.fn"
 import { normaliseSearch } from "./search-text"
 
@@ -32,8 +31,9 @@ export function SearchCard({ includeInactive }: { includeInactive: boolean }) {
   const user = layout.useLoaderData()
   const canEdit = useCanEditPeople(user.id)
   const [text, setText] = useState("")
-  // The person whose details are open, if any.
-  const [detailsFor, setDetailsFor] = useState<string | null>(null)
+  const navigate = useNavigate()
+  const showDetails = (personId: string) =>
+    void navigate({ to: "/people/$personId", params: { personId } })
   const inputRef = useRef<HTMLInputElement>(null)
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([])
 
@@ -96,7 +96,7 @@ export function SearchCard({ includeInactive }: { includeInactive: boolean }) {
                 }}
                 onClick={() => {
                   select.mutate(person.id)
-                  setDetailsFor(person.id)
+                  showDetails(person.id)
                 }}
                 className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2 text-left text-sm outline-none hover:bg-accent focus-visible:bg-accent"
               >
@@ -108,16 +108,6 @@ export function SearchCard({ includeInactive }: { includeInactive: boolean }) {
             </li>
           ))}
         </ul>
-      )}
-
-      {detailsFor && (
-        <PersonDialog
-          personId={detailsFor}
-          open
-          onOpenChange={(open) => {
-            if (!open) setDetailsFor(null)
-          }}
-        />
       )}
     </div>
   )

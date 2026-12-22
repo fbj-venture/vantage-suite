@@ -23,11 +23,12 @@ import { Route as AdminIndexRouteImport } from "./routes/admin/index"
 import { Route as CalendarIndexRouteImport } from "./routes/calendar/index"
 import { Route as GroupsIndexRouteImport } from "./routes/groups/index"
 import { Route as PeopleIndexRouteImport } from "./routes/people/index"
-import { Route as PeoplePersonIdRouteImport } from "./routes/people/$personId"
 import { Route as ServingIndexRouteImport } from "./routes/serving/index"
 import { Route as ShepherdingIndexRouteImport } from "./routes/shepherding/index"
 import { Route as AdminUsersUserIdRouteImport } from "./routes/admin/users.$userId"
 import { Route as ApiAuthSplatRouteImport } from "./routes/api/auth/$"
+import { Route as PeoplePersonIdIndexRouteImport } from "./routes/people/$personId/index"
+import { Route as PeoplePersonIdEditRouteImport } from "./routes/people/$personId/edit"
 
 const IndexRoute = IndexRouteImport.update({
   id: "/",
@@ -99,11 +100,6 @@ const PeopleIndexRoute = PeopleIndexRouteImport.update({
   path: "/",
   getParentRoute: () => PeopleRouteRoute,
 } as any)
-const PeoplePersonIdRoute = PeoplePersonIdRouteImport.update({
-  id: "/$personId",
-  path: "/$personId",
-  getParentRoute: () => PeopleRouteRoute,
-} as any)
 const ServingIndexRoute = ServingIndexRouteImport.update({
   id: "/",
   path: "/",
@@ -124,6 +120,16 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: "/api/auth/$",
   getParentRoute: () => rootRouteImport,
 } as any)
+const PeoplePersonIdIndexRoute = PeoplePersonIdIndexRouteImport.update({
+  id: "/$personId/",
+  path: "/$personId/",
+  getParentRoute: () => PeopleRouteRoute,
+} as any)
+const PeoplePersonIdEditRoute = PeoplePersonIdEditRouteImport.update({
+  id: "/$personId/edit",
+  path: "/$personId/edit",
+  getParentRoute: () => PeopleRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   "/": typeof IndexRoute
@@ -136,7 +142,6 @@ export interface FileRoutesByFullPath {
   "/dashboard": typeof DashboardRoute
   "/forgot-password": typeof ForgotPasswordRoute
   "/reset-password": typeof ResetPasswordRoute
-  "/people/$personId": typeof PeoplePersonIdRoute
   "/admin/": typeof AdminIndexRoute
   "/calendar/": typeof CalendarIndexRoute
   "/groups/": typeof GroupsIndexRoute
@@ -145,13 +150,14 @@ export interface FileRoutesByFullPath {
   "/shepherding/": typeof ShepherdingIndexRoute
   "/admin/users/$userId": typeof AdminUsersUserIdRoute
   "/api/auth/$": typeof ApiAuthSplatRoute
+  "/people/$personId/edit": typeof PeoplePersonIdEditRoute
+  "/people/$personId/": typeof PeoplePersonIdIndexRoute
 }
 export interface FileRoutesByTo {
   "/": typeof IndexRoute
   "/dashboard": typeof DashboardRoute
   "/forgot-password": typeof ForgotPasswordRoute
   "/reset-password": typeof ResetPasswordRoute
-  "/people/$personId": typeof PeoplePersonIdRoute
   "/admin": typeof AdminIndexRoute
   "/calendar": typeof CalendarIndexRoute
   "/groups": typeof GroupsIndexRoute
@@ -160,6 +166,8 @@ export interface FileRoutesByTo {
   "/shepherding": typeof ShepherdingIndexRoute
   "/admin/users/$userId": typeof AdminUsersUserIdRoute
   "/api/auth/$": typeof ApiAuthSplatRoute
+  "/people/$personId/edit": typeof PeoplePersonIdEditRoute
+  "/people/$personId": typeof PeoplePersonIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -173,7 +181,6 @@ export interface FileRoutesById {
   "/dashboard": typeof DashboardRoute
   "/forgot-password": typeof ForgotPasswordRoute
   "/reset-password": typeof ResetPasswordRoute
-  "/people/$personId": typeof PeoplePersonIdRoute
   "/admin/": typeof AdminIndexRoute
   "/calendar/": typeof CalendarIndexRoute
   "/groups/": typeof GroupsIndexRoute
@@ -182,6 +189,8 @@ export interface FileRoutesById {
   "/shepherding/": typeof ShepherdingIndexRoute
   "/admin/users/$userId": typeof AdminUsersUserIdRoute
   "/api/auth/$": typeof ApiAuthSplatRoute
+  "/people/$personId/edit": typeof PeoplePersonIdEditRoute
+  "/people/$personId/": typeof PeoplePersonIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -196,7 +205,6 @@ export interface FileRouteTypes {
     | "/dashboard"
     | "/forgot-password"
     | "/reset-password"
-    | "/people/$personId"
     | "/admin/"
     | "/calendar/"
     | "/groups/"
@@ -205,13 +213,14 @@ export interface FileRouteTypes {
     | "/shepherding/"
     | "/admin/users/$userId"
     | "/api/auth/$"
+    | "/people/$personId/edit"
+    | "/people/$personId/"
   fileRoutesByTo: FileRoutesByTo
   to:
     | "/"
     | "/dashboard"
     | "/forgot-password"
     | "/reset-password"
-    | "/people/$personId"
     | "/admin"
     | "/calendar"
     | "/groups"
@@ -220,6 +229,8 @@ export interface FileRouteTypes {
     | "/shepherding"
     | "/admin/users/$userId"
     | "/api/auth/$"
+    | "/people/$personId/edit"
+    | "/people/$personId"
   id:
     | "__root__"
     | "/"
@@ -232,7 +243,6 @@ export interface FileRouteTypes {
     | "/dashboard"
     | "/forgot-password"
     | "/reset-password"
-    | "/people/$personId"
     | "/admin/"
     | "/calendar/"
     | "/groups/"
@@ -241,6 +251,8 @@ export interface FileRouteTypes {
     | "/shepherding/"
     | "/admin/users/$userId"
     | "/api/auth/$"
+    | "/people/$personId/edit"
+    | "/people/$personId/"
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -357,13 +369,6 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof PeopleIndexRouteImport
       parentRoute: typeof PeopleRouteRoute
     }
-    "/people/$personId": {
-      id: "/people/$personId"
-      path: "/$personId"
-      fullPath: "/people/$personId"
-      preLoaderRoute: typeof PeoplePersonIdRouteImport
-      parentRoute: typeof PeopleRouteRoute
-    }
     "/serving/": {
       id: "/serving/"
       path: "/"
@@ -391,6 +396,20 @@ declare module "@tanstack/react-router" {
       fullPath: "/api/auth/$"
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    "/people/$personId/": {
+      id: "/people/$personId/"
+      path: "/$personId"
+      fullPath: "/people/$personId/"
+      preLoaderRoute: typeof PeoplePersonIdIndexRouteImport
+      parentRoute: typeof PeopleRouteRoute
+    }
+    "/people/$personId/edit": {
+      id: "/people/$personId/edit"
+      path: "/$personId/edit"
+      fullPath: "/people/$personId/edit"
+      preLoaderRoute: typeof PeoplePersonIdEditRouteImport
+      parentRoute: typeof PeopleRouteRoute
     }
   }
 }
@@ -430,13 +449,15 @@ const GroupsRouteRouteChildren: GroupsRouteRouteChildren = {
 const GroupsRouteRouteWithChildren = GroupsRouteRoute._addFileChildren(GroupsRouteRouteChildren)
 
 interface PeopleRouteRouteChildren {
-  PeoplePersonIdRoute: typeof PeoplePersonIdRoute
   PeopleIndexRoute: typeof PeopleIndexRoute
+  PeoplePersonIdEditRoute: typeof PeoplePersonIdEditRoute
+  PeoplePersonIdIndexRoute: typeof PeoplePersonIdIndexRoute
 }
 
 const PeopleRouteRouteChildren: PeopleRouteRouteChildren = {
-  PeoplePersonIdRoute: PeoplePersonIdRoute,
   PeopleIndexRoute: PeopleIndexRoute,
+  PeoplePersonIdEditRoute: PeoplePersonIdEditRoute,
+  PeoplePersonIdIndexRoute: PeoplePersonIdIndexRoute,
 }
 
 const PeopleRouteRouteWithChildren = PeopleRouteRoute._addFileChildren(PeopleRouteRouteChildren)

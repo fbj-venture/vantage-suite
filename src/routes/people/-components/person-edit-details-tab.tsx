@@ -1,4 +1,5 @@
 import { revalidateLogic, useForm, useStore, type AnyFormApi } from "@tanstack/react-form"
+import { SaveIcon, Undo2Icon } from "lucide-react"
 import { useEffect, type ReactNode } from "react"
 import { toast } from "sonner"
 
@@ -179,10 +180,12 @@ export function SectionShell({ form, children }: { form: AnyFormApi; children: R
             disabled={!dirty || submitting}
             onClick={() => form.reset()}
           >
-            Undo changes
+            <Undo2Icon />
+            Undo
           </Button>
           <Button type="submit" disabled={!dirty || submitting}>
-            {submitting ? "Saving…" : "Save changes"}
+            <SaveIcon />
+            {submitting ? "Saving…" : "Save"}
           </Button>
         </div>
       </FieldGroup>

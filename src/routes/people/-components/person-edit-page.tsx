@@ -4,6 +4,7 @@ import { PencilIcon } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
 
+import { AppBreadcrumb } from "#/components/app-breadcrumb"
 import { Badge } from "#/components/ui/badge"
 import { Button } from "#/components/ui/button"
 import {
@@ -35,44 +36,41 @@ import { PersonEditTabs, type TabName } from "./person-edit-tabs"
 const layout = getRouteApi("/people")
 
 /**
- * The dialog for editing a person, with a tab for each part (see `PersonEditTabs`): Names, Dates,
+ * The page for editing a person (the `/people/$personId/edit` route), with a tab for each part (see `PersonEditTabs`): Names, Dates,
  * Personal, Phones, Emails and Addresses each save on their own, and Household saves each change
  * at once.
  *
- * However the dialog is closed (the Close button, the X, Escape, clicking outside, and also the
- * browser's back button or a link, or closing the tab) it asks first when there are unsaved
+ * However the page is left (the Close button, and also the browser's back button or a link, or
+ * closing the tab) it asks first when there are unsaved
  * changes: save them all, discard them, or keep editing. "Save all" saves every changed tab, and
- * if one cannot be saved (a mistake to fix, say) the dialog stays open on that tab.
+ * if one cannot be saved (a mistake to fix, say) the page stays on that tab.
  *
- * The dialog opens only for someone who holds the editor action in People (the same CASL rule the
- * server applies): without it, asking for it open (a hand-typed `?edit=true`, say) shows nothing and
- * closes it again. The server checks every change again, so this only decides what to offer: the medical notes box
+ * The page is for someone who holds the editor action in People (the same CASL rule the server
+ * applies): without it nothing is shown and `onClose` is called, which leaves the page. The server checks every change again, so this only decides what to offer: the medical notes box
  * shows for people who may read them, and saved contact details can be removed only with full
  * access.
  */
-export function PersonEditDialog({
+export function PersonEditPage({
   personId,
-  open,
-  onOpenChange,
+  onClose,
 }: {
   personId: string
-  open: boolean
-  onOpenChange: (open: boolean) => void
+  /** Leaves the page (back to the person's details), once any unsaved changes are settled. */
+  onClose: () => void
 }) {
   const user = layout.useLoaderData()
   const ability = usePeopleAbility(user.id)
   const mayEdit = canEditPeople(ability)
   // Nothing is shown, and nothing is loaded, unless the user may edit.
   useEffect(() => {
-    if (open && !mayEdit) onOpenChange(false)
-  }, [open, mayEdit, onOpenChange])
-  const shown = open && mayEdit
+    if (!mayEdit) onClose()
+  }, [mayEdit, onClose])
 
   const {
     data: person,
     isPending,
     isError,
-  } = useQuery({ ...personDetailsQuery(personId), enabled: open && mayEdit })
+  } = useQuery({ ...personDetailsQuery(personId), enabled: mayEdit })
 
   const [tab, setTab] = useState<TabName>("names")
   // Which tabs have changes that are not saved yet.
@@ -104,15 +102,15 @@ export function PersonEditDialog({
     }
   }, [])
 
-  /** Closes the dialog for good, dropping whatever was not saved. */
+  /** Leaves the page for good, dropping whatever was not saved. */
   const close = useCallback(() => {
     // The guard must not stop the navigation that closing makes.
     unsavedRef.current = false
     setDirty({})
     setAsking(false)
     setTab("names")
-    onOpenChange(false)
-  }, [onOpenChange])
+    onClose()
+  }, [onClose])
 
   const requestClose = useCallback(() => {
     if (unsavedRef.current) setAsking(true)
@@ -158,49 +156,42 @@ export function PersonEditDialog({
     if (blocker.status === "blocked") blocker.reset()
   }
 
+  if (!mayEdit) return null
+
   return (
     <EditControlsContext.Provider value={controls}>
-      <Dialog
-        open={shown}
-        onOpenChange={(next) => {
-          if (next && mayEdit) onOpenChange(true)
-          else requestClose()
-        }}
-      >
-        <DialogContent
-          aria-describedby={undefined}
-          className="max-h-[90svh] overflow-y-auto sm:max-w-2xl"
-        >
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 pr-6">
-              <PencilIcon className="size-5 shrink-0" />
-              {person ? `Edit ${fullName(person)}` : "Edit person"}
-              {person && !person.isActive && <Badge variant="secondary">Inactive</Badge>}
-            </DialogTitle>
-          </DialogHeader>
+      <div className="flex max-w-4xl flex-col gap-6">
+        <AppBreadcrumb
+          parent={{ label: "People Dashboard", to: "/people" }}
+          current={person ? `Edit ${fullName(person)}` : "Edit person"}
+        />
+        <h1 className="flex items-center gap-2 font-display text-2xl font-bold">
+          <PencilIcon className="size-6 shrink-0 text-primary" />
+          {person ? `Edit ${fullName(person)}` : "Edit person"}
+          {person && !person.isActive && <Badge variant="secondary">Inactive</Badge>}
+        </h1>
 
-          {isPending ? (
-            <p className="text-sm text-muted-foreground">Loading…</p>
-          ) : isError ? (
-            <p role="alert" className="text-sm text-destructive">
-              The details could not be loaded.
-            </p>
-          ) : person === null ? (
-            <p className="text-sm text-muted-foreground">This person could not be found.</p>
-          ) : (
-            <PersonEditTabs
-              person={person}
-              canEditMedicalNotes={canEditMedicalNotes(ability)}
-              canDelete={canDeletePeopleData(ability)}
-              tab={tab}
-              onTabChange={setTab}
-              onDirtyChange={(name, isDirty) =>
-                setDirty((all) => (all[name] === isDirty ? all : { ...all, [name]: isDirty }))
-              }
-            />
-          )}
-        </DialogContent>
-      </Dialog>
+        {isPending ? (
+          <p className="text-sm text-muted-foreground">Loading…</p>
+        ) : isError ? (
+          <p role="alert" className="text-sm text-destructive">
+            The details could not be loaded.
+          </p>
+        ) : person === null ? (
+          <p className="text-sm text-muted-foreground">This person could not be found.</p>
+        ) : (
+          <PersonEditTabs
+            person={person}
+            canEditMedicalNotes={canEditMedicalNotes(ability)}
+            canDelete={canDeletePeopleData(ability)}
+            tab={tab}
+            onTabChange={setTab}
+            onDirtyChange={(name, isDirty) =>
+              setDirty((all) => (all[name] === isDirty ? all : { ...all, [name]: isDirty }))
+            }
+          />
+        )}
+      </div>
 
       <Dialog open={prompting} onOpenChange={(next) => !next && keepEditing()}>
         <DialogContent className="sm:max-w-md">

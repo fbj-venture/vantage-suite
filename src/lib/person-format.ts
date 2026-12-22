@@ -15,6 +15,25 @@ export function formatBirthdate(parts: {
   return birthYear ? `${String(birthYear).padStart(4, "0")}-${monthAndDay}` : monthAndDay
 }
 
+/** 1 -> "1st", 2 -> "2nd", 3 -> "3rd", 4 -> "4th", 11 -> "11th", 22 -> "22nd". */
+function ordinal(day: number) {
+  const lastTwo = day % 100
+  if (lastTwo >= 11 && lastTwo <= 13) return `${day}th`
+  return `${day}${({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[day % 10] ?? "th"}`
+}
+
+/**
+ * The day an upcoming (or just past) birthday or anniversary falls on, as "Monday 5th January".
+ * The weekday depends on the year, so the date is worked out from today and how many days away it
+ * is, not from the stored month and day alone.
+ */
+export function formatUpcomingDate(daysAway: number, today: Date = new Date()) {
+  const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + daysAway)
+  const weekday = date.toLocaleDateString("en-GB", { weekday: "long" })
+  const month = date.toLocaleDateString("en-GB", { month: "long" })
+  return `${weekday} ${ordinal(date.getDate())} ${month}`
+}
+
 /** A date column ("2015-06-20") as it is written, in ISO order. Never shifted by a time zone; null when it is not a date. */
 export function formatDateOnly(value: string | null | undefined) {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value ?? "")

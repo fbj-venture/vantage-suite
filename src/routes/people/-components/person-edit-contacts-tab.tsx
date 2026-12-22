@@ -1,4 +1,4 @@
-import { PlusIcon, Trash2Icon } from "lucide-react"
+import { PlusIcon, SaveIcon, Trash2Icon, Undo2Icon } from "lucide-react"
 import { useEffect, useState, type ReactNode } from "react"
 import * as v from "valibot"
 import { toast } from "sonner"
@@ -74,7 +74,7 @@ function LabelCombobox({
       <ComboboxInput
         aria-label="Label"
         placeholder="Label"
-        className="w-36"
+        className="w-full sm:w-36"
         aria-invalid={invalid}
       />
       <ComboboxContent>
@@ -250,19 +250,34 @@ function SectionFrame({
           Close
         </Button>
         <Button type="button" variant="outline" disabled={!dirty || saving} onClick={onUndo}>
-          Undo changes
+          <Undo2Icon />
+          Undo
         </Button>
         <Button type="button" disabled={!dirty || saving} onClick={onSave}>
-          {saving ? "Saving…" : "Save changes"}
+          <SaveIcon />
+          {saving ? "Saving…" : "Save"}
         </Button>
       </div>
     </div>
   )
 }
 
-/** A label, a value, the main marker and the remove button on one line, with room for an error under it. */
+/**
+ * A label, a value, the main marker and the remove button, with room for an error under it. On a
+ * wide screen they share one line; on a phone each row is a small card with the label, then the
+ * value at full width, then the default marker and remove button, so nothing is squashed.
+ */
 function Row({ children }: { children: ReactNode }) {
-  return <div className="flex flex-wrap items-center gap-2">{children}</div>
+  return (
+    <div className="flex flex-col gap-2 rounded-md border p-3 sm:flex-row sm:flex-wrap sm:items-center sm:rounded-none sm:border-0 sm:p-0">
+      {children}
+    </div>
+  )
+}
+
+/** The default marker and remove button: side by side under the value on a phone, inline on a wide screen. */
+function RowActions({ children }: { children: ReactNode }) {
+  return <div className="flex items-center justify-between gap-2 sm:contents">{children}</div>
 }
 
 function RowError({ children }: { children?: string }) {
@@ -341,7 +356,7 @@ export function PersonEditPhonesTab(options: TabOptions) {
           <Input
             aria-label="Phone number"
             inputMode="tel"
-            className="min-w-0 flex-1"
+            className="w-full min-w-0 sm:w-auto sm:flex-1"
             placeholder="082 393 8947 or +27 82 393 8947"
             value={row.number}
             aria-invalid={Boolean(error(`phones.${index}.number`))}
@@ -349,16 +364,18 @@ export function PersonEditPhonesTab(options: TabOptions) {
             // Tidy the spacing once the user is done typing, not on every key (that moves the cursor).
             onBlur={() => change(row.key, { number: formatPhoneNumber(row.number) })}
           />
-          <MainRadio
-            name="main-phone"
-            checked={row.main}
-            onChange={() => setRows((all) => markMain(all, row.key))}
-          />
-          <RemoveButton
-            row={row}
-            canDelete={canDelete}
-            onRemove={() => setRows((all) => removeMainRow(all, row.key))}
-          />
+          <RowActions>
+            <MainRadio
+              name="main-phone"
+              checked={row.main}
+              onChange={() => setRows((all) => markMain(all, row.key))}
+            />
+            <RemoveButton
+              row={row}
+              canDelete={canDelete}
+              onRemove={() => setRows((all) => removeMainRow(all, row.key))}
+            />
+          </RowActions>
           <RowError>{error(`phones.${index}.label`) ?? error(`phones.${index}.number`)}</RowError>
         </Row>
       ))}
@@ -415,21 +432,23 @@ export function PersonEditEmailsTab(options: TabOptions) {
           <Input
             aria-label="Email address"
             type="email"
-            className="min-w-0 flex-1"
+            className="w-full min-w-0 sm:w-auto sm:flex-1"
             value={row.address}
             aria-invalid={Boolean(error(`emails.${index}.address`))}
             onChange={(event) => change(row.key, { address: event.target.value })}
           />
-          <MainRadio
-            name="main-email"
-            checked={row.main}
-            onChange={() => setRows((all) => markMain(all, row.key))}
-          />
-          <RemoveButton
-            row={row}
-            canDelete={canDelete}
-            onRemove={() => setRows((all) => removeMainRow(all, row.key))}
-          />
+          <RowActions>
+            <MainRadio
+              name="main-email"
+              checked={row.main}
+              onChange={() => setRows((all) => markMain(all, row.key))}
+            />
+            <RemoveButton
+              row={row}
+              canDelete={canDelete}
+              onRemove={() => setRows((all) => removeMainRow(all, row.key))}
+            />
+          </RowActions>
           <RowError>{error(`emails.${index}.label`) ?? error(`emails.${index}.address`)}</RowError>
         </Row>
       ))}

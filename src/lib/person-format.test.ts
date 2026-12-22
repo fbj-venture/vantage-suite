@@ -4,6 +4,7 @@ import {
   capitalise,
   formatBirthdate,
   formatDateOnly,
+  formatUpcomingDate,
   fullName,
   mailtoHref,
   mapsHref,
@@ -218,5 +219,20 @@ describe("anniversaryWithYears", () => {
 
   it("is nothing without a date", () => {
     expect(anniversaryWithYears(null, today)).toBeNull()
+  })
+})
+
+describe("formatUpcomingDate", () => {
+  const today = new Date(2026, 11, 22) // Tuesday 22 December 2026
+  it("writes the weekday, the day with its ordinal and the month", () => {
+    expect(formatUpcomingDate(0, today)).toBe("Tuesday 22nd December")
+    expect(formatUpcomingDate(1, today)).toBe("Wednesday 23rd December")
+    expect(formatUpcomingDate(10, today)).toBe("Friday 1st January")
+    expect(formatUpcomingDate(-2, today)).toBe("Sunday 20th December")
+  })
+  it("uses th for 11, 12 and 13", () => {
+    expect(formatUpcomingDate(20, today)).toBe("Monday 11th January")
+    expect(formatUpcomingDate(21, today)).toBe("Tuesday 12th January")
+    expect(formatUpcomingDate(22, today)).toBe("Wednesday 13th January")
   })
 })

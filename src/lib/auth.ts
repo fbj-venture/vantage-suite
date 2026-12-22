@@ -24,6 +24,9 @@ export const auth = betterAuth({
   baseURL: ENV.BETTER_AUTH_URL,
   secret: ENV.BETTER_AUTH_SECRET,
   database: drizzleAdapter(db, { provider: "pg" }),
+  // Names are recorded on People records, so nobody may rename themselves. Admins change names
+  // through the admin API.
+  disabledPaths: ["/update-user"],
   emailAndPassword: {
     enabled: true,
     // Closed registration: accounts are created by an admin, never self-service.

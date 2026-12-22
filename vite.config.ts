@@ -8,6 +8,8 @@ import tailwindcss from "@tailwindcss/vite"
 import viteReact from "@vitejs/plugin-react"
 import { nitro } from "nitro/vite"
 
+import { SECURITY_HEADERS } from "./src/lib/security-headers"
+
 const config = defineConfig({
   staged: {
     "*": "vp check --fix",
@@ -24,7 +26,10 @@ const config = defineConfig({
   plugins: lazyPlugins(() => [
     varlockVitePlugin(),
     devtools(),
-    nitro({ rollupConfig: { external: [/^@sentry\//] } }),
+    nitro({
+      rollupConfig: { external: [/^@sentry\//] },
+      routeRules: { "/**": { headers: SECURITY_HEADERS } },
+    }),
     tailwindcss(),
     tanstackStart(),
     viteReact(),

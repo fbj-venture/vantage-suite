@@ -17,3 +17,4 @@ data/
 !.vscode/extensions.json
 scripts/
 .vitest/
+.gstack/

@@ -5,6 +5,7 @@ import { eq } from "drizzle-orm"
 import { db } from "#/db"
 import { permission } from "#/db/schema"
 import { auth } from "#/lib/auth"
+import { actorName } from "./actor-name"
 import { canEditPeople, definePeoplePermissions } from "#/permissions/people-permissions"
 
 /**
@@ -27,7 +28,9 @@ export const requirePeopleEditor = createMiddleware({ type: "function" }).server
     const ability = definePeoplePermissions(row?.people)
     if (!canEditPeople(ability)) throw new Error("Not authorised")
 
-    const { id, name } = session.user
+    const { id } = session.user
+    // Includes the admin's name while impersonating, so a change is never blamed on the user alone.
+    const name = await actorName(session)
     return next({ context: { person: { id, name }, ability } })
   },
 )

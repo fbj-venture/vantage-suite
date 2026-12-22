@@ -1,4 +1,13 @@
 import { useQueryClient } from "@tanstack/react-query"
+import {
+  CalendarDaysIcon,
+  HomeIcon,
+  IdCardIcon,
+  MailIcon,
+  MapPinIcon,
+  PhoneIcon,
+  UserRoundIcon,
+} from "lucide-react"
 import { useState } from "react"
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs"
@@ -32,10 +41,24 @@ export type TabName =
 
 /** The tabs for the kinds of contact, in order. Each saves only its own kind. */
 const CONTACT_TABS = [
-  { name: "phones", title: "Phones", Tab: PersonEditPhonesTab },
-  { name: "emails", title: "Emails", Tab: PersonEditEmailsTab },
-  { name: "addresses", title: "Addresses", Tab: PersonEditAddressesTab },
+  { name: "phones", title: "Phones", Icon: PhoneIcon, Tab: PersonEditPhonesTab },
+  { name: "emails", title: "Emails", Icon: MailIcon, Tab: PersonEditEmailsTab },
+  { name: "addresses", title: "Addresses", Icon: MapPinIcon, Tab: PersonEditAddressesTab },
 ] as const
+
+/**
+ * The look of every tab. The icons are in the app colour, and flip to the text colour on the
+ * selected tab (which is filled with the app colour). On a phone there is no room for seven
+ * labels, so the tabs show their icon only, plus the label of the selected tab (the other labels
+ * stay in the page for screen readers); from `sm` up every tab shows its label.
+ */
+const TAB_ICONS =
+  "[&_svg]:text-primary data-[state=active]:[&_svg]:text-primary-foreground data-[state=active]:[&_.tab-label]:not-sr-only"
+
+/** A tab's label: visible on wide screens and on the selected tab, otherwise for screen readers only. */
+const TabLabel = ({ children }: { children: string }) => (
+  <span className="tab-label sr-only sm:not-sr-only">{children}</span>
+)
 
 /** Kept mounted (and just hidden) so changes made on a tab are still there when the user comes back to it. */
 const KEEP = "pt-2 data-[state=inactive]:hidden"
@@ -95,12 +118,25 @@ export function PersonEditTabs({
   return (
     <Tabs value={tab} onValueChange={(next) => onTabChange(next as TabName)}>
       <TabsList variant="folder">
-        <TabsTrigger value="names">Names{namesMark}</TabsTrigger>
-        <TabsTrigger value="dates">Dates{datesMark}</TabsTrigger>
-        <TabsTrigger value="personal">Personal{personalMark}</TabsTrigger>
-        {CONTACT_TABS.map(({ name, title }) => (
-          <TabsTrigger key={name} value={name}>
-            {title}
+        <TabsTrigger value="names" className={TAB_ICONS}>
+          <IdCardIcon />
+          <TabLabel>Names</TabLabel>
+          {namesMark}
+        </TabsTrigger>
+        <TabsTrigger value="dates" className={TAB_ICONS}>
+          <CalendarDaysIcon />
+          <TabLabel>Dates</TabLabel>
+          {datesMark}
+        </TabsTrigger>
+        <TabsTrigger value="personal" className={TAB_ICONS}>
+          <UserRoundIcon />
+          <TabLabel>Personal</TabLabel>
+          {personalMark}
+        </TabsTrigger>
+        {CONTACT_TABS.map(({ name, title, Icon }) => (
+          <TabsTrigger key={name} value={name} className={TAB_ICONS}>
+            <Icon />
+            <TabLabel>{title}</TabLabel>
             {unsaved[name] && (
               <span role="img" aria-label="unsaved changes">
                 {" "}
@@ -109,7 +145,10 @@ export function PersonEditTabs({
             )}
           </TabsTrigger>
         ))}
-        <TabsTrigger value="household">Household</TabsTrigger>
+        <TabsTrigger value="household" className={TAB_ICONS}>
+          <HomeIcon />
+          <TabLabel>Household</TabLabel>
+        </TabsTrigger>
       </TabsList>
 
       <TabsContent value="names" forceMount className={KEEP}>

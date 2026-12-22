@@ -113,11 +113,9 @@ export const person = peopleSchema.table(
     phone: text(), // E.164, same format as the phone table.
     email: text(), // Lower-cased, same as the email table.
 
-    householdId: uuid().references(() => household.id, { onDelete: "set null" }),
     ...auditColumns,
   },
   (t) => [
-    index("person_household_idx").on(t.householdId),
     index("person_last_first_idx").on(t.lastName, t.firstName),
     // Every name field is optional, but a person must be identifiable by at least one of these.
     check(
@@ -130,6 +128,35 @@ export const person = peopleSchema.table(
       "person_birth_parts_together",
       sql`(${t.birthMonth} is null) = (${t.birthDay} is null) and (${t.birthYear} is null or ${t.birthMonth} is not null)`,
     ),
+  ],
+)
+
+// ---------------------------------------------------------------------------
+// Household membership. A person can belong to more than one household (a child whose parent has
+// remarried, say), so membership is its own table. Exactly one of a person's households is their
+// main one (the one shown wherever a single household is needed); the database allows at most one.
+// Current memberships only: there is no history, the audit columns are the only trail. A household's
+// primary contact (household.primaryContactId) must be one of its members; the app keeps that true.
+// ---------------------------------------------------------------------------
+
+export const householdMember = peopleSchema.table(
+  "household_member",
+  {
+    personId: uuid()
+      .notNull()
+      .references(() => person.id, { onDelete: "cascade" }),
+    householdId: uuid()
+      .notNull()
+      .references(() => household.id, { onDelete: "cascade" }),
+    isMain: boolean().notNull().default(false),
+    ...auditColumns,
+  },
+  (t) => [
+    primaryKey({ columns: [t.personId, t.householdId] }),
+    index("household_member_household_idx").on(t.householdId),
+    uniqueIndex("household_member_one_main_uq")
+      .on(t.personId)
+      .where(sql`${t.isMain}`),
   ],
 )
 

@@ -72,6 +72,20 @@ export function yearsSince(
   return completedYears(from, today)
 }
 
+/** The age as a short line for under a birthdate: "Age 41", "Under 1 year old"; null when it cannot be worked out. */
+export function ageText(parts: BirthParts, today?: CalendarDay) {
+  const age = ageInYears(parts, today)
+  if (age === null) return null
+  return age === 0 ? "Under 1 year old" : `Age ${age}`
+}
+
+/** How long married, as a short line for under an anniversary: "10 years married"; null when there is no past date. */
+export function yearsMarriedText(value: string | null | undefined, today?: CalendarDay) {
+  const years = yearsSince(value, today)
+  if (years === null) return null
+  return years === 0 ? "Under 1 year married" : `${plural(years, "year")} married`
+}
+
 /** The birthdate followed by the age when it is known: "1985-03-14 (age 41)". */
 export function birthdateWithAge(parts: BirthParts, today?: CalendarDay) {
   const date = formatBirthdate(parts)

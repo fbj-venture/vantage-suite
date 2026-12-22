@@ -28,5 +28,7 @@ function EditPage() {
     () => void navigate({ to: "/people/$personId", params: { personId } }),
     [navigate, personId],
   )
-  return <PersonEditPage personId={personId} onClose={onClose} />
+  // Keyed by the person: moving to another person's edit page (from the Household tab, say) must
+  // start with that person's own forms and tabs, not reuse the previous person's.
+  return <PersonEditPage key={personId} personId={personId} onClose={onClose} />
 }

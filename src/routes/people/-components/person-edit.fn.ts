@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start"
-import { and, asc, eq, ilike, ne } from "drizzle-orm"
+import { and, asc, eq, ilike } from "drizzle-orm"
 import * as v from "valibot"
 
 import { db } from "#/db"
@@ -216,74 +216,4 @@ export const searchHouseholds = createServerFn({ method: "GET" })
       .where(ilike(household.name, `%${escapeLike(data.query)}%`))
       .orderBy(asc(household.name))
       .limit(8)
-  })
-
-/**
- * Puts a person in a household, or takes them out of theirs (`householdId` null). This is how
- * members are added and removed. If they were their old household's primary contact, that
- * household is left with none (the primary contact has to be one of its members).
- */
-export const setPersonHousehold = createServerFn({ method: "POST" })
-  .middleware([requirePeopleEditor])
-  .validator(v.object({ personId: PersonId, householdId: v.nullable(PersonId) }))
-  .handler(async ({ data, context }) => {
-    assertCan(context.ability, canEditPeople)
-    const by = context.person.name
-    const now = new Date()
-    await db.transaction(async (tx) => {
-      const [current] = await tx
-        .select({ householdId: person.householdId })
-        .from(person)
-        .where(eq(person.id, data.personId))
-      if (!current) throw new Error("That person could not be found")
-
-      if (data.householdId) {
-        const [target] = await tx
-          .select({ id: household.id })
-          .from(household)
-          .where(eq(household.id, data.householdId))
-        if (!target) throw new Error("That household could not be found")
-      }
-      if (current.householdId === data.householdId) return
-
-      if (current.householdId) {
-        await tx
-          .update(household)
-          .set({ primaryContactId: null, updatedAt: now, updatedBy: by })
-          .where(
-            and(
-              eq(household.id, current.householdId),
-              eq(household.primaryContactId, data.personId),
-            ),
-          )
-      }
-      await tx
-        .update(person)
-        .set({ householdId: data.householdId, updatedAt: now, updatedBy: by })
-        .where(eq(person.id, data.personId))
-    })
-    return { ok: true as const }
-  })
-
-/** Makes one member of a household its primary contact. They must already be a member. */
-export const setPrimaryContact = createServerFn({ method: "POST" })
-  .middleware([requirePeopleEditor])
-  .validator(v.object({ householdId: PersonId, personId: PersonId }))
-  .handler(async ({ data, context }) => {
-    assertCan(context.ability, canEditPeople)
-    const [member] = await db
-      .select({ id: person.id })
-      .from(person)
-      .where(and(eq(person.id, data.personId), eq(person.householdId, data.householdId)))
-    if (!member) throw new Error("The primary contact must be a member of the household")
-
-    await db
-      .update(household)
-      .set({
-        primaryContactId: data.personId,
-        updatedAt: new Date(),
-        updatedBy: context.person.name,
-      })
-      .where(and(eq(household.id, data.householdId), ne(household.primaryContactId, data.personId)))
-    return { ok: true as const }
   })

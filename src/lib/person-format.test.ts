@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test"
 import {
   capitalise,
   formatBirthdate,
+  ageText,
   formatDateOnly,
   formatUpcomingDate,
   fullName,
@@ -14,6 +15,7 @@ import {
   ageInYears,
   anniversaryWithYears,
   birthdateWithAge,
+  yearsMarriedText,
   yearsSince,
 } from "./person-format"
 
@@ -234,5 +236,22 @@ describe("formatUpcomingDate", () => {
     expect(formatUpcomingDate(20, today)).toBe("Monday 11th January")
     expect(formatUpcomingDate(21, today)).toBe("Tuesday 12th January")
     expect(formatUpcomingDate(22, today)).toBe("Wednesday 13th January")
+  })
+})
+
+describe("ageText and yearsMarriedText", () => {
+  const today = { year: 2026, month: 12, day: 22 }
+  it("gives the age only when the year, month and day are known", () => {
+    expect(ageText({ birthYear: 1985, birthMonth: 12, birthDay: 22 }, today)).toBe("Age 41")
+    expect(ageText({ birthYear: 1985, birthMonth: 12, birthDay: 23 }, today)).toBe("Age 40")
+    expect(ageText({ birthYear: 2026, birthMonth: 3, birthDay: 1 }, today)).toBe("Under 1 year old")
+    expect(ageText({ birthYear: null, birthMonth: 3, birthDay: 4 }, today)).toBeNull()
+  })
+  it("gives the years married when there is a past anniversary", () => {
+    expect(yearsMarriedText("2015-06-20", today)).toBe("11 years married")
+    expect(yearsMarriedText("2025-12-22", today)).toBe("1 year married")
+    expect(yearsMarriedText("2026-06-20", today)).toBe("Under 1 year married")
+    expect(yearsMarriedText("", today)).toBeNull()
+    expect(yearsMarriedText(null, today)).toBeNull()
   })
 })

@@ -17,11 +17,17 @@ import {
   type NamesInput,
   type PersonalInput,
 } from "#/lib/person-edit"
-import { capitalise } from "#/lib/person-format"
+import { ageText, capitalise, yearsMarriedText } from "#/lib/person-format"
 import type { PersonDetails } from "./person-details.fn"
 import { useEditControls } from "./person-edit-controls"
 import { MONTH_OPTIONS, SelectField, TextInputField } from "./person-edit-fields"
 import { updatePersonDates, updatePersonNames, updatePersonPersonal } from "./person-edit.fn"
+
+/** A typed whole number from 1 to `max`, or null while the box holds anything else. */
+const inRange = (text: string, max: number) => {
+  const value = /^\d{1,2}$/.test(text.trim()) ? Number(text) : null
+  return value !== null && value >= 1 && value <= max ? value : null
+}
 
 const options = (values: readonly string[]) =>
   values.map((value) => ({ value, label: capitalise(value) ?? value }))
@@ -244,6 +250,20 @@ export function DatesFields({ form }: { form: DatesForm }) {
             )}
           </form.Field>
         </div>
+        {/* Worked out from what is typed, so it follows the boxes. Only with a full birth year. */}
+        <form.Subscribe
+          selector={(state) =>
+            ageText({
+              birthYear: /^\d{4}$/.test(state.values.birthYear.trim())
+                ? Number(state.values.birthYear)
+                : null,
+              birthMonth: inRange(state.values.birthMonth, 12),
+              birthDay: inRange(state.values.birthDay, 31),
+            })
+          }
+        >
+          {(age) => age && <p className="text-sm text-muted-foreground">{age}</p>}
+        </form.Subscribe>
       </fieldset>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -261,16 +281,29 @@ export function DatesFields({ form }: { form: DatesForm }) {
         </form.Field>
         <form.Subscribe selector={(state) => state.values.maritalStatus === "married"}>
           {(married) => (
-            <form.Field name="anniversary">
-              {(field) => (
-                <TextInputField
-                  field={field}
-                  label="Anniversary"
-                  placeholder={married ? "YYYY-MM-DD" : "Only when married"}
-                  disabled={!married}
-                />
-              )}
-            </form.Field>
+            <div className="flex flex-col gap-2">
+              <form.Field name="anniversary">
+                {(field) => (
+                  <TextInputField
+                    field={field}
+                    label="Anniversary"
+                    placeholder={married ? "YYYY-MM-DD" : "Only when married"}
+                    disabled={!married}
+                  />
+                )}
+              </form.Field>
+              <form.Subscribe
+                selector={(state) => {
+                  const value = state.values.anniversary.trim()
+                  const parts = /^\d{4}-(\d{2})-(\d{2})$/.exec(value)
+                  const real =
+                    parts && inRange(parts[1]!, 12) !== null && inRange(parts[2]!, 31) !== null
+                  return real ? yearsMarriedText(value) : null
+                }}
+              >
+                {(years) => years && <p className="text-sm text-muted-foreground">{years}</p>}
+              </form.Subscribe>
+            </div>
           )}
         </form.Subscribe>
       </div>

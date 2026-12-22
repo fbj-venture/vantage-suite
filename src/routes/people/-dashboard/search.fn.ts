@@ -1,13 +1,14 @@
 import { createServerFn } from "@tanstack/react-start"
-import { and, asc, eq, ilike, or } from "drizzle-orm"
+import { and, asc, eq } from "drizzle-orm"
 import * as v from "valibot"
 
 import { db } from "#/db"
 import { person } from "#/db/schema"
 import { assertCan, canViewPeople } from "#/permissions/people-permissions"
+import { matchesEveryName } from "#/server/person-name-match"
 import { requirePeopleViewer } from "#/server/require-people-viewer"
 import { shortName } from "#/lib/person-format"
-import { escapeLike, SEARCH_MAX_LENGTH, searchTerms } from "./search-text"
+import { SEARCH_MAX_LENGTH, searchTerms } from "#/lib/search-text"
 
 /** Most matches returned, so the card stays short. */
 export const SEARCH_RESULT_LIMIT = 8
@@ -31,17 +32,7 @@ export const searchPeople = createServerFn({ method: "GET" })
     const terms = searchTerms(data.query)
     if (terms.length === 0) return []
 
-    const matchesEveryWord = and(
-      ...terms.map((term) => {
-        const pattern = `%${escapeLike(term)}%`
-        return or(
-          ilike(person.firstName, pattern),
-          ilike(person.middleName, pattern),
-          ilike(person.nickname, pattern),
-          ilike(person.lastName, pattern),
-        )
-      }),
-    )
+    const matchesEveryWord = matchesEveryName(terms)
 
     const rows = await db
       .select({

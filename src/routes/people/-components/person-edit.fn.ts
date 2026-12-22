@@ -12,6 +12,8 @@ import {
   PersonalSchema,
   planContactChanges,
 } from "#/lib/person-edit"
+import { banReasonForChange } from "#/lib/account-link"
+import { banLinkedAccount } from "#/server/account-link"
 import {
   assertCan,
   canDeletePeopleData,
@@ -20,7 +22,7 @@ import {
 } from "#/permissions/people-permissions"
 import type { PeopleAbility } from "#/permissions/people-permissions"
 import { requirePeopleEditor } from "#/server/require-people-editor"
-import { escapeLike, SEARCH_MAX_LENGTH } from "../-dashboard/search-text"
+import { escapeLike, SEARCH_MAX_LENGTH } from "#/lib/search-text"
 
 const PersonId = v.pipe(v.string(), v.uuid())
 
@@ -29,7 +31,7 @@ const PersonId = v.pipe(v.string(), v.uuid())
 // name from the session, never anything the client sends.
 
 /** What the editor middleware gives a handler: who is acting, and what they may do. */
-type EditContext = { person: { name: string }; ability: PeopleAbility }
+type EditContext = { person: { id: string; name: string }; ability: PeopleAbility }
 
 /**
  * Changes some of a person's own fields and stamps the change: `updatedAt` (now) and `updatedBy`
@@ -65,17 +67,38 @@ export const updatePersonDates = createServerFn({ method: "POST" })
 /**
  * Saves the Personal tab: gender, the child, active and attendee flags, and the medical notes.
  * Medical notes are only changed by someone who may read them; for anyone else the field is left
- * alone, whatever was sent.
+ * alone, whatever was sent. A linked account is banned in the same transaction when the person
+ * stops being active or an attendee; `account` says what happened to it (null: nothing to do).
  */
 export const updatePersonPersonal = createServerFn({ method: "POST" })
   .middleware([requirePeopleEditor])
   .validator(v.object({ personId: PersonId, values: PersonalSchema }))
-  .handler(({ data, context }) => {
+  .handler(async ({ data, context }) => {
+    assertCan(context.ability, canEditPeople)
     const { medicalNotes, ...rest } = data.values
-    return updatePerson(context, data.personId, {
-      ...rest,
-      ...(canEditMedicalNotes(context.ability) ? { medicalNotes } : {}),
+    const account = await db.transaction(async (tx) => {
+      // Locked, so what "changed" is judged against cannot move under us.
+      const [before] = await tx
+        .select({ isActive: person.isActive, isAttendee: person.isAttendee })
+        .from(person)
+        .where(eq(person.id, data.personId))
+        .for("update")
+      if (!before) throw new Error("That person could not be found")
+
+      await tx
+        .update(person)
+        .set({
+          ...rest,
+          ...(canEditMedicalNotes(context.ability) ? { medicalNotes } : {}),
+          updatedAt: new Date(),
+          updatedBy: context.person.name,
+        })
+        .where(eq(person.id, data.personId))
+
+      const reason = banReasonForChange(before, rest)
+      return reason ? banLinkedAccount(tx, data.personId, reason, context.person.id) : null
     })
+    return { ok: true as const, account }
   })
 
 /**

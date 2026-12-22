@@ -6,13 +6,14 @@ import { toast } from "sonner"
 import { getRouteApi, useNavigate } from "@tanstack/react-router"
 
 import { useDebounced } from "#/lib/use-debounced"
+import { useListKeyboard } from "#/lib/use-list-keyboard"
 import { useCanEditPeople } from "#/permissions/use-people-ability"
 import { Badge } from "#/components/ui/badge"
 import { Input } from "#/components/ui/input"
 import { EditPersonButton } from "./edit-person-button"
 import { recentPeopleQuery, searchPeopleQuery } from "./dashboard.queries"
 import { recordSelectedPerson } from "./recent-people.fn"
-import { normaliseSearch } from "./search-text"
+import { normaliseSearch } from "#/lib/search-text"
 
 const layout = getRouteApi("/people")
 
@@ -22,9 +23,7 @@ const layout = getRouteApi("/people")
  * Inactive people are left out unless `includeInactive` is on; the switch for it is on the card's
  * title bar (see the dashboard page).
  *
- * Keyboard: Down from the search box goes to the first result. In the list, Up and Down move
- * between results, Up from the first goes back to the search box, and Down from the last loops
- * round to the first. Enter on a result chooses it.
+ * Keyboard: arrows move between the box and the results (see `useListKeyboard`); Enter chooses.
  */
 export function SearchCard({ includeInactive }: { includeInactive: boolean }) {
   const queryClient = useQueryClient()
@@ -35,7 +34,7 @@ export function SearchCard({ includeInactive }: { includeInactive: boolean }) {
   const showDetails = (personId: string) =>
     void navigate({ to: "/people/$personId", params: { personId } })
   const inputRef = useRef<HTMLInputElement>(null)
-  const itemRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const keyboard = useListKeyboard(inputRef)
 
   const term = normaliseSearch(useDebounced(text))
   const { data: results, isFetching } = useQuery({
@@ -58,12 +57,7 @@ export function SearchCard({ includeInactive }: { includeInactive: boolean }) {
           type="search"
           value={text}
           onChange={(event) => setText(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "ArrowDown" && results && results.length > 0) {
-              event.preventDefault()
-              itemRefs.current[0]?.focus()
-            }
-          }}
+          onKeyDown={keyboard.onInputKeyDown}
           placeholder="Search by name"
           aria-label="Search people by name"
           autoComplete="off"
@@ -81,19 +75,7 @@ export function SearchCard({ includeInactive }: { includeInactive: boolean }) {
             <li key={person.id} className="flex items-center">
               <button
                 type="button"
-                ref={(element) => {
-                  itemRefs.current[index] = element
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === "ArrowDown") {
-                    event.preventDefault()
-                    itemRefs.current[(index + 1) % results.length]?.focus()
-                  } else if (event.key === "ArrowUp") {
-                    event.preventDefault()
-                    if (index === 0) inputRef.current?.focus()
-                    else itemRefs.current[index - 1]?.focus()
-                  }
-                }}
+                {...keyboard.itemProps(index)}
                 onClick={() => {
                   select.mutate(person.id)
                   showDetails(person.id)

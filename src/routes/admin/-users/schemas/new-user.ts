@@ -43,6 +43,8 @@ export const NewUserSchema = v.pipe(
     emailVerification: v.picklist(EMAIL_VERIFICATION, "Choose how the email is verified"),
     password: v.string("Enter a password"),
     confirmPassword: v.string("Confirm the password"),
+    // Set when the account is made from a person in People (Select person).
+    personId: v.optional(v.pipe(v.string(), v.uuid("That person could not be found"))),
   }),
   // The password only counts when the admin is setting one, i.e. the email is marked verified.
   // Then it must meet every password rule; the message is the first rule it breaks.

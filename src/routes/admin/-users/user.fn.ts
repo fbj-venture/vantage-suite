@@ -3,7 +3,7 @@ import { desc, eq } from "drizzle-orm"
 import * as v from "valibot"
 
 import { db } from "#/db"
-import { account, permission, session, user } from "#/db/schema"
+import { account, permission, session, user, userPerson } from "#/db/schema"
 import { requireAdmin } from "#/server/require-admin"
 
 const Input = v.object({ userId: v.pipe(v.string(), v.minLength(1)) })
@@ -50,8 +50,14 @@ export const getUser = createServerFn({ method: "GET" })
       .where(eq(session.userId, data.userId))
       .orderBy(desc(session.createdAt))
 
+    const [link] = await db
+      .select({ personId: userPerson.personId })
+      .from(userPerson)
+      .where(eq(userPerson.userId, data.userId))
+
     return {
       user: found,
+      personId: link?.personId ?? null,
       permissions: {
         people: permissions?.people ?? [],
         serving: permissions?.serving ?? [],

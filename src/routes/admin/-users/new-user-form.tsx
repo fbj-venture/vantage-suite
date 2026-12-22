@@ -51,15 +51,26 @@ const VERIFICATION_OPTIONS: { value: EmailVerification; title: string; hint: str
   },
 ]
 
-/** The "add manually" form: type in a new person's details and create their account. */
-export function NewUserForm({ onDone }: { onDone: () => void }) {
+/**
+ * The new account form. On its own it is "add manually"; given a person (Select person) it
+ * starts with their name and email, and links the account to them.
+ */
+export function NewUserForm({
+  onDone,
+  person,
+}: {
+  onDone: () => void
+  person?: { id: string; name: string; email: string }
+}) {
   const queryClient = useQueryClient()
   const [serverError, setServerError] = useState<string | null>(null)
   // One show/hide state for the password and its confirmation.
   const [showPassword, setShowPassword] = useState(false)
 
   const form = useForm({
-    defaultValues: initial,
+    defaultValues: person
+      ? { ...initial, name: person.name, email: person.email, personId: person.id }
+      : initial,
     // Each field is checked on its own when it loses focus (see the validators on each field
     // below). Submit checks everything, which also covers fields the user never visited.
     validators: { onSubmit: NewUserSchema },

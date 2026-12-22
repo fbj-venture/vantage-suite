@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start"
 import { asc, eq } from "drizzle-orm"
 
 import { db } from "#/db"
-import { permission, user } from "#/db/schema"
+import { permission, user, userPerson } from "#/db/schema"
 import { requireAdmin } from "#/server/require-admin"
 
 /**
@@ -36,9 +36,11 @@ export const listUsers = createServerFn({ method: "GET" })
         groups: permission.groups,
         shepherding: permission.shepherding,
         calendar: permission.calendar,
+        personId: userPerson.personId,
       })
       .from(user)
       .leftJoin(permission, eq(permission.userId, user.id))
+      .leftJoin(userPerson, eq(userPerson.userId, user.id))
       .orderBy(asc(user.name))
 
     return rows.map(({ people, serving, groups, shepherding, calendar, ...rest }) => {

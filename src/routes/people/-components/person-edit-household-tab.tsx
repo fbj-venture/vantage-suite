@@ -27,7 +27,7 @@ import * as v from "valibot"
 import { useDebounced } from "#/lib/use-debounced"
 import { shortName } from "#/lib/person-format"
 import { householdSearchQuery, searchPeopleQuery } from "../-dashboard/dashboard.queries"
-import { normaliseSearch } from "../-dashboard/search-text"
+import { normaliseSearch } from "#/lib/search-text"
 import {
   addToHousehold,
   makeMainHousehold,

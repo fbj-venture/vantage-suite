@@ -56,7 +56,8 @@ export const household = peopleSchema.table("household", {
   id: uuid()
     .primaryKey()
     .default(sql`uuidv7()`),
-  planningCenterId: integer().notNull().unique(), // Planning Center Household ID
+  // Planning Center Household ID. Null for a household made in the app (unique still allows many nulls).
+  planningCenterId: integer().unique(),
   name: text().notNull(),
   // The export marks exactly one primary contact per household. No FK to person here: person
   // already references household, and a cycle makes inserts order-dependent. The importer sets
@@ -75,7 +76,8 @@ export const person = peopleSchema.table(
     id: uuid()
       .primaryKey()
       .default(sql`uuidv7()`),
-    planningCenterId: integer().notNull().unique(), // Planning Center Person ID
+    // Planning Center Person ID. Null for a person added in the app (unique still allows many nulls).
+    planningCenterId: integer().unique(),
 
     // Name. The export's "Given Name" and "Name Suffix" columns are empty, so they are omitted.
     prefix: text(),

@@ -2,10 +2,12 @@ import * as v from "valibot"
 import { describe, expect, it } from "vite-plus/test"
 
 import {
+  AddPersonSchema,
   ContactsSchema,
   DatesSchema,
   defaultContactCopies,
   mainRow,
+  nameMatchKey,
   NamesSchema,
   normalisePhone,
   PersonalSchema,
@@ -275,5 +277,53 @@ describe("defaultContactCopies", () => {
   it("leaves out a kind that was not sent", () => {
     expect(defaultContactCopies({ emails })).toEqual({ email: "a@example.com" })
     expect(defaultContactCopies({})).toEqual({})
+  })
+})
+
+describe("nameMatchKey", () => {
+  it("ignores case, outer spaces and repeated spaces", () => {
+    expect(nameMatchKey({ firstName: "  Ann ", lastName: "VAN  der Merwe" })).toEqual(
+      nameMatchKey({ firstName: "ann", lastName: "van der merwe" }),
+    )
+  })
+  it("treats a missing name as empty", () => {
+    expect(nameMatchKey({ firstName: "Ann", lastName: null })).toEqual({
+      first: "ann",
+      last: "",
+      nickname: null,
+    })
+  })
+  it("uses the nickname only when there is no first or last name", () => {
+    expect(nameMatchKey({ nickname: " Bob " })).toEqual({ first: "", last: "", nickname: "bob" })
+    expect(nameMatchKey({ firstName: "Ann", nickname: "Bob" }).nickname).toBeNull()
+  })
+})
+
+describe("AddPersonSchema", () => {
+  const add = (o: Record<string, string> = {}) =>
+    v.safeParse(AddPersonSchema, { ...names, phone: "", email: "", ...o })
+
+  it("accepts blank phone and email as null", () => {
+    const result = add()
+    expect(result.success).toBe(true)
+    if (result.success) expect(result.output).toMatchObject({ phone: null, email: null })
+  })
+  it("normalises a phone number to E.164 and lower-cases an email", () => {
+    const result = add({ phone: " 082 393 8947 ", email: " Ann@Example.COM " })
+    expect(result.success).toBe(true)
+    if (result.success) {
+      expect(result.output.phone).toBe("+27823938947")
+      expect(result.output.email).toBe("ann@example.com")
+    }
+  })
+  it("reports a bad phone number or email with the contact tabs' messages", () => {
+    const result = add({ phone: "12", email: "nope" })
+    expect(result.success).toBe(false)
+    const messages = result.issues?.map((issue) => issue.message)
+    expect(messages).toContain("Enter a valid phone number")
+    expect(messages).toContain("Enter a valid email address")
+  })
+  it("still needs a name", () => {
+    expect(add({ firstName: "", lastName: "" }).success).toBe(false)
   })
 })

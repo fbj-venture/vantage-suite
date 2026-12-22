@@ -80,23 +80,47 @@ const optionalPick = <const T extends readonly [string, ...string[]]>(values: T)
  * The Names tab: at least one of first name, nickname or last name is needed, because the
  * database refuses a person with none of them.
  */
+const NamesObject = v.object({
+  prefix: optionalText(NAME_MAX),
+  firstName: optionalText(NAME_MAX),
+  nickname: optionalText(NAME_MAX),
+  middleName: optionalText(NAME_MAX),
+  lastName: optionalText(NAME_MAX),
+})
+const hasAName = (p: {
+  firstName: string | null
+  lastName: string | null
+  nickname: string | null
+}) => Boolean(p.firstName || p.lastName || p.nickname)
+const NAME_NEEDED = "Enter at least a first name, nickname or last name"
 export const NamesSchema = v.pipe(
-  v.object({
-    prefix: optionalText(NAME_MAX),
-    firstName: optionalText(NAME_MAX),
-    nickname: optionalText(NAME_MAX),
-    middleName: optionalText(NAME_MAX),
-    lastName: optionalText(NAME_MAX),
-  }),
+  NamesObject,
   v.forward(
-    v.check(
-      (p) => Boolean(p.firstName || p.lastName || p.nickname),
-      "Enter at least a first name, nickname or last name",
-    ),
+    v.check((p) => hasAName(p), NAME_NEEDED),
     ["firstName"],
   ),
 )
 export type NamesInput = v.InferInput<typeof NamesSchema>
+
+const matchText = (value: string | null | undefined) =>
+  (value ?? "").trim().replace(/\s+/g, " ").toLowerCase()
+
+/**
+ * What decides whether two people have "the same name", for the warning when adding someone: the
+ * first and last name, ignoring case and extra spaces. A person known only by a nickname is
+ * matched on that instead. Used by the server's search and by the tests.
+ */
+export function nameMatchKey(names: {
+  firstName?: string | null
+  lastName?: string | null
+  nickname?: string | null
+}) {
+  const first = matchText(names.firstName)
+  const last = matchText(names.lastName)
+  return first || last
+    ? { first, last, nickname: null }
+    : { first, last, nickname: matchText(names.nickname) }
+}
 
 /**
  * The Dates tab: the birth date (month and day together, the year optional), the marital status
@@ -206,6 +230,50 @@ export const EmailRowSchema = v.object({
   ),
   main: v.boolean(),
 })
+
+/**
+ * A box that may be left blank (null), but is checked with the schema it is given when something is
+ * typed, so the messages are the ones the contact tabs show.
+ */
+const blankOr = <TSchema extends v.GenericSchema<string, string>>(schema: TSchema) =>
+  v.pipe(
+    v.string(),
+    v.trim(),
+    v.rawTransform<string, string | null>(({ dataset, addIssue, NEVER }) => {
+      if (dataset.value === "") return null
+      const result = v.safeParse(schema, dataset.value)
+      if (result.success) return result.output
+      for (const issue of result.issues) addIssue({ message: issue.message })
+      return NEVER
+    }),
+  )
+
+/** The names that decide whether someone is already in People (see `nameMatchKey`). */
+export const NameMatchSchema = v.object({
+  firstName: NamesObject.entries.firstName,
+  nickname: NamesObject.entries.nickname,
+  lastName: NamesObject.entries.lastName,
+})
+
+/**
+ * Adding a person: the first name, nickname and last name (at least one is needed) and, optionally,
+ * a phone number and an email address, checked exactly as on the Phones and Emails tabs. When
+ * given, they become the person's default phone and email.
+ */
+export const AddPersonSchema = v.pipe(
+  v.object({
+    firstName: NamesObject.entries.firstName,
+    nickname: NamesObject.entries.nickname,
+    lastName: NamesObject.entries.lastName,
+    phone: blankOr(PhoneRowSchema.entries.number),
+    email: blankOr(EmailRowSchema.entries.address),
+  }),
+  v.forward(
+    v.check((p) => hasAName(p), NAME_NEEDED),
+    ["firstName"],
+  ),
+)
+export type AddPersonInput = v.InferInput<typeof AddPersonSchema>
 
 export const AddressRowSchema = v.pipe(
   v.object({

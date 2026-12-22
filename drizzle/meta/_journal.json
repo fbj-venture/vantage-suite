@@ -64,6 +64,13 @@
       "when": 1797780869599,
       "tag": "0008_new_juggernaut",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797954749114,
+      "tag": "0009_classy_captain_britain",
+      "breakpoints": true
     }
   ]
 }

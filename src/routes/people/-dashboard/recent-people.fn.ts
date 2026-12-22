@@ -1,25 +1,16 @@
 import { createServerFn } from "@tanstack/react-start"
-import { and, desc, eq, notInArray } from "drizzle-orm"
+import { and, desc, eq } from "drizzle-orm"
 import * as v from "valibot"
 
 import { db } from "#/db"
-import { permission, person, recentPerson } from "#/db/schema"
+import { person, recentPerson } from "#/db/schema"
 import { shortName } from "#/lib/person-format"
-import { DEFAULT_RECENT_PEOPLE_LIMIT, parsePreferences } from "#/lib/preferences"
 import { assertCan, canViewPeople } from "#/permissions/people-permissions"
+import { recentLimitFor, recordRecentPerson } from "#/server/recent-people"
 import { requirePeopleViewer } from "#/server/require-people-viewer"
 
 // The signed-in user's own list only: every query here filters on the user from the session (set
 // by requirePeopleViewer), never on anything the client sends.
-
-/** How many people this user keeps: their People preference, or the default. */
-const recentLimitFor = async (userId: string) => {
-  const [row] = await db
-    .select({ preferences: permission.preferences })
-    .from(permission)
-    .where(eq(permission.userId, userId))
-  return parsePreferences(row?.preferences).peopleRecentLimit ?? DEFAULT_RECENT_PEOPLE_LIMIT
-}
 
 /** The people the user last selected from search results, newest first, with their names. */
 export const listRecentPeople = createServerFn({ method: "GET" })
@@ -59,40 +50,17 @@ export const recordSelectedPerson = createServerFn({ method: "POST" })
   .validator(v.object({ personId: v.pipe(v.string(), v.uuid()) }))
   .handler(async ({ data, context }) => {
     assertCan(context.ability, canViewPeople)
-    const userId = context.person.id
-    const now = new Date()
-    const limit = await recentLimitFor(userId)
-
     const [exists] = await db
       .select({ id: person.id })
       .from(person)
       .where(eq(person.id, data.personId))
     if (!exists) return { ok: true as const }
 
-    await db
-      .insert(recentPerson)
-      .values({
-        userId,
-        personId: data.personId,
-        createdAt: now,
-        createdBy: context.person.name,
-        updatedAt: now,
-        updatedBy: context.person.name,
-      })
-      .onConflictDoUpdate({
-        target: [recentPerson.userId, recentPerson.personId],
-        set: { selectedAt: now, updatedAt: now, updatedBy: context.person.name },
-      })
-
-    const keep = db
-      .select({ personId: recentPerson.personId })
-      .from(recentPerson)
-      .where(eq(recentPerson.userId, userId))
-      .orderBy(desc(recentPerson.selectedAt))
-      .limit(limit)
-    await db
-      .delete(recentPerson)
-      .where(and(eq(recentPerson.userId, userId), notInArray(recentPerson.personId, keep)))
+    await recordRecentPerson({
+      userId: context.person.id,
+      personId: data.personId,
+      by: context.person.name,
+    })
 
     return { ok: true as const }
   })

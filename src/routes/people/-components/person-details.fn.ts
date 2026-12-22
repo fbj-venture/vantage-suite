@@ -1,9 +1,9 @@
 import { createServerFn } from "@tanstack/react-start"
-import { asc, eq } from "drizzle-orm"
+import { asc, desc, eq, inArray } from "drizzle-orm"
 import * as v from "valibot"
 
 import { db } from "#/db"
-import { address, email, household, person, phone } from "#/db/schema"
+import { address, email, household, householdMember, person, phone } from "#/db/schema"
 import {
   assertCan,
   canEditPeople,
@@ -45,7 +45,6 @@ export const getPersonDetails = createServerFn({ method: "GET" })
         isAttendee: person.isAttendee,
         phone: person.phone,
         email: person.email,
-        householdId: person.householdId,
         createdAt: person.createdAt,
         createdBy: person.createdBy,
         updatedAt: person.updatedAt,
@@ -70,31 +69,22 @@ export const getPersonDetails = createServerFn({ method: "GET" })
       db.select().from(email).where(eq(email.personId, row.id)).orderBy(asc(email.label)),
     ])
 
-    let home: {
-      id: string
-      name: string
-      primaryContactId: string | null
-      members: {
-        id: string
-        firstName: string | null
-        nickname: string | null
-        lastName: string | null
-        isChild: boolean
-        isActive: boolean
-      }[]
-    } | null = null
-    if (row.householdId) {
-      const [found] = await db
-        .select({
-          id: household.id,
-          name: household.name,
-          primaryContactId: household.primaryContactId,
-        })
-        .from(household)
-        .where(eq(household.id, row.householdId))
-      if (found) {
-        const members = await db
+    // Every household the person belongs to, their main one first, each with its members.
+    const homes = await db
+      .select({
+        id: household.id,
+        name: household.name,
+        primaryContactId: household.primaryContactId,
+        isMain: householdMember.isMain,
+      })
+      .from(householdMember)
+      .innerJoin(household, eq(household.id, householdMember.householdId))
+      .where(eq(householdMember.personId, row.id))
+      .orderBy(desc(householdMember.isMain), asc(household.name))
+    const memberRows = homes.length
+      ? await db
           .select({
+            householdId: householdMember.householdId,
             id: person.id,
             firstName: person.firstName,
             nickname: person.nickname,
@@ -102,21 +92,31 @@ export const getPersonDetails = createServerFn({ method: "GET" })
             isChild: person.isChild,
             isActive: person.isActive,
           })
-          .from(person)
-          .where(eq(person.householdId, found.id))
+          .from(householdMember)
+          .innerJoin(person, eq(person.id, householdMember.personId))
+          .where(
+            inArray(
+              householdMember.householdId,
+              homes.map((home) => home.id),
+            ),
+          )
           .orderBy(asc(person.isChild), asc(person.lastName), asc(person.firstName))
-        home = { ...found, members }
-      }
-    }
+      : []
+    const households = homes.map((home) => ({
+      ...home,
+      members: memberRows
+        .filter((member) => member.householdId === home.id)
+        .map(({ householdId: _householdId, ...member }) => member),
+    }))
 
-    // Left out of the result on purpose: householdId (the household object carries it), and the
-    // audit columns of the contact rows, which the dialog does not show.
-    const { householdId: _householdId, ...personFields } = row
+    // Left out of the result on purpose: the audit columns of the contact rows, which the screens
+    // do not show.
+    const personFields = row
     return {
       ...personFields,
       medicalNotes,
       canEdit: canEditPeople(context.ability),
-      household: home,
+      households,
       addresses: addresses.map(
         ({ id, label, address1, address2, address3, city, province, postalCode, countryCode }) => ({
           id,

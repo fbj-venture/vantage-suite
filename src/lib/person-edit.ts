@@ -47,6 +47,16 @@ const optionalWhole = (what: string) =>
 const currentYear = () => new Date().getFullYear()
 
 /**
+ * Today as "YYYY-MM-DD" in the server's own time zone (not UTC, which is a day behind for the
+ * first hours of a South African day). Read when validating, so it moves on without a restart.
+ */
+const todayIso = () => {
+  const now = new Date()
+  const pad = (n: number) => String(n).padStart(2, "0")
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+}
+
+/**
  * A date column ("2015-06-20") from an empty string or a real calendar date that is not in the
  * future.
  */
@@ -60,10 +70,7 @@ const optionalDate = v.pipe(
     const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])]
     return month >= 1 && month <= 12 && day >= 1 && day <= daysInMonth(year, month)
   }, "Enter a real date"),
-  v.check(
-    (value) => value === "" || value <= new Date().toISOString().slice(0, 10),
-    "That date is in the future",
-  ),
+  v.check((value) => value === "" || value <= todayIso(), "That date is in the future"),
   v.transform((value) => value || null),
 )
 
@@ -160,6 +167,18 @@ export const DatesSchema = v.pipe(
       `The year must be ${FIRST_BIRTH_YEAR} to ${currentYear()}`,
     ),
     ["birthYear"],
+  ),
+  // The year alone may not be after this year; with the month and day too, the date may not be after today.
+  v.forward(
+    v.check((p) => {
+      if (p.birthYear === null || p.birthMonth === null || p.birthDay === null) return true
+      const pad = (n: number) => String(n).padStart(2, "0")
+      return (
+        `${String(p.birthYear).padStart(4, "0")}-${pad(p.birthMonth)}-${pad(p.birthDay)}` <=
+        todayIso()
+      )
+    }, "That date is in the future"),
+    ["birthDay"],
   ),
   v.forward(
     v.check((p) => {

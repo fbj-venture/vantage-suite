@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start"
 import { and, eq, isNotNull } from "drizzle-orm"
 
 import { db } from "#/db"
-import { household, person } from "#/db/schema"
+import { household, householdMember, person } from "#/db/schema"
 import { anniversariesWithin, combineHouseholdAnniversaries } from "#/lib/anniversaries"
 import { calendarDay } from "#/lib/birthdays"
 import { assertCan, canViewPeople } from "#/permissions/people-permissions"
@@ -24,7 +24,7 @@ export const listAnniversaries = createServerFn({ method: "GET" })
     const rows = await db
       .select({
         id: person.id,
-        householdId: person.householdId,
+        householdId: householdMember.householdId,
         primaryContactId: household.primaryContactId,
         firstName: person.firstName,
         nickname: person.nickname,
@@ -32,7 +32,12 @@ export const listAnniversaries = createServerFn({ method: "GET" })
         anniversary: person.anniversary,
       })
       .from(person)
-      .leftJoin(household, eq(household.id, person.householdId))
+      // A person with two households is grouped by their main one.
+      .leftJoin(
+        householdMember,
+        and(eq(householdMember.personId, person.id), eq(householdMember.isMain, true)),
+      )
+      .leftJoin(household, eq(household.id, householdMember.householdId))
       .where(and(eq(person.isActive, true), isNotNull(person.anniversary)))
 
     const people = combineHouseholdAnniversaries(

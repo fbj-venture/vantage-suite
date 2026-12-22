@@ -87,6 +87,39 @@ describe("DatesSchema", () => {
     expect(parseDates({ birthYear: "1985" }).success).toBe(false)
   })
 
+  it("rejects a birth date after today, and a year after this year", () => {
+    const now = new Date()
+    const year = now.getFullYear()
+    expect(
+      parseDates({ birthYear: String(year + 1), birthMonth: "1", birthDay: "1" }).success,
+    ).toBe(false)
+    // Tomorrow (or, on the last day of the year, a date in next year) is in the future.
+    const tomorrow = new Date(year, now.getMonth(), now.getDate() + 1)
+    const future = parseDates({
+      birthYear: String(tomorrow.getFullYear()),
+      birthMonth: String(tomorrow.getMonth() + 1),
+      birthDay: String(tomorrow.getDate()),
+    })
+    expect(future.success).toBe(false)
+    // Today is allowed.
+    expect(
+      parseDates({
+        birthYear: String(year),
+        birthMonth: String(now.getMonth() + 1),
+        birthDay: String(now.getDate()),
+      }).success,
+    ).toBe(true)
+  })
+
+  it("rejects an anniversary after today", () => {
+    const now = new Date()
+    const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
+    const iso = (d: Date) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+    expect(parseDates({ maritalStatus: "married", anniversary: iso(tomorrow) }).success).toBe(false)
+    expect(parseDates({ maritalStatus: "married", anniversary: iso(now) }).success).toBe(true)
+  })
+
   it("rejects days that do not exist, 29 February in a non-leap year, and silly years", () => {
     expect(firstMessage(parseDates({ birthMonth: "4", birthDay: "31" }))).toMatch(/does not exist/)
     expect(parseDates({ birthYear: "2023", birthMonth: "2", birthDay: "29" }).success).toBe(false)

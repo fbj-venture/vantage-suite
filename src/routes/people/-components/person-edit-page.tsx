@@ -160,7 +160,7 @@ export function PersonEditPage({
 
   return (
     <EditControlsContext.Provider value={controls}>
-      <div className="flex max-w-4xl flex-col gap-6">
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
         <AppBreadcrumb
           parent={{ label: "People Dashboard", to: "/people" }}
           current={person ? `Edit ${fullName(person)}` : "Edit person"}

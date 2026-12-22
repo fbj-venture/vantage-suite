@@ -26,7 +26,7 @@ const MainBadge = () => (
   </Badge>
 )
 
-type Member = NonNullable<PersonDetails["household"]>["members"][number]
+type Member = PersonDetails["households"][number]["members"][number]
 
 /**
  * One member of the household. The person being shown is plain text (there is nothing to switch
@@ -176,26 +176,31 @@ export function PersonDetailsView({
         </dl>
       </Section>
 
-      <Section title="Household">
-        {person.household ? (
-          <>
-            <p className="text-sm font-medium">{person.household.name}</p>
-            <ul className="flex flex-col divide-y rounded-md border text-sm">
-              {person.household.members.map((member) => (
-                <li key={member.id}>
-                  <MemberRow
-                    member={member}
-                    isCurrent={member.id === person.id}
-                    isPrimary={member.id === person.household?.primaryContactId}
-                    onSelectPerson={onSelectPerson}
-                  />
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : (
-          none
-        )}
+      <Section title={person.households.length > 1 ? "Households" : "Household"}>
+        {person.households.length > 0
+          ? person.households.map((home) => (
+              <div key={home.id} className="flex flex-col gap-2">
+                <p className="flex items-center gap-2 text-sm font-medium">
+                  {home.name}
+                  {person.households.length > 1 && home.isMain && (
+                    <Badge variant="outline">Main</Badge>
+                  )}
+                </p>
+                <ul className="flex flex-col divide-y rounded-md border text-sm">
+                  {home.members.map((member) => (
+                    <li key={member.id}>
+                      <MemberRow
+                        member={member}
+                        isCurrent={member.id === person.id}
+                        isPrimary={member.id === home.primaryContactId}
+                        onSelectPerson={onSelectPerson}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          : none}
       </Section>
 
       <Section title="Addresses">

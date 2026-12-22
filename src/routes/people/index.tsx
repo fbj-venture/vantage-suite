@@ -8,6 +8,8 @@ import { Label } from "#/components/ui/label"
 import { Switch } from "#/components/ui/switch"
 import { mergeVisibleOrder, orderByKeys } from "#/lib/order"
 import { usePreferences, useSavePreferences } from "#/lib/use-preferences"
+import { useCanEditPeople } from "#/permissions/use-people-ability"
+import { AddPersonDialog } from "./-dashboard/add-person-dialog"
 import { CardsMenu } from "./-dashboard/cards-menu"
 import { AnniversariesCard } from "./-dashboard/anniversaries-card"
 import { BirthdaysCard } from "./-dashboard/birthdays-card"
@@ -36,6 +38,7 @@ function PeopleDashboardPage() {
   // The card order comes with the user's permissions, which the layout has already loaded.
   const { peopleDashboardOrder, peopleHiddenCards } = usePreferences(user.id)
   const savePreferences = useSavePreferences(user.id)
+  const canEdit = useCanEditPeople(user.id)
 
   // Shown on the search card's title bar, used by the search itself.
   const [includeInactive, setIncludeInactive] = useState(false)
@@ -88,16 +91,19 @@ function PeopleDashboardPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between gap-3">
         <AppBreadcrumb current="People Dashboard" />
-        <CardsMenu
-          cards={orderByKeys(cards, order, (card) => card.key)}
-          hidden={hidden}
-          onToggle={(key, show) =>
-            save(
-              { peopleHiddenCards: show ? hidden.filter((k) => k !== key) : [...hidden, key] },
-              "Your card choice could not be saved.",
-            )
-          }
-        />
+        <div className="flex items-center gap-2">
+          {canEdit && <AddPersonDialog />}
+          <CardsMenu
+            cards={orderByKeys(cards, order, (card) => card.key)}
+            hidden={hidden}
+            onToggle={(key, show) =>
+              save(
+                { peopleHiddenCards: show ? hidden.filter((k) => k !== key) : [...hidden, key] },
+                "Your card choice could not be saved.",
+              )
+            }
+          />
+        </div>
       </div>
       {visibleCards.length === 0 ? (
         <p className="text-sm text-muted-foreground">

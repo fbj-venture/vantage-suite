@@ -24,7 +24,7 @@ export function TextInputField({
 }: {
   field: AnyFieldApi
   label: string
-  inputMode?: "numeric" | "text"
+  inputMode?: "numeric" | "text" | "tel" | "email"
   placeholder?: string
   className?: string
   disabled?: boolean

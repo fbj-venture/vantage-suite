@@ -7,6 +7,7 @@ import { Badge } from "#/components/ui/badge"
 import { formatIsoDate } from "#/lib/date-format"
 import { capitalise, anniversaryWithYears, birthdateWithAge, shortName } from "#/lib/person-format"
 import type { PersonDetails } from "./person-details.fn"
+import { PersonSkills } from "./person-skills"
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -174,6 +175,10 @@ export function PersonDetailsView({
             <ReadOnlySwitch label="Attendee" checked={person.isAttendee} />
           </DetailRow>
         </dl>
+      </Section>
+
+      <Section title="Skills">
+        <PersonSkills personId={person.id} editable="own-record" />
       </Section>
 
       <Section title={person.households.length > 1 ? "Households" : "Household"}>

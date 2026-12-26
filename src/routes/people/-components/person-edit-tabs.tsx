@@ -7,6 +7,7 @@ import {
   MapPinIcon,
   PhoneIcon,
   UserRoundIcon,
+  WrenchIcon,
 } from "lucide-react"
 import { useState } from "react"
 
@@ -29,6 +30,7 @@ import {
 } from "./person-edit-details-tab"
 import { useRegisterSaver } from "./person-edit-controls"
 import { PersonEditHouseholdTab } from "./person-edit-household-tab"
+import { PersonSkills } from "./person-skills"
 
 export type TabName =
   | "names"
@@ -38,6 +40,7 @@ export type TabName =
   | "emails"
   | "addresses"
   | "household"
+  | "skills"
 
 /** The tabs for the kinds of contact, in order. Each saves only its own kind. */
 const CONTACT_TABS = [
@@ -48,7 +51,7 @@ const CONTACT_TABS = [
 
 /**
  * The look of every tab. The icons are in the app colour, and flip to the text colour on the
- * selected tab (which is filled with the app colour). On a phone there is no room for seven
+ * selected tab (which is filled with the app colour). On a phone there is no room for eight
  * labels, so the tabs show their icon only, plus the label of the selected tab (the other labels
  * stay in the page for screen readers); from `sm` up every tab shows its label.
  */
@@ -65,7 +68,7 @@ const KEEP = "pt-2 data-[state=inactive]:hidden"
 
 /**
  * The tabs of the edit dialog. Names, Dates, Personal, Phones, Emails and Addresses each save and
- * undo only themselves; Household saves each change at once. A tab with changes not yet saved shows a dot,
+ * undo only themselves; Household and Skills save each change at once. A tab with changes not yet saved shows a dot,
  * and one with a mistake a red one, so nothing is hidden on a tab that is not showing.
  * `onDirtyChange` tells the dialog which tabs have unsaved changes.
  */
@@ -149,6 +152,10 @@ export function PersonEditTabs({
           <HomeIcon />
           <TabLabel>Household</TabLabel>
         </TabsTrigger>
+        <TabsTrigger value="skills" className={TAB_ICONS}>
+          <WrenchIcon />
+          <TabLabel>Skills</TabLabel>
+        </TabsTrigger>
       </TabsList>
 
       <TabsContent value="names" forceMount className={KEEP}>
@@ -185,6 +192,9 @@ export function PersonEditTabs({
       ))}
       <TabsContent value="household" className="pt-2">
         <PersonEditHouseholdTab person={person} onChanged={reload} />
+      </TabsContent>
+      <TabsContent value="skills" className="pt-2">
+        <PersonSkills personId={person.id} editable="when-allowed" />
       </TabsContent>
     </Tabs>
   )

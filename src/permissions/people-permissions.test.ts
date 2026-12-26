@@ -5,6 +5,7 @@ import {
   canDeletePeopleData,
   canEditMedicalNotes,
   canEditPeople,
+  canEditSkills,
   canReadMedicalNotes,
   canViewPeople,
   definePeoplePermissions,
@@ -99,5 +100,17 @@ describe("viewing, medical notes and assertCan", () => {
     expect(() => assertCan(editor, canEditPeople)).not.toThrow()
     expect(() => assertCan(editor, canDeletePeopleData)).toThrow()
     expect(() => assertCan(all, canDeletePeopleData)).not.toThrow()
+  })
+})
+
+describe("canEditSkills", () => {
+  it.each([
+    { levels: null, own: true, edit: false },
+    { levels: ["viewer"], own: false, edit: false },
+    { levels: ["viewer"], own: true, edit: true },
+    { levels: ["editor"], own: false, edit: true },
+    { levels: ["all"], own: false, edit: true },
+  ])("for $levels on own record: $own is $edit", ({ levels, own, edit }) => {
+    expect(canEditSkills(definePeoplePermissions(levels), own)).toBe(edit)
   })
 })

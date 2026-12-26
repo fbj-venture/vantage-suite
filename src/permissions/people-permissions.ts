@@ -69,3 +69,11 @@ export const canEditMedicalNotes = (ability: PeopleAbility) => canReadMedicalNot
 export function assertCan(ability: PeopleAbility, rule: (ability: PeopleAbility) => boolean) {
   if (!rule(ability)) throw new Error("Not authorised")
 }
+
+/**
+ * Whether the user may add and remove a person's skills: an editor anyone's, and a viewer their
+ * own (the person their account is linked to). Removing deliberately does not need `all`, unlike
+ * other deletions: a skill is one label, quick to put back, and people must be able to withdraw it.
+ */
+export const canEditSkills = (ability: PeopleAbility, isOwnRecord: boolean) =>
+  canEditPeople(ability) || (isOwnRecord && canViewPeople(ability))

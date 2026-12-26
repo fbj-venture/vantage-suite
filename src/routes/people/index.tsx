@@ -20,6 +20,7 @@ import {
 } from "./-dashboard/dashboard.queries"
 import { RecentPeopleCard } from "./-dashboard/recent-people-card"
 import { SearchCard } from "./-dashboard/search-card"
+import { SkillSearchCard } from "./-dashboard/skill-search-card"
 
 export const Route = createFileRoute("/people/")({
   loader: ({ context }) =>
@@ -42,6 +43,7 @@ function PeopleDashboardPage() {
 
   // Shown on the search card's title bar, used by the search itself.
   const [includeInactive, setIncludeInactive] = useState(false)
+  const [includeInactiveSkills, setIncludeInactiveSkills] = useState(false)
 
   // The default order is the order listed here.
   const cards: SortableCardDef[] = [
@@ -60,6 +62,22 @@ function PeopleDashboardPage() {
         </div>
       ),
       children: <SearchCard includeInactive={includeInactive} />,
+    },
+    {
+      key: "skills",
+      title: "Skill search",
+      description: "Find people by what they can do.",
+      action: (
+        <div className="flex items-center gap-2">
+          <Switch
+            id="people-skills-include-inactive"
+            checked={includeInactiveSkills}
+            onCheckedChange={setIncludeInactiveSkills}
+          />
+          <Label htmlFor="people-skills-include-inactive">Inactive</Label>
+        </div>
+      ),
+      children: <SkillSearchCard includeInactive={includeInactiveSkills} />,
     },
     { key: "recent-people", title: "Recent people", children: <RecentPeopleCard /> },
     {

@@ -251,3 +251,40 @@ export const recentPerson = peopleSchema.table(
     index("recent_person_user_time_idx").on(t.userId, t.selectedAt),
   ],
 )
+
+// ---------------------------------------------------------------------------
+// Skills: an open list of plain labels, and who has each one. A skill that nobody has is deleted by
+// the server function that removes it, so no screen is needed to clear typos.
+// ---------------------------------------------------------------------------
+
+export const skill = peopleSchema.table(
+  "skill",
+  {
+    id: uuid()
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    name: text().notNull(), // As first typed; this is what screens show.
+    // `skillKey(name)` from lib/skill-text: what makes two spellings the same skill.
+    key: text().notNull().unique(),
+    ...auditColumns,
+  },
+  // For suggestions that forgive typos (pg_trgm, created by the migration).
+  (t) => [index("skill_key_trgm_idx").using("gin", t.key.op("gin_trgm_ops"))],
+)
+
+export const personSkill = peopleSchema.table(
+  "person_skill",
+  {
+    personId: uuid()
+      .notNull()
+      .references(() => person.id, { onDelete: "cascade" }),
+    skillId: uuid()
+      .notNull()
+      .references(() => skill.id, { onDelete: "cascade" }),
+    ...auditColumns,
+  },
+  (t) => [
+    primaryKey({ columns: [t.personId, t.skillId] }),
+    index("person_skill_skill_idx").on(t.skillId),
+  ],
+)

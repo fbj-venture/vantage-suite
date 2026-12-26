@@ -1,4 +1,6 @@
 import { UserMenu } from "#/components/user-menu"
+import { DASHBOARD_ORDER_MAX } from "#/lib/preferences"
+import { usePreferences, useSavePreferences } from "#/lib/use-preferences"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item"
 import {
@@ -33,9 +35,9 @@ import {
 } from "lucide-react"
 import { useEffect } from "react"
 import { toast } from "sonner"
-import { DASHBOARD_ORDER_MAX } from "#/lib/preferences"
-import { usePreferences, useSavePreferences } from "#/lib/use-preferences"
 import { getUserApps, isUserSignedIn } from "../permissions/app-access"
+import { soleApp } from "../permissions/sole-app"
+import { myPermissionsQuery } from "#/server/permissions.queries"
 
 // Each app is a card in a wrapping row: 1 across on a phone, 2 on a portrait tablet (md, 768px)
 // and 3 on a desktop (lg, 1024px). The basis subtracts the gaps (gap-8 = 2rem) so rows fill exactly.
@@ -161,16 +163,26 @@ export const Route = createFileRoute("/dashboard")({
     ...(typeof search.error === "string" ? { error: search.error } : {}),
   }),
   // Route guard: runs on the server for direct loads and on navigation, before the page renders.
-  beforeLoad: async () => {
+  beforeLoad: async ({ context, search }) => {
     // const user = await getSessionUser();
     const result = await isUserSignedIn()
-    return result
+    const signedIn = result
       .match()
       .with("NotSignedIn", () => {
         throw redirect({ to: "/" })
       })
       .with("Success", ({ value }) => ({ user: value }))
       .exhaustive()
+
+    // With only one app there is nothing to choose, so go straight to it. Not while there is an
+    // email verification result to report: the page clears it, and this runs again.
+    if (!search.emailVerified && !search.error) {
+      const apps = await getUserApps(context.queryClient)
+      const permissions = await context.queryClient.query(myPermissionsQuery(signedIn.user.id))
+      const to = soleApp(apps, permissions)
+      if (to) throw redirect({ to, replace: true })
+    }
+    return signedIn
   },
   // Prefetch into the Query cache (staleTime: Infinity), so later visits skip the fetch.
   loader: ({ context }) => {
@@ -205,8 +217,19 @@ function RouteComponent() {
     <div className="flex min-h-svh flex-col">
       {/* Three equal columns keep the title centred whatever is on either side. */}
       <nav className="grid grid-cols-[1fr_auto_1fr] items-center border-b p-6">
-        <div />
-        <h1 className="font-display text-2xl font-bold sm:text-6xl text-blue-950 dark:text-blue-100 filter-[drop-shadow(0_0_6px_rgb(147_197_253/0.6))_drop-shadow(0_0_20px_rgb(96_165_250/0.4))]">
+        {/* The logo is the V of "Vantage". Its drawing has a margin inside the image, so it is nudged
+            down onto the text's baseline and the text pulled in to meet it. Phones show the V only. */}
+        <Link
+          to="/dashboard"
+          aria-label="Vantage"
+          className="flex items-baseline justify-self-start font-display text-3xl font-bold text-blue-950 dark:text-blue-100"
+        >
+          <img src="/vantage-icon.svg" alt="" className="-mr-0.5 size-8 translate-y-[0.09em]" />
+          <span aria-hidden="true" className="hidden sm:inline text-xl">
+            antage
+          </span>
+        </Link>
+        <h1 className="font-display text-2xl font-bold sm:text-4xl lg:text-6xl text-blue-950 dark:text-blue-100 filter-[drop-shadow(0_0_6px_rgb(147_197_253/0.6))_drop-shadow(0_0_20px_rgb(96_165_250/0.4))]">
           Venture Vantage
         </h1>
         <div className="flex items-center justify-end gap-2">

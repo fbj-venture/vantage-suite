@@ -1,15 +1,79 @@
-import { createFileRoute } from "@tanstack/react-router"
+import { useQuery } from "@tanstack/react-query"
+import { createFileRoute, Link } from "@tanstack/react-router"
+import { BookOpenIcon, CalendarDaysIcon, LayoutTemplateIcon, UserCheckIcon } from "lucide-react"
 
 import { AppBreadcrumb } from "#/components/app-breadcrumb"
+import { Button } from "#/components/ui/button"
+import { groupByMonth } from "#/lib/service-schedule"
+import { EmptyPage } from "./-components/empty-page"
+import { ServiceLink } from "./-components/service-link"
+import { upcomingServicesOptions } from "./-components/services.queries"
 
+/** What is on: the next service, then the rest of the coming year by month. */
 export const Route = createFileRoute("/serving/")({
+  loader: ({ context }) => context.queryClient.query(upcomingServicesOptions),
   component: ServingDashboardPage,
 })
 
 function ServingDashboardPage() {
+  const { data: services, isError } = useQuery(upcomingServicesOptions)
+  const [next, ...later] = services ?? []
+
   return (
-    <div className="flex flex-col gap-6">
-      <AppBreadcrumb current="Serving Dashboard" />
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+      <AppBreadcrumb current="Serving" />
+
+      <nav aria-label="Serving pages" className="flex flex-wrap gap-3">
+        <Button asChild variant="outline">
+          <Link to="/serving/my-serving">
+            <UserCheckIcon />
+            My Serving
+          </Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link to="/serving/templates">
+            <LayoutTemplateIcon />
+            Templates
+          </Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link to="/serving/series">
+            <BookOpenIcon />
+            Sermon series
+          </Link>
+        </Button>
+      </nav>
+
+      {isError ? (
+        <p role="alert" className="text-sm text-destructive">
+          The services could not be loaded.
+        </p>
+      ) : services === undefined ? (
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      ) : !next ? (
+        <EmptyPage icon={CalendarDaysIcon} title="No upcoming services">
+          Services in the coming year will be listed here.
+        </EmptyPage>
+      ) : (
+        <>
+          <section className="flex flex-col gap-2">
+            <h2 className="font-display text-sm font-semibold">Next service</h2>
+            <ServiceLink service={next} featured />
+          </section>
+          {groupByMonth(later).map((month) => (
+            <section key={month.label} className="flex flex-col gap-2">
+              <h2 className="font-display text-sm font-semibold">{month.label}</h2>
+              <ul className="flex flex-col divide-y rounded-md border">
+                {month.services.map((service) => (
+                  <li key={service.id}>
+                    <ServiceLink service={service} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </>
+      )}
     </div>
   )
 }

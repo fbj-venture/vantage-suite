@@ -24,11 +24,15 @@ import { Route as CalendarIndexRouteImport } from "./routes/calendar/index"
 import { Route as GroupsIndexRouteImport } from "./routes/groups/index"
 import { Route as PeopleIndexRouteImport } from "./routes/people/index"
 import { Route as ServingIndexRouteImport } from "./routes/serving/index"
+import { Route as ServingMyServingRouteImport } from "./routes/serving/my-serving"
+import { Route as ServingSeriesRouteImport } from "./routes/serving/series"
+import { Route as ServingTemplatesRouteImport } from "./routes/serving/templates"
 import { Route as ShepherdingIndexRouteImport } from "./routes/shepherding/index"
 import { Route as AdminUsersUserIdRouteImport } from "./routes/admin/users.$userId"
 import { Route as ApiAuthSplatRouteImport } from "./routes/api/auth/$"
 import { Route as PeoplePersonIdIndexRouteImport } from "./routes/people/$personId/index"
 import { Route as PeoplePersonIdEditRouteImport } from "./routes/people/$personId/edit"
+import { Route as ServingServicesServiceIdRouteImport } from "./routes/serving/services/$serviceId"
 
 const IndexRoute = IndexRouteImport.update({
   id: "/",
@@ -105,6 +109,21 @@ const ServingIndexRoute = ServingIndexRouteImport.update({
   path: "/",
   getParentRoute: () => ServingRouteRoute,
 } as any)
+const ServingMyServingRoute = ServingMyServingRouteImport.update({
+  id: "/my-serving",
+  path: "/my-serving",
+  getParentRoute: () => ServingRouteRoute,
+} as any)
+const ServingSeriesRoute = ServingSeriesRouteImport.update({
+  id: "/series",
+  path: "/series",
+  getParentRoute: () => ServingRouteRoute,
+} as any)
+const ServingTemplatesRoute = ServingTemplatesRouteImport.update({
+  id: "/templates",
+  path: "/templates",
+  getParentRoute: () => ServingRouteRoute,
+} as any)
 const ShepherdingIndexRoute = ShepherdingIndexRouteImport.update({
   id: "/",
   path: "/",
@@ -130,6 +149,11 @@ const PeoplePersonIdEditRoute = PeoplePersonIdEditRouteImport.update({
   path: "/$personId/edit",
   getParentRoute: () => PeopleRouteRoute,
 } as any)
+const ServingServicesServiceIdRoute = ServingServicesServiceIdRouteImport.update({
+  id: "/services/$serviceId",
+  path: "/services/$serviceId",
+  getParentRoute: () => ServingRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   "/": typeof IndexRoute
@@ -142,6 +166,9 @@ export interface FileRoutesByFullPath {
   "/dashboard": typeof DashboardRoute
   "/forgot-password": typeof ForgotPasswordRoute
   "/reset-password": typeof ResetPasswordRoute
+  "/serving/my-serving": typeof ServingMyServingRoute
+  "/serving/series": typeof ServingSeriesRoute
+  "/serving/templates": typeof ServingTemplatesRoute
   "/admin/": typeof AdminIndexRoute
   "/calendar/": typeof CalendarIndexRoute
   "/groups/": typeof GroupsIndexRoute
@@ -151,6 +178,7 @@ export interface FileRoutesByFullPath {
   "/admin/users/$userId": typeof AdminUsersUserIdRoute
   "/api/auth/$": typeof ApiAuthSplatRoute
   "/people/$personId/edit": typeof PeoplePersonIdEditRoute
+  "/serving/services/$serviceId": typeof ServingServicesServiceIdRoute
   "/people/$personId/": typeof PeoplePersonIdIndexRoute
 }
 export interface FileRoutesByTo {
@@ -158,6 +186,9 @@ export interface FileRoutesByTo {
   "/dashboard": typeof DashboardRoute
   "/forgot-password": typeof ForgotPasswordRoute
   "/reset-password": typeof ResetPasswordRoute
+  "/serving/my-serving": typeof ServingMyServingRoute
+  "/serving/series": typeof ServingSeriesRoute
+  "/serving/templates": typeof ServingTemplatesRoute
   "/admin": typeof AdminIndexRoute
   "/calendar": typeof CalendarIndexRoute
   "/groups": typeof GroupsIndexRoute
@@ -167,6 +198,7 @@ export interface FileRoutesByTo {
   "/admin/users/$userId": typeof AdminUsersUserIdRoute
   "/api/auth/$": typeof ApiAuthSplatRoute
   "/people/$personId/edit": typeof PeoplePersonIdEditRoute
+  "/serving/services/$serviceId": typeof ServingServicesServiceIdRoute
   "/people/$personId": typeof PeoplePersonIdIndexRoute
 }
 export interface FileRoutesById {
@@ -181,6 +213,9 @@ export interface FileRoutesById {
   "/dashboard": typeof DashboardRoute
   "/forgot-password": typeof ForgotPasswordRoute
   "/reset-password": typeof ResetPasswordRoute
+  "/serving/my-serving": typeof ServingMyServingRoute
+  "/serving/series": typeof ServingSeriesRoute
+  "/serving/templates": typeof ServingTemplatesRoute
   "/admin/": typeof AdminIndexRoute
   "/calendar/": typeof CalendarIndexRoute
   "/groups/": typeof GroupsIndexRoute
@@ -190,6 +225,7 @@ export interface FileRoutesById {
   "/admin/users/$userId": typeof AdminUsersUserIdRoute
   "/api/auth/$": typeof ApiAuthSplatRoute
   "/people/$personId/edit": typeof PeoplePersonIdEditRoute
+  "/serving/services/$serviceId": typeof ServingServicesServiceIdRoute
   "/people/$personId/": typeof PeoplePersonIdIndexRoute
 }
 export interface FileRouteTypes {
@@ -205,6 +241,9 @@ export interface FileRouteTypes {
     | "/dashboard"
     | "/forgot-password"
     | "/reset-password"
+    | "/serving/my-serving"
+    | "/serving/series"
+    | "/serving/templates"
     | "/admin/"
     | "/calendar/"
     | "/groups/"
@@ -214,6 +253,7 @@ export interface FileRouteTypes {
     | "/admin/users/$userId"
     | "/api/auth/$"
     | "/people/$personId/edit"
+    | "/serving/services/$serviceId"
     | "/people/$personId/"
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -221,6 +261,9 @@ export interface FileRouteTypes {
     | "/dashboard"
     | "/forgot-password"
     | "/reset-password"
+    | "/serving/my-serving"
+    | "/serving/series"
+    | "/serving/templates"
     | "/admin"
     | "/calendar"
     | "/groups"
@@ -230,6 +273,7 @@ export interface FileRouteTypes {
     | "/admin/users/$userId"
     | "/api/auth/$"
     | "/people/$personId/edit"
+    | "/serving/services/$serviceId"
     | "/people/$personId"
   id:
     | "__root__"
@@ -243,6 +287,9 @@ export interface FileRouteTypes {
     | "/dashboard"
     | "/forgot-password"
     | "/reset-password"
+    | "/serving/my-serving"
+    | "/serving/series"
+    | "/serving/templates"
     | "/admin/"
     | "/calendar/"
     | "/groups/"
@@ -252,6 +299,7 @@ export interface FileRouteTypes {
     | "/admin/users/$userId"
     | "/api/auth/$"
     | "/people/$personId/edit"
+    | "/serving/services/$serviceId"
     | "/people/$personId/"
   fileRoutesById: FileRoutesById
 }
@@ -376,6 +424,27 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof ServingIndexRouteImport
       parentRoute: typeof ServingRouteRoute
     }
+    "/serving/my-serving": {
+      id: "/serving/my-serving"
+      path: "/my-serving"
+      fullPath: "/serving/my-serving"
+      preLoaderRoute: typeof ServingMyServingRouteImport
+      parentRoute: typeof ServingRouteRoute
+    }
+    "/serving/series": {
+      id: "/serving/series"
+      path: "/series"
+      fullPath: "/serving/series"
+      preLoaderRoute: typeof ServingSeriesRouteImport
+      parentRoute: typeof ServingRouteRoute
+    }
+    "/serving/templates": {
+      id: "/serving/templates"
+      path: "/templates"
+      fullPath: "/serving/templates"
+      preLoaderRoute: typeof ServingTemplatesRouteImport
+      parentRoute: typeof ServingRouteRoute
+    }
     "/shepherding/": {
       id: "/shepherding/"
       path: "/"
@@ -410,6 +479,13 @@ declare module "@tanstack/react-router" {
       fullPath: "/people/$personId/edit"
       preLoaderRoute: typeof PeoplePersonIdEditRouteImport
       parentRoute: typeof PeopleRouteRoute
+    }
+    "/serving/services/$serviceId": {
+      id: "/serving/services/$serviceId"
+      path: "/services/$serviceId"
+      fullPath: "/serving/services/$serviceId"
+      preLoaderRoute: typeof ServingServicesServiceIdRouteImport
+      parentRoute: typeof ServingRouteRoute
     }
   }
 }
@@ -463,11 +539,19 @@ const PeopleRouteRouteChildren: PeopleRouteRouteChildren = {
 const PeopleRouteRouteWithChildren = PeopleRouteRoute._addFileChildren(PeopleRouteRouteChildren)
 
 interface ServingRouteRouteChildren {
+  ServingMyServingRoute: typeof ServingMyServingRoute
+  ServingSeriesRoute: typeof ServingSeriesRoute
+  ServingTemplatesRoute: typeof ServingTemplatesRoute
   ServingIndexRoute: typeof ServingIndexRoute
+  ServingServicesServiceIdRoute: typeof ServingServicesServiceIdRoute
 }
 
 const ServingRouteRouteChildren: ServingRouteRouteChildren = {
+  ServingMyServingRoute: ServingMyServingRoute,
+  ServingSeriesRoute: ServingSeriesRoute,
+  ServingTemplatesRoute: ServingTemplatesRoute,
   ServingIndexRoute: ServingIndexRoute,
+  ServingServicesServiceIdRoute: ServingServicesServiceIdRoute,
 }
 
 const ServingRouteRouteWithChildren = ServingRouteRoute._addFileChildren(ServingRouteRouteChildren)

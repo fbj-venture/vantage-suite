@@ -1,6 +1,7 @@
 import { useForm } from "@tanstack/react-form"
-import { createFileRoute, Link } from "@tanstack/react-router"
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router"
 import { useState } from "react"
+import { toast } from "sonner"
 
 import { AuthPage } from "#/components/auth-page"
 import { PasswordInput } from "#/components/password-input"
@@ -9,6 +10,7 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "#/c
 import { NewPasswordSchema } from "#/lib/validators/new-password"
 import { PASSWORD_RULES_HINT } from "#/lib/validators/password"
 import { resetPassword } from "#/server/password-reset"
+import { signOut } from "#/server/session"
 
 // The emailed link comes back here as /reset-password?token=... , or ?error=INVALID_TOKEN when
 // the link was already used or has expired.
@@ -41,7 +43,7 @@ function ResetPassword() {
 }
 
 function ChoosePassword({ token }: { token: string }) {
-  const [done, setDone] = useState(false)
+  const router = useRouter()
   const [serverError, setServerError] = useState<string | null>(null)
   const [showPassword, setShowPassword] = useState(false)
 
@@ -53,26 +55,21 @@ function ChoosePassword({ token }: { token: string }) {
     onSubmit: async ({ value }) => {
       setServerError(null)
       const result = await resetPassword({ data: { token, password: value.password } })
-      if (result.ok) {
-        setDone(true)
+      if (!result.ok) {
+        setServerError(result.error)
         return
       }
-      setServerError(result.error)
+      // They sign in with the new password next. This browser may still hold a session (an
+      // admin's, say), and the login page would skip straight to the dashboard with it.
+      try {
+        await signOut()
+      } finally {
+        await router.invalidate()
+        await router.navigate({ to: "/", replace: true })
+        toast.success("Password saved. Sign in with your new password.")
+      }
     },
   })
-
-  if (done) {
-    return (
-      <AuthPage title="Password saved">
-        <p className="text-center text-sm text-muted-foreground">
-          Your password has been set and your email is verified. You can sign in now.
-        </p>
-        <Button asChild className="bg-blue-800 text-blue-50 hover:bg-blue-700">
-          <Link to="/">Go to sign in</Link>
-        </Button>
-      </AuthPage>
-    )
-  }
 
   return (
     <AuthPage title="Choose a password" description={PASSWORD_RULES_HINT}>

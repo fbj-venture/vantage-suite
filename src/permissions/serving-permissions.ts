@@ -34,3 +34,6 @@ export const defineServingPermissions = (
 
   return build()
 }
+
+/** Whether the user may change sermon series, such as their images. Only `all` may. */
+export const canManageSeries = (ability: ServingAbility) => ability.can("manage", "Serving")

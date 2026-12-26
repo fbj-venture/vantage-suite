@@ -18,3 +18,40 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  # S3-compatible file storage, standing in locally for a Railway Bucket. The keys are
+  # throwaway (docker/seaweedfs-s3.json) and the port is published on this machine only.
+  seaweedfs:
+    image: chrislusf/seaweedfs
+    container_name: vantage-seaweedfs
+    restart: unless-stopped
+    # master + volume + filer + S3 gateway in one process.
+    command: >
+      server -dir=/data -s3 -s3.port=8333
+      -s3.config=/etc/seaweedfs/s3.json
+      -master.volumeSizeLimitMB=128
+    ports:
+      - "127.0.0.1:8333:8333"
+    volumes:
+      # Not inside ./data, which belongs to Postgres.
+      - ./data-seaweedfs:/data
+      - ./docker/seaweedfs-s3.json:/etc/seaweedfs/s3.json:ro
+
+  # One-shot: creates the bucket once the S3 gateway is accepting requests.
+  create-bucket:
+    image: amazon/aws-cli
+    depends_on:
+      - seaweedfs
+    environment:
+      AWS_ACCESS_KEY_ID: vantage-local
+      AWS_SECRET_ACCESS_KEY: vantage-local-secret
+      AWS_DEFAULT_REGION: us-east-1
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        until aws --endpoint-url http://seaweedfs:8333 s3api head-bucket --bucket vantage-suite 2>/dev/null \
+          || aws --endpoint-url http://seaweedfs:8333 s3 mb s3://vantage-suite 2>/dev/null; do
+          echo "waiting for SeaweedFS..."; sleep 2
+        done
+        echo "bucket ready"
+    restart: "no"

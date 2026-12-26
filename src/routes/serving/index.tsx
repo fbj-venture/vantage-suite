@@ -1,13 +1,17 @@
 import { useQuery } from "@tanstack/react-query"
-import { createFileRoute, Link } from "@tanstack/react-router"
+import { createFileRoute, getRouteApi, Link } from "@tanstack/react-router"
 import { BookOpenIcon, CalendarDaysIcon, LayoutTemplateIcon, UserCheckIcon } from "lucide-react"
 
 import { AppBreadcrumb } from "#/components/app-breadcrumb"
 import { Button } from "#/components/ui/button"
 import { groupByMonth } from "#/lib/service-schedule"
+import { canEditTemplates, defineServingPermissions } from "#/permissions/serving-permissions"
+import { myPermissionsQuery } from "#/server/permissions.queries"
 import { EmptyPage } from "./-components/empty-page"
 import { ServiceLink } from "./-components/service-link"
 import { upcomingServicesOptions } from "./-components/services.queries"
+
+const layout = getRouteApi("/serving")
 
 /** What is on: the next service, then the rest of the coming year by month. */
 export const Route = createFileRoute("/serving/")({
@@ -18,6 +22,10 @@ export const Route = createFileRoute("/serving/")({
 function ServingDashboardPage() {
   const { data: services, isError } = useQuery(upcomingServicesOptions)
   const [next, ...later] = services ?? []
+  // Already loaded by the /serving layout.
+  const user = layout.useLoaderData()
+  const { data: permissions } = useQuery(myPermissionsQuery(user.id))
+  const showTemplates = canEditTemplates(defineServingPermissions(permissions?.serving))
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
@@ -30,12 +38,14 @@ function ServingDashboardPage() {
             My Serving
           </Link>
         </Button>
-        <Button asChild variant="outline">
-          <Link to="/serving/templates">
-            <LayoutTemplateIcon />
-            Templates
-          </Link>
-        </Button>
+        {showTemplates && (
+          <Button asChild variant="outline">
+            <Link to="/serving/templates">
+              <LayoutTemplateIcon />
+              Templates
+            </Link>
+          </Button>
+        )}
         <Button asChild variant="outline">
           <Link to="/serving/series">
             <BookOpenIcon />

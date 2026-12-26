@@ -23,8 +23,9 @@ export const PERMISSION_APPS = [
 
 export type PermissionAppKey = (typeof PERMISSION_APPS)[number]["key"]
 
-/** "viewer" -> "Viewer". Levels are stored lower-case and shown capitalised. */
-export const levelLabel = (level: string) => level.charAt(0).toUpperCase() + level.slice(1)
+/** "template-editor" -> "Template editor". Levels are stored lower-case, with hyphens. */
+export const levelLabel = (level: string) =>
+  level.charAt(0).toUpperCase() + level.slice(1).replace(/-/g, " ")
 
 /** The level that includes every other level in its app. */
 export const ALL_LEVEL = "all"

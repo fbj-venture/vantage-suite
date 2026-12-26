@@ -1,0 +1,1 @@
+ALTER TABLE "serving"."template" ADD COLUMN "position" integer DEFAULT 0 NOT NULL;

@@ -1,0 +1,1 @@
+ALTER TYPE "public"."serving_permissions" ADD VALUE 'template-editor' BEFORE 'all';

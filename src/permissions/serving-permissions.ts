@@ -1,6 +1,6 @@
 import { AbilityBuilder, createMongoAbility, type MongoAbility } from "@casl/ability"
 
-export type ServingAction = "viewer" | "scheduler" | "manage"
+export type ServingAction = "viewer" | "scheduler" | "template-editor" | "manage"
 export type ServingSubjects = "Serving" | "all"
 export type ServingAbility = MongoAbility<[ServingAction, ServingSubjects]>
 
@@ -11,6 +11,7 @@ export type ServingAbility = MongoAbility<[ServingAction, ServingSubjects]>
  *
  * - `viewer` lets them read the rotas and teams.
  * - `scheduler` lets them change who is scheduled. A level of its own: it does not include `viewer`, so a scheduler who should also read is given both.
+ * - `template-editor` lets them change the templates. Also a level of its own.
  * - `all` lets them do everything (CASL's `manage`, which covers every action).
  */
 export const defineServingPermissions = (
@@ -26,6 +27,9 @@ export const defineServingPermissions = (
       case "scheduler":
         can("scheduler", "Serving")
         break
+      case "template-editor":
+        can("template-editor", "Serving")
+        break
       case "all":
         can("manage", "Serving")
         break
@@ -34,6 +38,10 @@ export const defineServingPermissions = (
 
   return build()
 }
+
+/** Whether the user may create and change service templates. */
+export const canEditTemplates = (ability: ServingAbility) =>
+  ability.can("template-editor", "Serving")
 
 /** Whether the user may change sermon series, such as their images. Only `all` may. */
 export const canManageSeries = (ability: ServingAbility) => ability.can("manage", "Serving")

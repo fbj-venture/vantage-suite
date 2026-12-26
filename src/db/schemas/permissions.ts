@@ -4,7 +4,12 @@ import type { UserPreferences } from "#/lib/preferences"
 import { authSchema, user } from "./auth-schema"
 
 export const peoplePermissions = pgEnum("people_permissions", ["viewer", "editor", "all"])
-export const servingPermissions = pgEnum("serving_permissions", ["viewer", "scheduler", "all"])
+export const servingPermissions = pgEnum("serving_permissions", [
+  "viewer",
+  "scheduler",
+  "template-editor",
+  "all",
+])
 export const groupsPermissions = pgEnum("groups_permissions", ["viewer", "all"])
 export const shepherdingPermissions = pgEnum("shepherding_permissions", ["viewer", "all"])
 export const calendarPermissions = pgEnum("calendar_permissions", ["viewer", "all"])

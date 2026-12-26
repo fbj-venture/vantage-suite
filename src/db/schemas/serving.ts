@@ -11,6 +11,7 @@ import { sql } from "drizzle-orm"
 import {
   foreignKey,
   index,
+  integer,
   pgSchema,
   type PgTableExtraConfigValue,
   text,
@@ -49,6 +50,7 @@ export const template = servingSchema.table("template", {
   id: id(),
   title: text().notNull(),
   notes: text(),
+  position: integer().notNull().default(0), // Order in the list; ties go by title.
   ...auditColumns,
 })
 
@@ -68,6 +70,7 @@ export const team = servingSchema.table(
     name: text().notNull(),
     description: text(),
     leaderId: uuid(), // A team_person of this team.
+    position: integer().notNull().default(0), // Order within the template; ties go by id.
     ...auditColumns,
   },
   (t): PgTableExtraConfigValue[] => [

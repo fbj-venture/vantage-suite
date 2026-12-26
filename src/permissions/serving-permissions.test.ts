@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { canManageSeries, defineServingPermissions } from "./serving-permissions"
+import { canEditTemplates, canManageSeries, defineServingPermissions } from "./serving-permissions"
 
 describe("defineServingPermissions", () => {
   it("allows nothing without levels", () => {
@@ -48,5 +48,24 @@ describe("canManageSeries", () => {
     { levels: ["all"], manage: true },
   ])("is $manage for $levels", ({ levels, manage }) => {
     expect(canManageSeries(defineServingPermissions(levels))).toBe(manage)
+  })
+})
+
+describe("template-editor", () => {
+  it("is a level of its own: it edits templates, and does not include viewer or scheduler", () => {
+    const ability = defineServingPermissions(["template-editor"])
+    expect(canEditTemplates(ability)).toBe(true)
+    expect(ability.can("viewer", "Serving")).toBe(false)
+    expect(ability.can("scheduler", "Serving")).toBe(false)
+    expect(canManageSeries(ability)).toBe(false)
+  })
+
+  it.each([
+    { levels: null, edit: false },
+    { levels: ["viewer"], edit: false },
+    { levels: ["scheduler"], edit: false },
+    { levels: ["all"], edit: true },
+  ])("templates can be edited: $edit for $levels", ({ levels, edit }) => {
+    expect(canEditTemplates(defineServingPermissions(levels))).toBe(edit)
   })
 })

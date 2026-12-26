@@ -1,0 +1,1 @@
+ALTER TABLE "serving"."team" ADD COLUMN "position" integer DEFAULT 0 NOT NULL;

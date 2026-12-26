@@ -18,7 +18,7 @@ export function AppBreadcrumb({
   parent,
 }: {
   current: string
-  parent?: { label: string; to: "/people" }
+  parent?: { label: string; to: "/people" | "/serving" }
 }) {
   return (
     <Breadcrumb>

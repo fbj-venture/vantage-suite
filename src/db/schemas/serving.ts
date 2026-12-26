@@ -1,13 +1,12 @@
-// DRAFT: stubbed from "ER Diagrams.drawio". Expect this to change until the design is settled.
-// Exported from ../schema.ts, so drizzle-kit will pick it up on the next generate. No migration exists yet.
+// Stubbed from "ER Diagrams.drawio". Exported from ../schema.ts, so drizzle-kit picks it up.
 //
 // Templates and services each own their teams: scheduling a service copies a template's teams into the
 // service_team tables, so changing one roster leaves the others alone.
 //
 // Leader rule: a team has zero or one leader, who must be one of its own assignments. The composite
 // foreign keys enforce that. Postgres skips the check while leader_id is null.
-// TODO: in the generated migration, give both leader foreign keys ON DELETE SET NULL ("leader_id"),
-// which drizzle cannot express. Until then, deleting the leader's assignment (or person) is refused.
+// Removing the leader's assignment clears leader_id: ON DELETE SET NULL ("leader_id"), which drizzle
+// cannot express, so migration 0014 sets it by hand. Keep it if these foreign keys are regenerated.
 import { sql } from "drizzle-orm"
 import {
   foreignKey,
@@ -20,6 +19,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core"
 
+import { calendarEvent } from "./calendar"
 import { person } from "./people"
 
 export const servingSchema = pgSchema("serving")
@@ -125,7 +125,7 @@ export const teamPerson = servingSchema.table(
 )
 
 // ---------------------------------------------------------------------------
-// Services. No date yet: Calendar owns dates.
+// Services. Calendar owns dates, so each service links to its calendar event.
 // ---------------------------------------------------------------------------
 
 export const sermonSeries = servingSchema.table("sermon_series", {
@@ -143,7 +143,12 @@ export const service = servingSchema.table(
     id: id(),
     // The template the service was created from. Null if none.
     templateId: uuid().references(() => template.id, { onDelete: "set null" }),
-    title: text().notNull(),
+    title: text().notNull(), // The app keeps the event's title in step with this one.
+    // Refused (no cascade) while a service uses the event, so a roster cannot vanish by accident.
+    eventId: uuid()
+      .notNull()
+      .unique()
+      .references(() => calendarEvent.id),
     notes: text(),
     sermonTitle: text(),
     sermonSeriesId: uuid().references(() => sermonSeries.id, { onDelete: "set null" }),

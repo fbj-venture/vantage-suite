@@ -18,3 +18,4 @@ data/
 scripts/
 .vitest/
 .gstack/
+data-seaweedfs/

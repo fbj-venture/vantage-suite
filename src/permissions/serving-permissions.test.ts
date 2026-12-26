@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { defineServingPermissions } from "./serving-permissions"
+import { canManageSeries, defineServingPermissions } from "./serving-permissions"
 
 describe("defineServingPermissions", () => {
   it("allows nothing without levels", () => {
@@ -36,5 +36,17 @@ describe("defineServingPermissions", () => {
   it("ignores unknown levels", () => {
     const ability = defineServingPermissions(["bogus"])
     expect(ability.can("viewer", "Serving")).toBe(false)
+  })
+})
+
+describe("canManageSeries", () => {
+  it.each([
+    { levels: null, manage: false },
+    { levels: ["viewer"], manage: false },
+    { levels: ["scheduler"], manage: false },
+    { levels: ["viewer", "scheduler"], manage: false },
+    { levels: ["all"], manage: true },
+  ])("is $manage for $levels", ({ levels, manage }) => {
+    expect(canManageSeries(defineServingPermissions(levels))).toBe(manage)
   })
 })

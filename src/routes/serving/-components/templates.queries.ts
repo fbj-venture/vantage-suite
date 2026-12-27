@@ -1,5 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 
+import { getServicePlan } from "./create-services.fn"
+
 import { getTemplate, listTemplates, searchTemplatePeople } from "./templates.fn"
 
 export const templatesOptions = queryOptions({
@@ -17,4 +19,10 @@ export const templatePeopleOptions = (text: string) =>
   queryOptions({
     queryKey: ["serving", "template-people", text],
     queryFn: () => searchTemplatePeople({ data: { text } }),
+  })
+
+export const servicePlanOptions = (templateId: string) =>
+  queryOptions({
+    queryKey: ["serving", "service-plan", templateId],
+    queryFn: () => getServicePlan({ data: { templateId } }),
   })

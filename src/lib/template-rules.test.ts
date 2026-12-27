@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { copyTitle, leaderAfterRemoval, TEMPLATE_NAME_MAX, tidyName } from "./template-rules"
+import {
+  copyTitle,
+  isDefaultRole,
+  isOnlyDefaultRole,
+  leaderAfterRemoval,
+  TEMPLATE_NAME_MAX,
+  tidyName,
+} from "./template-rules"
 
 describe("tidyName", () => {
   it("trims and collapses spaces", () => {
@@ -46,5 +53,29 @@ describe("leaderAfterRemoval", () => {
 
   it("stays with no leader", () => {
     expect(leaderAfterRemoval(null, assignments, ["drums-sam"])).toBeNull()
+  })
+})
+
+describe("isOnlyDefaultRole", () => {
+  it("is true for a team whose one role is Default, ignoring case", () => {
+    expect(isOnlyDefaultRole([{ name: "Default" }])).toBe(true)
+    expect(isOnlyDefaultRole([{ name: "default" }])).toBe(true)
+  })
+
+  it("is false once the team has another role", () => {
+    expect(isOnlyDefaultRole([{ name: "Default" }, { name: "Drums" }])).toBe(false)
+  })
+
+  it("is false for another single role, or none", () => {
+    expect(isOnlyDefaultRole([{ name: "Drums" }])).toBe(false)
+    expect(isOnlyDefaultRole([])).toBe(false)
+  })
+})
+
+describe("isDefaultRole", () => {
+  it("is true for the name Default, ignoring case", () => {
+    expect(isDefaultRole({ name: "Default" })).toBe(true)
+    expect(isDefaultRole({ name: "DEFAULT" })).toBe(true)
+    expect(isDefaultRole({ name: "Drums" })).toBe(false)
   })
 })

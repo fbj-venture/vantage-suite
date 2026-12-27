@@ -13,6 +13,7 @@ export const calendarEvent = calendarSchema.table(
       .default(sql`uuidv7()`),
     title: text().notNull(),
     startsAt: timestamp({ withTimezone: true }).notNull(),
+    endsAt: timestamp({ withTimezone: true }), // Null when not known.
     // Same audit columns as people.ts: the NAME of whoever made the change.
     createdAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
     createdBy: text().notNull(),

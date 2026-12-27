@@ -30,3 +30,13 @@ export function leaderAfterRemoval(
   const personId = assignments.find((a) => a.id === leaderId)?.personId
   return assignments.find((a) => a.personId === personId && !gone.has(a.id))?.id ?? null
 }
+
+/** The role a new team starts with. */
+export const DEFAULT_ROLE_NAME = "Default"
+
+export const isDefaultRole = (role: { name: string }) =>
+  role.name.toLowerCase() === DEFAULT_ROLE_NAME.toLowerCase()
+
+/** Whether a team has only the default role, which is then not named when the team is shown. */
+export const isOnlyDefaultRole = (roles: { name: string }[]) =>
+  roles.length === 1 && isDefaultRole(roles[0])

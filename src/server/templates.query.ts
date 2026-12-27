@@ -13,7 +13,8 @@ import {
   template,
 } from "#/db/schema"
 import { shortName } from "#/lib/person-format"
-import { copyTitle, leaderAfterRemoval } from "#/lib/template-rules"
+import { timesError, type Frequency, type IntervalUnit } from "#/lib/service-dates"
+import { copyTitle, DEFAULT_ROLE_NAME, leaderAfterRemoval } from "#/lib/template-rules"
 import { matchesEveryName } from "./person-name-match"
 import type { Tx } from "./transaction"
 
@@ -31,13 +32,23 @@ const fail = (error: string): Result => ({ ok: false, error })
 const GONE = "That no longer exists. Reload the page."
 
 /** One change to templates at a time, until the transaction ends. There are few of them. */
-const lock = (tx: Tx) => tx.execute(sql`select pg_advisory_xact_lock(hashtext('serving.template'))`)
+export const lockTemplates = (tx: Tx) =>
+  tx.execute(sql`select pg_advisory_xact_lock(hashtext('serving.template'))`)
 
 const created = (by: string) => ({ createdBy: by, updatedBy: by })
 
 // ---------------------------------------------------------------------------
 // Reading.
 // ---------------------------------------------------------------------------
+
+const scheduleColumns = {
+  frequency: template.frequency,
+  repeatEvery: template.repeatEvery,
+  repeatUnit: template.repeatUnit,
+  occurrences: template.occurrences,
+  startTime: template.startTime,
+  endTime: template.endTime,
+}
 
 export const listTemplatesQuery = <T extends Record<string, unknown>>(db: NodePgDatabase<T> | Tx) =>
   db
@@ -50,11 +61,22 @@ export async function templateDetail<T extends Record<string, unknown>>(
   db: NodePgDatabase<T> | Tx,
   templateId: string,
 ) {
-  const [found] = await db
-    .select({ id: template.id, title: template.title, notes: template.notes })
+  const [row] = await db
+    .select({
+      id: template.id,
+      title: template.title,
+      notes: template.notes,
+      ...scheduleColumns,
+    })
     .from(template)
     .where(eq(template.id, templateId))
-  if (!found) return null
+  if (!row) return null
+  // Postgres gives times with seconds.
+  const found = {
+    ...row,
+    startTime: row.startTime?.slice(0, 5) ?? null,
+    endTime: row.endTime?.slice(0, 5) ?? null,
+  }
 
   const teams = await db
     .select({
@@ -182,7 +204,7 @@ const nextTemplatePosition = async (tx: Tx) => {
 }
 
 export async function createTemplate(tx: Tx, input: TemplateInput, by: string): Promise<Result> {
-  await lock(tx)
+  await lockTemplates(tx)
   if (await titleTaken(tx, input.title)) return fail("A template already has that name.")
   const [row] = await tx
     .insert(template)
@@ -197,11 +219,42 @@ export async function updateTemplate(
   input: TemplateInput,
   by: string,
 ): Promise<Result> {
-  await lock(tx)
+  await lockTemplates(tx)
   if (await titleTaken(tx, input.title, id)) return fail("A template already has that name.")
   const rows = await tx
     .update(template)
     .set({ ...input, updatedBy: by })
+    .where(eq(template.id, id))
+    .returning({ id: template.id })
+  return rows.length ? ok(id) : fail(GONE)
+}
+
+export type Schedule = {
+  frequency: Frequency
+  repeatEvery: number
+  repeatUnit: IntervalUnit
+  occurrences: number | null
+  startTime: string
+  endTime: string
+}
+
+/** How often the template's services happen, and when in the day. */
+export async function updateSchedule(
+  tx: Tx,
+  id: string,
+  schedule: Schedule,
+  by: string,
+): Promise<Result> {
+  await lockTemplates(tx)
+  const error = timesError(schedule.startTime, schedule.endTime)
+  if (error) return fail(error)
+  if (schedule.frequency === "fixed" && !schedule.occurrences) {
+    return fail("Say how many services there are.")
+  }
+  const occurrences = schedule.frequency === "fixed" ? schedule.occurrences : null
+  const rows = await tx
+    .update(template)
+    .set({ ...schedule, occurrences, updatedBy: by })
     .where(eq(template.id, id))
     .returning({ id: template.id })
   return rows.length ? ok(id) : fail(GONE)
@@ -215,7 +268,7 @@ const listsAll = (ids: string[], rows: { id: string }[]) => {
 
 /** Puts the templates in this order. It must list each of them once. */
 export async function reorderTemplates(tx: Tx, ids: string[], by: string): Promise<Result> {
-  await lock(tx)
+  await lockTemplates(tx)
   const rows = await tx.select({ id: template.id }).from(template)
   if (!listsAll(ids, rows)) return fail("The templates have changed. Reload the page.")
   for (const [position, id] of ids.entries()) {
@@ -247,7 +300,7 @@ const roleIdsOfTemplate = async (tx: Tx, templateId: string) =>
   ).map((row) => row.id)
 
 export async function deleteTemplate(tx: Tx, id: string, from: Date): Promise<Result> {
-  await lock(tx)
+  await lockTemplates(tx)
   const roleIds = await roleIdsOfTemplate(tx, id)
   const refused = await inUse(tx, { templateId: id, roleIds }, from)
   if (refused) return refused
@@ -257,7 +310,7 @@ export async function deleteTemplate(tx: Tx, id: string, from: Date): Promise<Re
 
 /** A new template with the same teams, roles, people and leaders. Inactive people are left out. */
 export async function duplicateTemplate(tx: Tx, id: string, by: string): Promise<Result> {
-  await lock(tx)
+  await lockTemplates(tx)
   const source = await templateDetail(tx, id)
   if (!source) return fail(GONE)
   const titles = await tx.select({ title: template.title }).from(template)
@@ -271,6 +324,12 @@ export async function duplicateTemplate(tx: Tx, id: string, by: string): Promise
       title,
       notes: source.notes,
       position: await nextTemplatePosition(tx),
+      frequency: source.frequency,
+      repeatEvery: source.repeatEvery,
+      repeatUnit: source.repeatUnit,
+      occurrences: source.occurrences,
+      startTime: source.startTime,
+      endTime: source.endTime,
       ...created(by),
     })
     .returning({ id: template.id })
@@ -342,7 +401,7 @@ export async function addTeam(
   input: PartInput,
   by: string,
 ): Promise<Result> {
-  await lock(tx)
+  await lockTemplates(tx)
   const [parent] = await tx
     .select({ id: template.id })
     .from(template)
@@ -359,6 +418,7 @@ export async function addTeam(
     .insert(team)
     .values({ templateId, ...input, position, ...created(by) })
     .returning({ id: team.id })
+  await tx.insert(teamRole).values({ teamId: row.id, name: DEFAULT_ROLE_NAME, ...created(by) })
   return ok(row.id)
 }
 
@@ -368,7 +428,7 @@ export async function updateTeam(
   input: PartInput,
   by: string,
 ): Promise<Result> {
-  await lock(tx)
+  await lockTemplates(tx)
   const [row] = await tx
     .select({ templateId: team.templateId })
     .from(team)
@@ -391,7 +451,7 @@ export async function reorderTeams(
   teamIds: string[],
   by: string,
 ): Promise<Result> {
-  await lock(tx)
+  await lockTemplates(tx)
   const rows = await tx.select({ id: team.id }).from(team).where(eq(team.templateId, templateId))
   if (!listsAll(teamIds, rows)) return fail("The teams have changed. Reload the page.")
   for (const [position, id] of teamIds.entries()) {
@@ -401,7 +461,7 @@ export async function reorderTeams(
 }
 
 export async function deleteTeam(tx: Tx, teamId: string, from: Date): Promise<Result> {
-  await lock(tx)
+  await lockTemplates(tx)
   const roles = await tx
     .select({ id: teamRole.id })
     .from(teamRole)
@@ -418,7 +478,7 @@ export async function addRole(
   input: PartInput,
   by: string,
 ): Promise<Result> {
-  await lock(tx)
+  await lockTemplates(tx)
   const [parent] = await tx.select({ id: team.id }).from(team).where(eq(team.id, teamId))
   if (!parent) return fail(GONE)
   if (await roleNameTaken(tx, teamId, input.name)) {
@@ -437,7 +497,7 @@ export async function updateRole(
   input: PartInput,
   by: string,
 ): Promise<Result> {
-  await lock(tx)
+  await lockTemplates(tx)
   const [row] = await tx
     .select({ teamId: teamRole.teamId })
     .from(teamRole)
@@ -467,7 +527,7 @@ async function moveLeader(tx: Tx, teamId: string, removed: string[], by: string)
 }
 
 export async function deleteRole(tx: Tx, roleId: string, from: Date, by: string): Promise<Result> {
-  await lock(tx)
+  await lockTemplates(tx)
   const [role] = await tx
     .select({ teamId: teamRole.teamId })
     .from(teamRole)
@@ -499,7 +559,7 @@ export async function addPerson(
   personId: string,
   by: string,
 ): Promise<Result> {
-  await lock(tx)
+  await lockTemplates(tx)
   const [role] = await tx
     .select({ teamId: teamRole.teamId })
     .from(teamRole)
@@ -519,7 +579,7 @@ export async function addPerson(
 }
 
 export async function removePerson(tx: Tx, assignmentId: string, by: string): Promise<Result> {
-  await lock(tx)
+  await lockTemplates(tx)
   const [row] = await tx
     .select({ teamId: teamPerson.teamId })
     .from(teamPerson)
@@ -537,7 +597,7 @@ export async function setLeader(
   personId: string | null,
   by: string,
 ): Promise<Result> {
-  await lock(tx)
+  await lockTemplates(tx)
   let leaderId: string | null = null
   if (personId !== null) {
     const [assignment] = await tx

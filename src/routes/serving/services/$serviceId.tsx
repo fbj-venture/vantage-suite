@@ -193,7 +193,7 @@ function ServicePage() {
           <Tabs value={tab} onValueChange={setTab} className="gap-3">
             <TabsList variant="folder">
               <TabsTrigger value="teams">Teams</TabsTrigger>
-              <TabsTrigger value="order">Order of Service</TabsTrigger>
+              <TabsTrigger value="order">Service Items</TabsTrigger>
             </TabsList>
             <TabsContent value="teams" className="flex flex-col gap-3">
               {teams.length === 0 && (

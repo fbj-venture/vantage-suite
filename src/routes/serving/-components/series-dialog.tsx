@@ -14,17 +14,15 @@ import {
 import { Input } from "#/components/ui/input"
 import { Label } from "#/components/ui/label"
 import { Textarea } from "#/components/ui/textarea"
+import { prepareSeriesImage } from "#/lib/prepare-series-image"
 import {
-  checkSeriesImage,
   SERIES_IMAGE_ACCEPT,
-  SERIES_IMAGE_MAX_BYTES,
-  SERIES_IMAGE_MAX_SIDE,
   SERIES_IMAGE_MIN_HEIGHT,
   SERIES_IMAGE_MIN_WIDTH,
 } from "#/lib/series-image"
 import { SERIES_TEXT_MAX, SERIES_TITLE_MAX } from "#/lib/series-rules"
 import { deleteSeriesImage, saveSeries, uploadSeriesImage } from "./series.fn"
-import { SeriesImage } from "./series-image"
+import { SeriesImagePicker } from "./series-image-picker"
 
 /** A text field of a submitted form. */
 const field = (form: FormData, key: string) => {
@@ -40,24 +38,39 @@ type Existing = {
 }
 
 /** A button that opens the form for a new series, or for `series` when one is given. */
-export function SeriesDialog({ series, trigger }: { series?: Existing; trigger: ReactNode }) {
+export function SeriesDialog({
+  series,
+  trigger,
+  onSaved,
+}: {
+  series?: Existing
+  trigger: ReactNode
+  /** Called with the series' id once it is saved. */
+  onSaved?: (id: string) => void
+}) {
   const [open, setOpen] = useState(false)
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent aria-describedby={undefined}>
+      <DialogContent aria-describedby={undefined} className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{series ? "Edit series" : "New series"}</DialogTitle>
         </DialogHeader>
         {/* Mounted with the dialog, so it starts afresh each time. */}
-        <SeriesForm series={series} onSaved={() => setOpen(false)} />
+        <SeriesForm
+          series={series}
+          onSaved={(id) => {
+            setOpen(false)
+            onSaved?.(id)
+          }}
+        />
       </DialogContent>
     </Dialog>
   )
 }
 
-function SeriesForm({ series, onSaved }: { series?: Existing; onSaved: () => void }) {
+function SeriesForm({ series, onSaved }: { series?: Existing; onSaved: (id: string) => void }) {
   const queryClient = useQueryClient()
   const input = useRef<HTMLInputElement>(null)
   // Kept once created, so that saving again after a failed upload does not make a second one.
@@ -77,12 +90,11 @@ function SeriesForm({ series, onSaved }: { series?: Existing; onSaved: () => voi
   }, [file])
 
   async function choose(chosen: File) {
-    // Checked here for a quick answer; the server checks again.
-    if (chosen.size > SERIES_IMAGE_MAX_BYTES) return setError("The image must be 5 MB or smaller.")
-    const check = checkSeriesImage(chosen.name, new Uint8Array(await chosen.arrayBuffer()))
-    if (!check.ok) return setError(check.error)
     setError(undefined)
-    setFile(chosen)
+    // Cropped and shrunk here if need be, so the preview shows what will be saved.
+    const prepared = await prepareSeriesImage(chosen)
+    if (!prepared.ok) return setError(prepared.error)
+    setFile(prepared.file)
     setRemoving(false)
   }
 
@@ -91,6 +103,8 @@ function SeriesForm({ series, onSaved }: { series?: Existing; onSaved: () => voi
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    // This dialog can be opened from inside another form, which must not be submitted too.
+    event.stopPropagation()
     const form = new FormData(event.currentTarget)
     setSaving(true)
     setError(undefined)
@@ -115,7 +129,7 @@ function SeriesForm({ series, onSaved }: { series?: Existing; onSaved: () => voi
       }
       // Before closing, so that the list never shows the series as it was.
       await refresh()
-      onSaved()
+      onSaved(saved.id)
     } catch (cause) {
       // Part of it may have been saved, such as the title when the image failed.
       await refresh()
@@ -166,8 +180,18 @@ function SeriesForm({ series, onSaved }: { series?: Existing; onSaved: () => voi
             if (chosen) void choose(chosen)
           }}
         />
-        {/* Cropped to 16:9, as it is shown in the list. */}
-        <SeriesImage url={preview ?? null} className="aspect-video w-full" iconClassName="size-8" />
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
+        <SeriesImagePicker
+          url={preview ?? null}
+          label="Choose an image"
+          onPick={(chosen) => void choose(chosen)}
+          className="aspect-video w-full"
+          iconClassName="size-8"
+        />
         <div className="flex flex-wrap items-center gap-2">
           <Button type="button" variant="outline" onClick={() => input.current?.click()}>
             <UploadIcon />
@@ -190,14 +214,9 @@ function SeriesForm({ series, onSaved }: { series?: Existing; onSaved: () => voi
         </div>
       </div>
       <p className="text-sm text-muted-foreground">
-        Best at 1920 × 1080 (16:9). At least {SERIES_IMAGE_MIN_WIDTH} × {SERIES_IMAGE_MIN_HEIGHT},
-        no side over {SERIES_IMAGE_MAX_SIDE}, and 5 MB or smaller.
+        Best at 1920 × 1080. Other shapes are cropped to 16:9 about the middle, and pictures smaller
+        than {SERIES_IMAGE_MIN_WIDTH} × {SERIES_IMAGE_MIN_HEIGHT} are enlarged, which softens them.
       </p>
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
       <DialogFooter>
         <Button type="submit" disabled={saving}>
           {saving ? "Saving…" : "Save"}

@@ -76,7 +76,9 @@ function TemplatePage() {
         <>
           <header className="flex flex-col gap-2">
             <div className="flex flex-wrap items-start gap-3">
-              <h1 className="min-w-0 flex-1 font-display text-2xl font-bold">{template.title}</h1>
+              <h1 className="min-w-0 basis-full font-display text-xl font-bold break-words sm:flex-1 sm:basis-0 sm:text-2xl">
+                {template.title}
+              </h1>
               <div className="flex flex-wrap gap-2">
                 {teams.length > 1 && (
                   <Button

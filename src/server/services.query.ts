@@ -28,8 +28,3 @@ export const upcomingServicesQuery = <T extends Record<string, unknown>>(
   services(db)
     .where(and(gte(calendarEvent.startsAt, from), lt(calendarEvent.startsAt, to)))
     .orderBy(asc(calendarEvent.startsAt), asc(service.title))
-
-export const serviceByIdQuery = <T extends Record<string, unknown>>(
-  db: NodePgDatabase<T>,
-  id: string,
-) => services(db).where(eq(service.id, id))

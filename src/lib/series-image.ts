@@ -9,6 +9,9 @@ export const SERIES_IMAGE_MIN_HEIGHT = 720
 /** The longest either side may be. */
 export const SERIES_IMAGE_MAX_SIDE = 4096
 
+/** The widest a picture is saved at when it has to be cropped or resized. */
+const FITTED_MAX_WIDTH = 1920
+
 /** For the file picker. No SVG: it can carry scripts. */
 export const SERIES_IMAGE_ACCEPT = ".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
 
@@ -78,4 +81,26 @@ export function checkSeriesImage(name: string, data: Uint8Array): SeriesImageChe
     return { ok: false, error: `${is} Neither side may be more than ${SERIES_IMAGE_MAX_SIDE}.` }
   }
   return { ok: true, type: found.type, extension: found.extension }
+}
+
+/**
+ * The middle of a picture that is 16:9, as `crop`, and the size to save it at: the crop's own,
+ * brought within 1280 × 720 and 1920 × 1080.
+ */
+export function fitTo16by9(width: number, height: number) {
+  const wide = width * 9 > height * 16
+  const crop = {
+    width: wide ? Math.round((height * 16) / 9) : width,
+    height: wide ? height : Math.round((width * 9) / 16),
+  }
+  const saved = Math.min(Math.max(crop.width, SERIES_IMAGE_MIN_WIDTH), FITTED_MAX_WIDTH)
+  return {
+    crop: {
+      x: Math.round((width - crop.width) / 2),
+      y: Math.round((height - crop.height) / 2),
+      ...crop,
+    },
+    width: saved,
+    height: Math.round((saved * 9) / 16),
+  }
 }

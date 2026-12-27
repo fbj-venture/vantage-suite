@@ -13,6 +13,7 @@ import { impersonateUser, type ImpersonateResult } from "./impersonate.fn"
  *    clash, but they should not linger.)
  * 3. If the person we are now signed in as is not an admin, leave the admin screens for the
  *    dashboard, then drop the cached admin data (users list, user records) too.
+ * 4. Reload the route data, so everything, the banner included, is read for the new session.
  */
 export async function startImpersonation({
   userId,
@@ -34,8 +35,8 @@ export async function startImpersonation({
     // while mounted would make them refetch and fail for a non-admin.
     await router.navigate({ to: "/dashboard" })
     queryClient.removeQueries({ queryKey: ["admin"] })
-  } else {
-    await router.invalidate()
   }
+  // Navigating does not rerun the root loader, which is what shows the impersonation banner.
+  await router.invalidate()
   return result
 }

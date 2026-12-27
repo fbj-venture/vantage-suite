@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { checkSeriesImage, SERIES_IMAGE_MAX_BYTES } from "./series-image"
+import { checkSeriesImage, fitTo16by9, SERIES_IMAGE_MAX_BYTES } from "./series-image"
 
 const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
 
@@ -101,5 +101,33 @@ describe("checkSeriesImage", () => {
 
   it("rejects a picture whose size cannot be read", () => {
     expect(checkSeriesImage("a.png", bytes(PNG))).toMatchObject({ ok: false })
+  })
+})
+
+describe("fitTo16by9", () => {
+  it("leaves a 16:9 picture whole", () => {
+    expect(fitTo16by9(1920, 1080)).toEqual({
+      crop: { x: 0, y: 0, width: 1920, height: 1080 },
+      width: 1920,
+      height: 1080,
+    })
+  })
+
+  it("trims the sides of a wider picture equally", () => {
+    expect(fitTo16by9(2400, 900).crop).toEqual({ x: 400, y: 0, width: 1600, height: 900 })
+  })
+
+  it("trims the top and bottom of a taller picture equally", () => {
+    expect(fitTo16by9(1600, 1600).crop).toEqual({ x: 0, y: 350, width: 1600, height: 900 })
+  })
+
+  it("scales a large picture down to 1920 × 1080", () => {
+    expect(fitTo16by9(6000, 4000)).toMatchObject({ width: 1920, height: 1080 })
+  })
+
+  it("enlarges a small picture to 1280 × 720", () => {
+    expect(fitTo16by9(1200, 1200)).toMatchObject({ width: 1280, height: 720 })
+    // The crop is rounded to 100 × 56, which must not leave the result short.
+    expect(fitTo16by9(100, 100)).toMatchObject({ width: 1280, height: 720 })
   })
 })

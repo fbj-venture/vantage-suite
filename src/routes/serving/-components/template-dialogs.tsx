@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from "react"
+import { useState, type FormEvent, type ReactNode, type RefObject } from "react"
 
 import { Button } from "#/components/ui/button"
 import {
@@ -14,6 +14,28 @@ import { Input } from "#/components/ui/input"
 import { Label } from "#/components/ui/label"
 import { Textarea } from "#/components/ui/textarea"
 import { TEMPLATE_NAME_MAX, TEMPLATE_TEXT_MAX } from "#/lib/template-rules"
+
+/** A dialog opens from its own trigger, or, as from a menu, is opened and closed by its caller. */
+type Opening = {
+  trigger?: ReactNode
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  /** What gets focus on closing when there is no trigger. */
+  returnFocus?: RefObject<HTMLElement | null>
+}
+
+function useOpening({ open, onOpenChange, returnFocus }: Opening) {
+  const [own, setOwn] = useState(false)
+  return {
+    open: open ?? own,
+    setOpen: onOpenChange ?? setOwn,
+    onCloseAutoFocus: (event: Event) => {
+      if (!returnFocus?.current) return
+      event.preventDefault()
+      returnFocus.current.focus()
+    },
+  }
+}
 
 /** A text field of a submitted form. */
 const field = (form: FormData, key: string) => {
@@ -32,15 +54,15 @@ export function NameDialog({
   name = "",
   text = "",
   onSave,
-}: {
-  trigger: ReactNode
+  ...opening
+}: Opening & {
   title: string
   textLabel: string
   name?: string
   text?: string
   onSave: (values: { name: string; text: string }) => Promise<unknown>
 }) {
-  const [open, setOpen] = useState(false)
+  const { open, setOpen, onCloseAutoFocus } = useOpening(opening)
   const [error, setError] = useState<string>()
   const [saving, setSaving] = useState(false)
 
@@ -67,8 +89,8 @@ export function NameDialog({
         setError(undefined)
       }}
     >
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent aria-describedby={undefined}>
+      {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
+      <DialogContent aria-describedby={undefined} onCloseAutoFocus={onCloseAutoFocus}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
@@ -116,13 +138,13 @@ export function DeleteDialog({
   title,
   children,
   onDelete,
-}: {
-  trigger: ReactNode
+  ...opening
+}: Opening & {
   title: string
   children: ReactNode
   onDelete: () => Promise<unknown>
 }) {
-  const [open, setOpen] = useState(false)
+  const { open, setOpen, onCloseAutoFocus } = useOpening(opening)
   const [error, setError] = useState<string>()
   const [deleting, setDeleting] = useState(false)
 
@@ -147,8 +169,8 @@ export function DeleteDialog({
         setError(undefined)
       }}
     >
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent>
+      {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
+      <DialogContent onCloseAutoFocus={onCloseAutoFocus}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{children}</DialogDescription>

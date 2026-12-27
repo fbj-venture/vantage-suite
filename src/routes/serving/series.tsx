@@ -18,6 +18,7 @@ import { EmptyPage } from "./-components/empty-page"
 import { SeriesDialog } from "./-components/series-dialog"
 import { deleteSeries, type listSeries } from "./-components/series.fn"
 import { SeriesImage } from "./-components/series-image"
+import { SeriesImageUpload } from "./-components/series-image-picker"
 import { seriesOptions } from "./-components/series.queries"
 import { DeleteDialog } from "./-components/template-dialogs"
 
@@ -105,7 +106,7 @@ function SeriesRow({ series, canManage }: { series: Series; canManage: boolean }
 
   return (
     <li className="flex flex-col">
-      <div className="flex flex-wrap items-center gap-4 p-4">
+      <div className="flex flex-wrap items-center gap-2 p-3 sm:gap-4 sm:p-4">
         <Button
           variant="ghost"
           size="icon"
@@ -116,8 +117,17 @@ function SeriesRow({ series, canManage }: { series: Series; canManage: boolean }
         >
           <ChevronDownIcon className={`transition-transform ${open ? "" : "-rotate-90"}`} />
         </Button>
-        <SeriesImage url={series.imageUrl} className="h-18 w-32" />
-        <div className="flex min-w-0 flex-1 flex-col">
+        {canManage ? (
+          <SeriesImageUpload
+            seriesId={series.id}
+            title={series.title}
+            url={series.imageUrl}
+            className="aspect-video w-16 sm:w-32"
+          />
+        ) : (
+          <SeriesImage url={series.imageUrl} className="aspect-video w-16 sm:w-32" />
+        )}
+        <div className="flex min-w-0 flex-1 flex-col break-words">
           <span className="font-medium">{series.title}</span>
           {series.description && (
             <span className="text-sm text-muted-foreground">{series.description}</span>
@@ -127,7 +137,7 @@ function SeriesRow({ series, canManage }: { series: Series; canManage: boolean }
           </span>
         </div>
         {canManage && (
-          <div className="flex gap-2">
+          <div className="flex w-full justify-end gap-2 sm:w-auto">
             <SeriesDialog
               series={series}
               trigger={
@@ -150,7 +160,7 @@ function SeriesRow({ series, canManage }: { series: Series; canManage: boolean }
           </div>
         )}
       </div>
-      <div id={servicesId} hidden={!open} className="pr-4 pb-4 pl-17">
+      <div id={servicesId} hidden={!open} className="px-3 pb-3 sm:pr-4 sm:pb-4 sm:pl-17">
         {series.services.length === 0 ? (
           <p className="text-sm text-muted-foreground">No services in this series yet.</p>
         ) : (

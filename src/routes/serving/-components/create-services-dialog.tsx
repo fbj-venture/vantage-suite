@@ -50,7 +50,8 @@ export function CreateServicesDialog({ templateId, title }: { templateId: string
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" aria-label={`Create services from ${title}`}>
           <CalendarPlusIcon />
-          Create services
+          {/* The icon alone on a phone; the button's label says what it is. */}
+          <span className="hidden sm:inline">Create services</span>
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[90dvh] overflow-y-auto">
@@ -182,7 +183,7 @@ function CreateForm({
             const day = `${formatServiceDate(sastInstant(row.date, "12:00")).split(",")[0]} ${row.date.slice(0, 4)}`
             return (
               <li key={row.date} className="flex flex-wrap items-center gap-2 p-2 text-sm">
-                <label className="flex min-w-0 flex-1 items-center gap-2">
+                <label className="flex min-w-0 basis-full items-center gap-2 sm:flex-1 sm:basis-0">
                   <Checkbox
                     checked={row.on}
                     onCheckedChange={(on) => change(row.date, { on: on === true })}
@@ -195,14 +196,14 @@ function CreateForm({
                   aria-label={`Start time on ${day}`}
                   value={row.startTime}
                   onChange={(event) => change(row.date, { startTime: event.target.value })}
-                  className="w-28"
+                  className="min-w-0 flex-1 sm:w-28 sm:flex-none"
                 />
                 <Input
                   type="time"
                   aria-label={`End time on ${day}`}
                   value={row.endTime}
                   onChange={(event) => change(row.date, { endTime: event.target.value })}
-                  className="w-28"
+                  className="min-w-0 flex-1 sm:w-28 sm:flex-none"
                 />
               </li>
             )

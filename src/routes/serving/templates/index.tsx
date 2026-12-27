@@ -93,11 +93,11 @@ function TemplatesPage() {
               const detailsId = `template-${template.id}`
               return (
                 <div className="bg-background">
-                  <div className="flex items-center gap-2 pr-3">
+                  <div className="flex items-center gap-1 pr-2 sm:gap-2 sm:pr-3">
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="ml-2"
+                      className="ml-1 sm:ml-2"
                       aria-expanded={open}
                       aria-controls={detailsId}
                       aria-label={`Details of ${template.title}`}
@@ -110,7 +110,7 @@ function TemplatesPage() {
                     <Link
                       to="/serving/templates/$templateId"
                       params={{ templateId: template.id }}
-                      className="flex min-w-0 flex-1 flex-col p-4 pl-2 outline-none hover:bg-accent focus-visible:bg-accent"
+                      className="flex min-w-0 flex-1 flex-col py-3 pr-1 pl-1 break-words sm:p-4 sm:pl-2 outline-none hover:bg-accent focus-visible:bg-accent"
                     >
                       <span className="font-bold">{template.title}</span>
                       {!open && template.notes && (
@@ -124,7 +124,7 @@ function TemplatesPage() {
                     )}
                     {handle}
                   </div>
-                  <div id={detailsId} hidden={!open} className="pr-4 pb-4 pl-13">
+                  <div id={detailsId} hidden={!open} className="px-3 pb-3 sm:pr-4 sm:pb-4 sm:pl-13">
                     {open && <TemplateDetails templateId={template.id} />}
                   </div>
                 </div>

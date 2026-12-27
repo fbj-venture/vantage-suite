@@ -1,10 +1,9 @@
 import { createServerFn } from "@tanstack/react-start"
-import * as v from "valibot"
 
 import { db } from "#/db"
 import { upcomingWindow } from "#/lib/service-schedule"
 import { requireServingViewer } from "#/server/require-serving-viewer"
-import { serviceByIdQuery, upcomingServicesQuery } from "#/server/services.query"
+import { upcomingServicesQuery } from "#/server/services.query"
 import { fileUrl } from "#/server/storage"
 
 /** Every service from the start of today to a year ahead. */
@@ -22,15 +21,6 @@ export const listUpcomingServices = createServerFn({ method: "GET" })
         imageUrl: imageKey ? await linkTo(imageKey) : null,
       })),
     )
-  })
-
-/** One service, or null when there is none with that id. */
-export const getService = createServerFn({ method: "GET" })
-  .middleware([requireServingViewer])
-  .validator(v.object({ serviceId: v.pipe(v.string(), v.uuid()) }))
-  .handler(async ({ data }) => {
-    const [found] = await serviceByIdQuery(db, data.serviceId)
-    return found ?? null
   })
 
 export type ServiceSummary = Awaited<ReturnType<typeof listUpcomingServices>>[number]

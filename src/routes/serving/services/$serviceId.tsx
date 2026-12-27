@@ -1,10 +1,39 @@
 import { useQuery } from "@tanstack/react-query"
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, useNavigate } from "@tanstack/react-router"
+import {
+  CalendarIcon,
+  CheckIcon,
+  ChevronsDownUpIcon,
+  ChevronsUpDownIcon,
+  EllipsisVerticalIcon,
+  PencilIcon,
+  PlusIcon,
+  Trash2Icon,
+  UsersIcon,
+} from "lucide-react"
+import { useRef, useState } from "react"
 import * as v from "valibot"
 
+import { AppBreadcrumb } from "#/components/app-breadcrumb"
+import { Button } from "#/components/ui/button"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "#/components/ui/dropdown-menu"
+import { sastTime } from "#/lib/service-rules"
 import { formatServiceDate } from "#/lib/service-schedule"
-import { ComingSoon } from "../-components/coming-soon"
+import { EmptyPage } from "../-components/empty-page"
+import { SeriesImage } from "../-components/series-image"
+import { SeriesImageUpload } from "../-components/series-image-picker"
+import { addServiceTeam, deleteService } from "../-components/service-detail.fn"
+import { ServiceEditDialog } from "../-components/service-edit-dialog"
+import { ServiceTeamCard } from "../-components/service-team-card"
 import { serviceOptions } from "../-components/services.queries"
+import { DeleteDialog, NameDialog } from "../-components/template-dialogs"
+import { useTemplateChange } from "../-components/use-template-change"
 
 const IdSchema = v.pipe(v.string(), v.uuid())
 
@@ -20,14 +49,203 @@ export const Route = createFileRoute("/serving/services/$serviceId")({
 function ServicePage() {
   const { serviceId } = Route.useParams()
   const validId = v.is(IdSchema, serviceId)
-  const { data: service } = useQuery({ ...serviceOptions(serviceId), enabled: validId })
+  const { data: service, isError } = useQuery({ ...serviceOptions(serviceId), enabled: validId })
+  const navigate = useNavigate()
+  const { run } = useTemplateChange()
+  // The dialog chosen from the actions menu.
+  const [action, setAction] = useState<"add-team" | "delete">()
+  const actionsRef = useRef<HTMLButtonElement>(null)
+  const [tab, setTab] = useState("teams")
+  // Teams start open, a new one included.
+  const [closed, setClosed] = useState<ReadonlySet<string>>(new Set())
+  // Which service is being edited. Every service opens for viewing, whoever opens it.
+  const [editingId, setEditingId] = useState<string>()
+  const editing = editingId === serviceId && service?.canEdit === true
+  const teams = service?.teams ?? []
+  const allClosed = teams.every((team) => closed.has(team.id))
 
-  if (!validId || service === null) return <ComingSoon title="Service not found" />
+  function setOpen(id: string, open: boolean) {
+    const next = new Set(closed)
+    if (open) next.delete(id)
+    else next.add(id)
+    setClosed(next)
+  }
+
   return (
-    <ComingSoon title={service?.title ?? "Service"}>
-      {service && (
-        <p className="text-sm text-muted-foreground">{formatServiceDate(service.startsAt)}</p>
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-3">
+      <AppBreadcrumb
+        parent={{ label: "Serving", to: "/serving" }}
+        current={service?.title ?? "Service"}
+      />
+
+      {isError ? (
+        <p role="alert" className="text-sm text-destructive">
+          The service could not be loaded.
+        </p>
+      ) : !validId || service === null ? (
+        <EmptyPage icon={CalendarIcon} title="Service not found">
+          It may have been deleted.
+        </EmptyPage>
+      ) : !service ? (
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      ) : (
+        <>
+          <header className="flex flex-col gap-1 break-words">
+            <div className="flex flex-wrap items-start gap-3">
+              <h1 className="min-w-0 basis-full font-display text-xl font-bold sm:flex-1 sm:basis-0 sm:text-2xl">
+                {service.title}
+              </h1>
+              <div className="flex flex-wrap gap-2">
+                {tab === "teams" && teams.length > 1 && (
+                  <Button
+                    variant="outline"
+                    onClick={() =>
+                      setClosed(new Set(allClosed ? [] : teams.map((team) => team.id)))
+                    }
+                  >
+                    {allClosed ? <ChevronsUpDownIcon /> : <ChevronsDownUpIcon />}
+                    {allClosed ? "Expand all" : "Collapse all"}
+                  </Button>
+                )}
+                {service.canEdit &&
+                  (editing ? (
+                    <>
+                      <Button onClick={() => setEditingId(undefined)}>
+                        <CheckIcon />
+                        Done
+                      </Button>
+                    </>
+                  ) : (
+                    <Button variant="outline" onClick={() => setEditingId(serviceId)}>
+                      <PencilIcon />
+                      Edit
+                    </Button>
+                  ))}
+                {editing && (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button ref={actionsRef} variant="outline" size="icon" aria-label="Actions">
+                        <EllipsisVerticalIcon />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem
+                        onSelect={() => {
+                          setTab("teams")
+                          setAction("add-team")
+                        }}
+                      >
+                        <PlusIcon />
+                        Add team
+                      </DropdownMenuItem>
+                      {!service.past && (
+                        <DropdownMenuItem
+                          variant="destructive"
+                          onSelect={() => setAction("delete")}
+                        >
+                          <Trash2Icon />
+                          Delete service
+                        </DropdownMenuItem>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              {/* The picture belongs to the series, so there must be one to upload to. */}
+              {editing && service.seriesId ? (
+                <SeriesImageUpload
+                  seriesId={service.seriesId}
+                  title={service.seriesTitle ?? "the series"}
+                  url={service.imageUrl}
+                  className="aspect-video w-24 sm:w-40"
+                />
+              ) : (
+                <SeriesImage url={service.imageUrl} className="aspect-video w-24 sm:w-40" />
+              )}
+              <div className="flex min-w-0 flex-1 flex-col">
+                <p className="text-sm font-medium">
+                  {formatServiceDate(service.startsAt)}
+                  {service.endsAt && `–${sastTime(service.endsAt)}`}
+                </p>
+                {service.sermonTitle ? (
+                  <p className="font-medium">{service.sermonTitle}</p>
+                ) : (
+                  <p className="text-sm text-muted-foreground italic">No sermon title</p>
+                )}
+                <p
+                  className={`text-sm text-muted-foreground ${service.seriesTitle ? "" : "italic"}`}
+                >
+                  {service.seriesTitle ?? "No sermon series"}
+                </p>
+              </div>
+              {editing && <ServiceEditDialog service={service} />}
+            </div>
+            {service.notes && (
+              <p className="whitespace-pre-line text-sm text-muted-foreground">{service.notes}</p>
+            )}
+          </header>
+
+          <Tabs value={tab} onValueChange={setTab} className="gap-3">
+            <TabsList variant="folder">
+              <TabsTrigger value="teams">Teams</TabsTrigger>
+              <TabsTrigger value="order">Order of Service</TabsTrigger>
+            </TabsList>
+            <TabsContent value="teams" className="flex flex-col gap-3">
+              {teams.length === 0 && (
+                <EmptyPage icon={UsersIcon} title="No teams yet">
+                  Teams for this service are listed here.
+                </EmptyPage>
+              )}
+              {/* Read-only, the teams run on as one list, divided by lines. */}
+              <div className={editing ? "flex flex-col gap-3" : "flex flex-col divide-y border-y"}>
+                {teams.map((team) => (
+                  <ServiceTeamCard
+                    key={team.id}
+                    service={{ ...service, canEdit: editing }}
+                    team={team}
+                    open={!closed.has(team.id)}
+                    onOpenChange={(open) => setOpen(team.id, open)}
+                  />
+                ))}
+              </div>
+            </TabsContent>
+            {/* Nothing here yet. */}
+            <TabsContent value="order" />
+          </Tabs>
+          {editing && (
+            <>
+              <NameDialog
+                title="New team"
+                textLabel="Description"
+                open={action === "add-team"}
+                onOpenChange={(open) => setAction(open ? "add-team" : undefined)}
+                returnFocus={actionsRef}
+                onSave={({ name, text }) =>
+                  run(() => addServiceTeam({ data: { serviceId, name, description: text } }))
+                }
+              />
+              <DeleteDialog
+                title={`Delete ${service.title}?`}
+                open={action === "delete"}
+                onOpenChange={(open) => setAction(open ? "delete" : undefined)}
+                returnFocus={actionsRef}
+                onDelete={() =>
+                  run(async () => {
+                    const result = await deleteService({ data: { serviceId } })
+                    // Leave before reloading, so this page does not show "not found".
+                    if (result.ok) await navigate({ to: "/serving" })
+                    return result
+                  })
+                }
+              >
+                Its roster and calendar event are deleted too. This cannot be undone.
+              </DeleteDialog>
+            </>
+          )}
+        </>
       )}
-    </ComingSoon>
+    </div>
   )
 }

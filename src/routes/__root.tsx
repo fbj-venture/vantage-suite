@@ -43,8 +43,8 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
     // Sets the theme class before first paint, so there is no flash on load.
     scripts: [{ children: themeInitScript }],
   }),
-  // Read on every navigation (and after router.invalidate()), so the impersonation banner
-  // appears and disappears as soon as the session changes.
+  // The root stays matched, so navigating does not rerun this. Whatever changes the session must
+  // call router.invalidate() for the impersonation banner to appear or disappear.
   loader: async () => {
     const user = await getSessionUser()
     return { impersonating: user?.impersonatedBy ? { name: user.name, email: user.email } : null }

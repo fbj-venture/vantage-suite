@@ -1,16 +1,25 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
-import { BookOpenIcon, Trash2Icon, UploadIcon } from "lucide-react"
-import { useRef } from "react"
-import { toast } from "sonner"
+import {
+  BookOpenIcon,
+  ChevronDownIcon,
+  PencilIcon,
+  PlusIcon,
+  SearchIcon,
+  Trash2Icon,
+} from "lucide-react"
+import { useState } from "react"
 
 import { AppBreadcrumb } from "#/components/app-breadcrumb"
 import { Button } from "#/components/ui/button"
-import { checkSeriesImage, SERIES_IMAGE_ACCEPT, SERIES_IMAGE_MAX_BYTES } from "#/lib/series-image"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "#/components/ui/input-group"
+import { dayText, matchingSeries, servicesSummary } from "#/lib/series-rules"
 import { EmptyPage } from "./-components/empty-page"
-import { deleteSeriesImage, listSeries, uploadSeriesImage } from "./-components/series.fn"
+import { SeriesDialog } from "./-components/series-dialog"
+import { deleteSeries, type listSeries } from "./-components/series.fn"
 import { SeriesImage } from "./-components/series-image"
 import { seriesOptions } from "./-components/series.queries"
+import { DeleteDialog } from "./-components/template-dialogs"
 
 export const Route = createFileRoute("/serving/series")({
   loader: ({ context }) => context.queryClient.query(seriesOptions),
@@ -21,11 +30,25 @@ type Series = Awaited<ReturnType<typeof listSeries>>["series"][number]
 
 function SeriesPage() {
   const { data, isError } = useQuery(seriesOptions)
+  const [search, setSearch] = useState("")
+  const found = data ? matchingSeries(data.series, search) : []
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
       <AppBreadcrumb parent={{ label: "Serving", to: "/serving" }} current="Sermon series" />
-      <h1 className="font-display text-2xl font-bold">Sermon series</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="font-display text-2xl font-bold">Sermon series</h1>
+        {data?.canManage && (
+          <SeriesDialog
+            trigger={
+              <Button>
+                <PlusIcon />
+                New series
+              </Button>
+            }
+          />
+        )}
+      </div>
 
       {isError ? (
         <p role="alert" className="text-sm text-destructive">
@@ -38,11 +61,31 @@ function SeriesPage() {
           Series will be listed here, each with its image.
         </EmptyPage>
       ) : (
-        <ul className="flex flex-col divide-y rounded-md border">
-          {data.series.map((series) => (
-            <SeriesRow key={series.id} series={series} canManage={data.canManage} />
-          ))}
-        </ul>
+        <>
+          <InputGroup>
+            <InputGroupAddon>
+              <SearchIcon />
+            </InputGroupAddon>
+            <InputGroupInput
+              type="search"
+              aria-label="Search series"
+              placeholder="Search by title or description"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </InputGroup>
+          {found.length === 0 ? (
+            <p role="status" className="text-sm text-muted-foreground">
+              No series match “{search.trim()}”.
+            </p>
+          ) : (
+            <ul className="flex flex-col divide-y rounded-md border">
+              {found.map((series) => (
+                <SeriesRow key={series.id} series={series} canManage={data.canManage} />
+              ))}
+            </ul>
+          )}
+        </>
       )}
     </div>
   )
@@ -50,68 +93,78 @@ function SeriesPage() {
 
 function SeriesRow({ series, canManage }: { series: Series; canManage: boolean }) {
   const queryClient = useQueryClient()
-  const input = useRef<HTMLInputElement>(null)
-  // The dashboard shows the images too.
-  const settled = () => queryClient.invalidateQueries({ queryKey: ["serving"] })
+  const [open, setOpen] = useState(false)
+  const servicesId = `series-${series.id}`
 
-  const upload = useMutation({
-    mutationFn: async (file: File) => {
-      // Checked here for a quick answer; the server checks again.
-      if (file.size > SERIES_IMAGE_MAX_BYTES) throw new Error("The image must be 5 MB or smaller.")
-      const check = checkSeriesImage(file.name, new Uint8Array(await file.arrayBuffer()))
-      if (!check.ok) throw new Error(check.error)
-      const form = new FormData()
-      form.set("seriesId", series.id)
-      form.set("file", file)
-      const result = await uploadSeriesImage({ data: form })
-      if (!result.ok) throw new Error(result.error)
-    },
-    onError: (error) => toast.error(error.message || "The image could not be uploaded."),
-    onSettled: settled,
-  })
-  const remove = useMutation({
-    mutationFn: () => deleteSeriesImage({ data: { seriesId: series.id } }),
-    onError: () => toast.error("The image could not be removed."),
-    onSettled: settled,
-  })
-  const busy = upload.isPending || remove.isPending
+  async function remove() {
+    const result = await deleteSeries({ data: { seriesId: series.id } })
+    // Refreshed when refused too: the refusal means the list was out of date.
+    await queryClient.invalidateQueries({ queryKey: ["serving"] })
+    if (!result.ok) throw new Error(result.error)
+  }
 
   return (
-    <li className="flex flex-wrap items-center gap-4 p-4">
-      <SeriesImage url={series.imageUrl} className="h-20 w-32" />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span className="font-medium">{series.title}</span>
-        {series.description && (
-          <span className="text-sm text-muted-foreground">{series.description}</span>
+    <li className="flex flex-col">
+      <div className="flex flex-wrap items-center gap-4 p-4">
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-expanded={open}
+          aria-controls={servicesId}
+          aria-label={`Services in ${series.title}`}
+          onClick={() => setOpen(!open)}
+        >
+          <ChevronDownIcon className={`transition-transform ${open ? "" : "-rotate-90"}`} />
+        </Button>
+        <SeriesImage url={series.imageUrl} className="h-18 w-32" />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <span className="font-medium">{series.title}</span>
+          {series.description && (
+            <span className="text-sm text-muted-foreground">{series.description}</span>
+          )}
+          <span className="text-sm text-muted-foreground">
+            {servicesSummary(series.services.map((service) => service.startsAt))}
+          </span>
+        </div>
+        {canManage && (
+          <div className="flex gap-2">
+            <SeriesDialog
+              series={series}
+              trigger={
+                <Button variant="ghost" size="icon" aria-label={`Edit ${series.title}`}>
+                  <PencilIcon />
+                </Button>
+              }
+            />
+            <DeleteDialog
+              title={`Delete ${series.title}?`}
+              onDelete={remove}
+              trigger={
+                <Button variant="ghost" size="icon" aria-label={`Delete ${series.title}`}>
+                  <Trash2Icon />
+                </Button>
+              }
+            >
+              The series and its image are removed. This cannot be undone.
+            </DeleteDialog>
+          </div>
         )}
       </div>
-      {canManage && (
-        <div className="flex gap-2">
-          <input
-            ref={input}
-            type="file"
-            accept={SERIES_IMAGE_ACCEPT}
-            aria-label={`Image for ${series.title}`}
-            className="hidden"
-            onChange={(event) => {
-              const file = event.target.files?.[0]
-              // Cleared so that choosing the same file again is noticed.
-              event.target.value = ""
-              if (file) upload.mutate(file)
-            }}
-          />
-          <Button variant="outline" disabled={busy} onClick={() => input.current?.click()}>
-            <UploadIcon />
-            {upload.isPending ? "Uploading…" : series.imageUrl ? "Replace" : "Upload"}
-          </Button>
-          {series.imageUrl && (
-            <Button variant="outline" disabled={busy} onClick={() => remove.mutate()}>
-              <Trash2Icon />
-              Remove
-            </Button>
-          )}
-        </div>
-      )}
+      <div id={servicesId} hidden={!open} className="pr-4 pb-4 pl-17">
+        {series.services.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No services in this series yet.</p>
+        ) : (
+          <ul className="flex flex-col divide-y">
+            {series.services.map((service) => (
+              <li key={service.id} className="flex flex-wrap gap-x-3 py-2 text-sm">
+                <span className="text-muted-foreground">{dayText(service.startsAt)}</span>
+                <span className="font-medium">{service.title}</span>
+                {service.sermonTitle && <span>{service.sermonTitle}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </li>
   )
 }

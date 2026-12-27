@@ -34,6 +34,7 @@ import { addServiceTeam, deleteService } from "../-components/service-detail.fn"
 import { ServiceEditDialog } from "../-components/service-edit-dialog"
 import { ServiceTeamCard } from "../-components/service-team-card"
 import { serviceOptions } from "../-components/services.queries"
+import { NotifyDialog } from "../-components/notify-dialog"
 import { DeleteDialog, NameDialog } from "../-components/template-dialogs"
 import { tempId, usePendingRoster, useServingChange } from "../-components/use-serving-change"
 
@@ -111,6 +112,7 @@ function ServicePage() {
                 {service.canEdit &&
                   (editing ? (
                     <>
+                      {!service.past && <NotifyDialog serviceId={serviceId} />}
                       <Button onClick={() => setEditing(false)}>
                         <CheckIcon />
                         Done

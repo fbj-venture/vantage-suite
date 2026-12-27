@@ -1,3 +1,4 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import {
   ChevronDownIcon,
   PencilIcon,
@@ -9,10 +10,19 @@ import {
 import { useId, useState, type ReactNode } from "react"
 import { toast } from "sonner"
 
-import { SavingMark } from "#/components/spinner"
+import { SavingMark, Spinner } from "#/components/spinner"
 import { Badge } from "#/components/ui/badge"
 import { Button } from "#/components/ui/button"
 import { Card, CardContent, CardHeader } from "#/components/ui/card"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "#/components/ui/dialog"
 import { Popover, PopoverContent, PopoverTrigger } from "#/components/ui/popover"
 import { clashWarnings } from "#/lib/service-rules"
 import type { RosterChange, Shown } from "#/lib/roster-changes"
@@ -27,6 +37,7 @@ import {
   updateServiceTeam,
   type getServiceDetail,
 } from "./service-detail.fn"
+import { acceptForPerson, resendNotification } from "./notify.fn"
 import { ServicePersonAdder } from "./service-person-adder"
 import { DeleteDialog, NameDialog } from "./template-dialogs"
 import { tempId, useServingChange } from "./use-serving-change"
@@ -63,6 +74,106 @@ function WarningIcon({ name, warnings }: { name: string; warnings: string[] }) {
     </Popover>
   )
 }
+
+const STATUS = {
+  "not-notified": { label: "not notified", colour: "text-muted-foreground" },
+  waiting: { label: "waiting", colour: WARNING_COLOUR },
+  accepted: { label: "accepted", colour: "text-green-700 dark:text-green-400" },
+  declined: { label: "declined", colour: "text-destructive" },
+}
+
+/** Where someone stands with their notification; nothing for those not shown it. */
+function Status({ of }: { of?: keyof typeof STATUS }) {
+  if (!of) return null
+  return <span className={`ml-1 text-xs ${STATUS[of].colour}`}>{STATUS[of].label}</span>
+}
+
+type Choice = {
+  label: string
+  done: string
+  failure: string
+  action: () => Promise<{ ok: true } | { ok: false; error: string }>
+}
+
+/** Records a yes for one assignment, without an email. */
+const markAccepted = (assignmentId: string, name: string): Choice => ({
+  label: "Mark accepted",
+  done: `${name} marked as accepted`,
+  failure: "That could not be saved.",
+  action: () => acceptForPerson({ data: { assignmentId } }),
+})
+
+/** A status shown as a link, which asks before it does anything. */
+function StatusAction({
+  status,
+  title,
+  description,
+  choices,
+}: {
+  status: "not-notified" | "waiting"
+  title: string
+  description: string
+  /** The main one last. */
+  choices: Choice[]
+}) {
+  const [open, setOpen] = useState(false)
+  const queryClient = useQueryClient()
+  const { mutate, isPending, variables } = useMutation({
+    mutationFn: (choice: Choice) => choice.action(),
+    onSuccess: (result, { done }) => {
+      if (!result.ok) {
+        toast.error(result.error)
+        return
+      }
+      toast.success(done)
+      setOpen(false)
+    },
+    onError: (_error, { failure }) => toast.error(failure),
+    // Waited for, so the dialog closes on the new status.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["serving"] }),
+  })
+  const { label, colour } = STATUS[status]
+
+  return (
+    <Dialog open={open} onOpenChange={(next) => !isPending && setOpen(next)}>
+      <DialogTrigger asChild>
+        <button
+          type="button"
+          aria-label={`${label}: ${title}`}
+          className={`ml-1 cursor-pointer rounded-sm text-xs underline underline-offset-2 outline-none hover:decoration-2 focus-visible:ring-[3px] focus-visible:ring-ring/50 ${colour}`}
+        >
+          {label}
+        </button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="outline" disabled={isPending} onClick={() => setOpen(false)}>
+            Cancel
+          </Button>
+          {choices.map((choice, index) => (
+            <Button
+              key={choice.label}
+              variant={index < choices.length - 1 ? "outline" : "default"}
+              disabled={isPending}
+              onClick={() => mutate(choice)}
+            >
+              {isPending && variables.label === choice.label && <Spinner />}
+              {choice.label}
+            </Button>
+          ))}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+/** Why they took back an acceptance, after their name. */
+const Reason = ({ of }: { of?: string }) =>
+  of ? <span className="break-words text-destructive"> ({of})</span> : null
 
 /** One team of a service: its roles and who is serving in each. Its name folds the roles away. */
 export function ServiceTeamCard({
@@ -192,7 +303,13 @@ export function ServiceTeamCard({
             const roleName = unnamed ? team.name : role.name
             const warned = role.people.map((person) => ({
               ...person,
-              warnings: clashWarnings(service.teams, person.personId, person.id, service.elsewhere),
+              warnings: clashWarnings(
+                service.teams,
+                person.personId,
+                person.id,
+                service.elsewhere,
+                service.statuses,
+              ),
             }))
             const writtenOut = adding.has(role.id)
             return (
@@ -283,6 +400,8 @@ export function ServiceTeamCard({
                           {person.name}
                           {person.isChild && " (child)"}
                           {!person.isActive && " (inactive)"}
+                          <Reason of={service.declineReasons[person.id]} />
+                          <Status of={service.statuses[person.id]} />
                           {person.warnings.length > 0 && (
                             <span className="ml-1 inline-block align-middle">
                               <WarningIcon name={person.name} warnings={person.warnings} />
@@ -298,11 +417,49 @@ export function ServiceTeamCard({
                       <Badge
                         key={person.id}
                         variant="outline"
-                        className={`gap-1.5 py-1 text-sm ${person.saving ? "opacity-60" : ""}`}
+                        // A reason can be long, so that badge wraps.
+                        className={`gap-1.5 py-1 text-sm ${person.saving ? "opacity-60" : ""} ${
+                          service.declineReasons[person.id]
+                            ? "max-w-full shrink flex-wrap whitespace-normal"
+                            : ""
+                        }`}
                       >
-                        {person.name}
+                        <span>
+                          {person.name}
+                          <Reason of={service.declineReasons[person.id]} />
+                        </span>
                         {person.isChild && <Badge variant="secondary">Child</Badge>}
                         {!person.isActive && <Badge variant="secondary">Inactive</Badge>}
+                        {service.past ? (
+                          <Status of={service.statuses[person.id]} />
+                        ) : service.statuses[person.id] === "waiting" ? (
+                          <StatusAction
+                            status="waiting"
+                            title={`Send to ${person.name} again?`}
+                            description="Send the notification again, with a new link."
+                            choices={[
+                              markAccepted(person.id, person.name),
+                              {
+                                label: "Send",
+                                done: `Sent again for ${person.name}`,
+                                failure: "The email could not be sent.",
+                                action: () =>
+                                  resendNotification({
+                                    data: { serviceId: service.id, personId: person.personId },
+                                  }),
+                              },
+                            ]}
+                          />
+                        ) : service.statuses[person.id] === "not-notified" ? (
+                          <StatusAction
+                            status="not-notified"
+                            title={`Mark ${person.name} as accepted?`}
+                            description={`For ${roleName}. No email is sent, and Notify will not ask them about it.`}
+                            choices={[markAccepted(person.id, person.name)]}
+                          />
+                        ) : (
+                          <Status of={service.statuses[person.id]} />
+                        )}
                         {!writtenOut && person.warnings.length > 0 && (
                           <WarningIcon name={person.name} warnings={person.warnings} />
                         )}

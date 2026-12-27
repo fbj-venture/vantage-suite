@@ -23,6 +23,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "#/components/ui/dropdown-menu"
+import { applyRosterChanges } from "#/lib/roster-changes"
 import { sastTime } from "#/lib/service-rules"
 import { formatServiceDate } from "#/lib/service-schedule"
 import { EmptyPage } from "../-components/empty-page"
@@ -33,7 +34,7 @@ import { ServiceEditDialog } from "../-components/service-edit-dialog"
 import { ServiceTeamCard } from "../-components/service-team-card"
 import { serviceOptions } from "../-components/services.queries"
 import { DeleteDialog, NameDialog } from "../-components/template-dialogs"
-import { useTemplateChange } from "../-components/use-template-change"
+import { tempId, usePendingRoster, useServingChange } from "../-components/use-serving-change"
 
 const IdSchema = v.pipe(v.string(), v.uuid())
 
@@ -43,6 +44,9 @@ export const Route = createFileRoute("/serving/services/$serviceId")({
     v.is(IdSchema, params.serviceId)
       ? context.queryClient.query(serviceOptions(params.serviceId))
       : null,
+  // `edit` opens the page ready to change, for those who may; it is ignored for anyone else.
+  validateSearch: (search: Record<string, unknown>): { edit?: true } =>
+    search.edit === true ? { edit: true } : {},
   component: ServicePage,
 })
 
@@ -51,7 +55,7 @@ function ServicePage() {
   const validId = v.is(IdSchema, serviceId)
   const { data: service, isError } = useQuery({ ...serviceOptions(serviceId), enabled: validId })
   const navigate = useNavigate()
-  const { run } = useTemplateChange()
+  const { run } = useServingChange()
   // The dialog chosen from the actions menu.
   const [action, setAction] = useState<"add-team" | "delete">()
   const actionsRef = useRef<HTMLButtonElement>(null)
@@ -59,9 +63,19 @@ function ServicePage() {
   // Teams start open, a new one included.
   const [closed, setClosed] = useState<ReadonlySet<string>>(new Set())
   // Which service is being edited. Every service opens for viewing, whoever opens it.
-  const [editingId, setEditingId] = useState<string>()
-  const editing = editingId === serviceId && service?.canEdit === true
-  const teams = service?.teams ?? []
+  // In the address, so the page can be opened ready to edit.
+  const { edit } = Route.useSearch()
+  const editing = edit === true && service?.canEdit === true
+  const setEditing = (on: boolean) =>
+    void navigate({
+      to: "/serving/services/$serviceId",
+      params: { serviceId },
+      search: on ? { edit: true } : {},
+      replace: true,
+      resetScroll: false,
+    })
+  // As saved, with the changes still on their way laid over.
+  const teams = applyRosterChanges(service?.teams ?? [], usePendingRoster(serviceId))
   const allClosed = teams.every((team) => closed.has(team.id))
 
   function setOpen(id: string, open: boolean) {
@@ -73,10 +87,7 @@ function ServicePage() {
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-3">
-      <AppBreadcrumb
-        parent={{ label: "Serving", to: "/serving" }}
-        current={service?.title ?? "Service"}
-      />
+      <AppBreadcrumb parent="/serving" current={service?.title ?? "Service"} />
 
       {isError ? (
         <p role="alert" className="text-sm text-destructive">
@@ -110,13 +121,13 @@ function ServicePage() {
                 {service.canEdit &&
                   (editing ? (
                     <>
-                      <Button onClick={() => setEditingId(undefined)}>
+                      <Button onClick={() => setEditing(false)}>
                         <CheckIcon />
                         Done
                       </Button>
                     </>
                   ) : (
-                    <Button variant="outline" onClick={() => setEditingId(serviceId)}>
+                    <Button variant="outline" onClick={() => setEditing(true)}>
                       <PencilIcon />
                       Edit
                     </Button>
@@ -203,7 +214,7 @@ function ServicePage() {
                 {teams.map((team) => (
                   <ServiceTeamCard
                     key={team.id}
-                    service={{ ...service, canEdit: editing }}
+                    service={{ ...service, teams, canEdit: editing }}
                     team={team}
                     open={!closed.has(team.id)}
                     onOpenChange={(open) => setOpen(team.id, open)}
@@ -218,12 +229,24 @@ function ServicePage() {
             <>
               <NameDialog
                 title="New team"
+                closeAtOnce
                 textLabel="Description"
                 open={action === "add-team"}
                 onOpenChange={(open) => setAction(open ? "add-team" : undefined)}
                 returnFocus={actionsRef}
                 onSave={({ name, text }) =>
-                  run(() => addServiceTeam({ data: { serviceId, name, description: text } }))
+                  run(() => addServiceTeam({ data: { serviceId, name, description: text } }), {
+                    failure: `${name} could not be added`,
+                    roster: {
+                      parentId: serviceId,
+                      change: {
+                        type: "addTeam",
+                        tempId: tempId(),
+                        name,
+                        description: text || null,
+                      },
+                    },
+                  })
                 }
               />
               <DeleteDialog
@@ -232,12 +255,15 @@ function ServicePage() {
                 onOpenChange={(open) => setAction(open ? "delete" : undefined)}
                 returnFocus={actionsRef}
                 onDelete={() =>
-                  run(async () => {
-                    const result = await deleteService({ data: { serviceId } })
-                    // Leave before reloading, so this page does not show "not found".
-                    if (result.ok) await navigate({ to: "/serving" })
-                    return result
-                  })
+                  run(
+                    async () => {
+                      const result = await deleteService({ data: { serviceId } })
+                      // Leave before reloading, so this page does not show "not found".
+                      if (result.ok) await navigate({ to: "/serving" })
+                      return result
+                    },
+                    { success: "Service deleted" },
+                  )
                 }
               >
                 Its roster and calendar event are deleted too. This cannot be undone.

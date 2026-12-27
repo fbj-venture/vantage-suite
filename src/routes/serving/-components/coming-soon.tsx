@@ -16,7 +16,7 @@ export function ComingSoon({
 }) {
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
-      <AppBreadcrumb parent={{ label: "Serving", to: "/serving" }} current={title} />
+      <AppBreadcrumb parent="/serving" current={title} />
       <h1 className="font-display text-2xl font-bold">{title}</h1>
       {children}
       <EmptyPage icon={icon} title="Coming soon">

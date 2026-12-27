@@ -3,11 +3,21 @@ import * as v from "valibot"
 
 import { db } from "#/db"
 import { SERVICE_BATCH_MAX } from "#/lib/service-dates"
-import { createServices, servicePlan } from "#/server/create-services.query"
+import {
+  copyService,
+  createServices,
+  serviceCopyPlan,
+  servicePlan,
+} from "#/server/create-services.query"
 import { requireScheduler } from "#/server/require-scheduler"
 
 const Id = v.pipe(v.string(), v.uuid())
 const Time = v.pipe(v.string(), v.isoTime())
+const Services = v.pipe(
+  v.array(v.object({ date: v.pipe(v.string(), v.isoDate()), startTime: Time, endTime: Time })),
+  v.minLength(1),
+  v.maxLength(SERVICE_BATCH_MAX),
+)
 
 /** What is needed to choose dates for a template's next services, or null. */
 export const getServicePlan = createServerFn({ method: "GET" })
@@ -17,18 +27,20 @@ export const getServicePlan = createServerFn({ method: "GET" })
 
 export const createTemplateServices = createServerFn({ method: "POST" })
   .middleware([requireScheduler])
-  .validator(
-    v.object({
-      templateId: Id,
-      services: v.pipe(
-        v.array(
-          v.object({ date: v.pipe(v.string(), v.isoDate()), startTime: Time, endTime: Time }),
-        ),
-        v.minLength(1),
-        v.maxLength(SERVICE_BATCH_MAX),
-      ),
-    }),
-  )
+  .validator(v.object({ templateId: Id, services: Services }))
   .handler(({ data, context }) =>
     db.transaction((tx) => createServices(tx, data.templateId, data.services, context.name)),
+  )
+
+/** What is needed to choose dates for copies of a service, or null. */
+export const getServiceCopyPlan = createServerFn({ method: "GET" })
+  .middleware([requireScheduler])
+  .validator(v.object({ serviceId: Id }))
+  .handler(({ data }) => serviceCopyPlan(db, data.serviceId))
+
+export const createServiceCopies = createServerFn({ method: "POST" })
+  .middleware([requireScheduler])
+  .validator(v.object({ serviceId: Id, services: Services }))
+  .handler(({ data, context }) =>
+    db.transaction((tx) => copyService(tx, data.serviceId, data.services, context.name)),
   )

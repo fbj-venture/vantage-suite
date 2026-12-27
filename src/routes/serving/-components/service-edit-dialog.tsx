@@ -2,6 +2,7 @@ import { PencilIcon, PlusIcon } from "lucide-react"
 import { useState, type FormEvent } from "react"
 
 import { DatePicker } from "#/components/date-picker"
+import { Spinner } from "#/components/spinner"
 import { Button } from "#/components/ui/button"
 import {
   Dialog,
@@ -30,7 +31,7 @@ import {
 } from "#/lib/service-rules"
 import { SeriesDialog } from "./series-dialog"
 import { updateService, type getServiceDetail } from "./service-detail.fn"
-import { useTemplateChange } from "./use-template-change"
+import { useServingChange } from "./use-serving-change"
 
 type Service = NonNullable<Awaited<ReturnType<typeof getServiceDetail>>>
 
@@ -68,7 +69,7 @@ function EditForm({ service, onSaved }: { service: Service; onSaved: () => void 
   const [seriesId, setSeriesId] = useState(service.seriesId ?? NO_SERIES)
   const [notes, setNotes] = useState(service.notes ?? "")
   const [error, setError] = useState<string>()
-  const { run, busy } = useTemplateChange()
+  const { run, busy } = useServingChange()
 
   async function submit(event: FormEvent) {
     event.preventDefault()
@@ -76,19 +77,21 @@ function EditForm({ service, onSaved }: { service: Service; onSaved: () => void 
     if (problem) return setError(problem)
     setError(undefined)
     try {
-      await run(() =>
-        updateService({
-          data: {
-            serviceId: service.id,
-            title,
-            date,
-            startTime,
-            endTime,
-            notes,
-            sermonTitle,
-            seriesId: seriesId === NO_SERIES ? null : seriesId,
-          },
-        }),
+      await run(
+        () =>
+          updateService({
+            data: {
+              serviceId: service.id,
+              title,
+              date,
+              startTime,
+              endTime,
+              notes,
+              sermonTitle,
+              seriesId: seriesId === NO_SERIES ? null : seriesId,
+            },
+          }),
+        { success: "Service saved" },
       )
       onSaved()
     } catch (cause) {
@@ -168,7 +171,7 @@ function EditForm({ service, onSaved }: { service: Service; onSaved: () => void 
           <SeriesDialog
             onSaved={setSeriesId}
             trigger={
-              <Button type="button" variant="outline">
+              <Button type="button" variant="outline" disabled={busy}>
                 <PlusIcon />
                 New
                 <span className="sr-only">sermon series</span>
@@ -193,6 +196,7 @@ function EditForm({ service, onSaved }: { service: Service; onSaved: () => void 
       )}
       <DialogFooter>
         <Button type="submit" disabled={busy}>
+          {busy && <Spinner />}
           {busy ? "Saving…" : "Save"}
         </Button>
       </DialogFooter>

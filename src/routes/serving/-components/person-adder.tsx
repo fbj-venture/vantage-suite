@@ -6,6 +6,7 @@ import { Badge } from "#/components/ui/badge"
 import { Button } from "#/components/ui/button"
 import { Input } from "#/components/ui/input"
 import { useDebounced } from "#/lib/use-debounced"
+import type { NewPerson } from "#/lib/roster-changes"
 import { useListKeyboard } from "#/lib/use-list-keyboard"
 import { templatePeopleOptions } from "./templates.queries"
 
@@ -14,10 +15,13 @@ export function PersonAdder({
   roleName,
   held,
   onPick,
+  disabled,
 }: {
+  /** While the role itself is not yet saved. */
+  disabled?: boolean
   roleName: string
   held: string[]
-  onPick: (personId: string) => void
+  onPick: (person: NewPerson) => void
 }) {
   const [open, setOpen] = useState(false)
   const [text, setText] = useState("")
@@ -31,8 +35,8 @@ export function PersonAdder({
   const found = typed !== "" && term === typed ? data : undefined
   const offered = (found ?? []).filter((person) => !held.includes(person.id))
 
-  function pick(personId: string) {
-    onPick(personId)
+  function pick({ id, name, isChild }: { id: string; name: string; isChild: boolean }) {
+    onPick({ personId: id, name, isChild })
     setText("")
     inputRef.current?.focus()
   }
@@ -48,6 +52,7 @@ export function PersonAdder({
         variant="ghost"
         size="sm"
         aria-label={`Add a person to ${roleName}`}
+        disabled={disabled}
         onClick={() => setOpen(true)}
       >
         <PlusIcon />
@@ -62,7 +67,7 @@ export function PersonAdder({
         className="flex gap-2"
         onSubmit={(event) => {
           event.preventDefault()
-          if (offered[0]) pick(offered[0].id)
+          if (offered[0]) pick(offered[0])
         }}
       >
         <Input
@@ -89,7 +94,7 @@ export function PersonAdder({
               <button
                 type="button"
                 {...keyboard.itemProps(index)}
-                onClick={() => pick(person.id)}
+                onClick={() => pick(person)}
                 className="flex w-full items-center justify-between gap-3 px-3 py-1.5 text-left outline-none hover:bg-accent focus-visible:bg-accent"
               >
                 <span className="min-w-0 truncate">{person.name}</span>

@@ -23,13 +23,16 @@ export function ServicePersonAdder({
   onPick,
   open,
   onOpenChange,
+  disabled,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   roleName: string
   pool: Candidate[]
   held: string[]
-  onPick: (personId: string) => void
+  onPick: (person: Candidate) => void
+  /** While the role itself is not yet saved. */
+  disabled?: boolean
 }) {
   const [text, setText] = useState("")
   const inputRef = useRef<HTMLInputElement>(null)
@@ -50,8 +53,8 @@ export function ServicePersonAdder({
   )
   const offered = [...listed, ...others]
 
-  function pick(personId: string) {
-    onPick(personId)
+  function pick({ personId, name, isChild }: Candidate) {
+    onPick({ personId, name, isChild })
     setText("")
     inputRef.current?.focus()
   }
@@ -67,6 +70,7 @@ export function ServicePersonAdder({
         variant="ghost"
         size="sm"
         aria-label={`Add a person to ${roleName}`}
+        disabled={disabled}
         onClick={() => onOpenChange(true)}
       >
         <PlusIcon />
@@ -82,7 +86,7 @@ export function ServicePersonAdder({
         onSubmit={(event) => {
           event.preventDefault()
           // Enter picks the first match of what was typed, never just the top of the list.
-          if (typed && offered[0]) pick(offered[0].personId)
+          if (typed && offered[0]) pick(offered[0])
         }}
       >
         <Input
@@ -109,7 +113,7 @@ export function ServicePersonAdder({
               <button
                 type="button"
                 {...keyboard.itemProps(index)}
-                onClick={() => pick(person.personId)}
+                onClick={() => pick(person)}
                 className="flex w-full items-center justify-between gap-3 px-3 py-1.5 text-left outline-none hover:bg-accent focus-visible:bg-accent"
               >
                 <span className="min-w-0 truncate">{person.name}</span>

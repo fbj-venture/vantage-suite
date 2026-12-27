@@ -1,7 +1,9 @@
 import { useQueryClient } from "@tanstack/react-query"
 import { Trash2Icon, UploadIcon } from "lucide-react"
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react"
+import { toast } from "sonner"
 
+import { Spinner } from "#/components/spinner"
 import { Button } from "#/components/ui/button"
 import {
   Dialog,
@@ -129,6 +131,7 @@ function SeriesForm({ series, onSaved }: { series?: Existing; onSaved: (id: stri
       }
       // Before closing, so that the list never shows the series as it was.
       await refresh()
+      toast.success("Series saved")
       onSaved(saved.id)
     } catch (cause) {
       // Part of it may have been saved, such as the title when the image failed.
@@ -193,7 +196,12 @@ function SeriesForm({ series, onSaved }: { series?: Existing; onSaved: (id: stri
           iconClassName="size-8"
         />
         <div className="flex flex-wrap items-center gap-2">
-          <Button type="button" variant="outline" onClick={() => input.current?.click()}>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={saving}
+            onClick={() => input.current?.click()}
+          >
             <UploadIcon />
             {hasImage ? "Replace" : "Upload"}
           </Button>
@@ -201,6 +209,7 @@ function SeriesForm({ series, onSaved }: { series?: Existing; onSaved: (id: stri
             <Button
               type="button"
               variant="outline"
+              disabled={saving}
               onClick={() => {
                 setFile(undefined)
                 setRemoving(true)
@@ -219,6 +228,7 @@ function SeriesForm({ series, onSaved }: { series?: Existing; onSaved: (id: stri
       </p>
       <DialogFooter>
         <Button type="submit" disabled={saving}>
+          {saving && <Spinner />}
           {saving ? "Saving…" : "Save"}
         </Button>
       </DialogFooter>

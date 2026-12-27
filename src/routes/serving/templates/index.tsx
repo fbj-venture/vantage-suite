@@ -4,6 +4,7 @@ import { ChevronDownIcon, LayoutTemplateIcon, PlusIcon } from "lucide-react"
 import { useState } from "react"
 
 import { AppBreadcrumb } from "#/components/app-breadcrumb"
+import { SavingMark } from "#/components/spinner"
 import { Button } from "#/components/ui/button"
 import { canSchedule, defineServingPermissions } from "#/permissions/serving-permissions"
 import { myPermissionsQuery } from "#/server/permissions.queries"
@@ -14,7 +15,7 @@ import { NameDialog } from "../-components/template-dialogs"
 import { TemplateDetails } from "../-components/template-details"
 import { createTemplate, reorderTemplates } from "../-components/templates.fn"
 import { templatesOptions } from "../-components/templates.queries"
-import { useTemplateChange } from "../-components/use-template-change"
+import { useServingChange } from "../-components/use-serving-change"
 
 const layout = getRouteApi("/serving")
 
@@ -26,7 +27,8 @@ export const Route = createFileRoute("/serving/templates/")({
 function TemplatesPage() {
   const { data, isError } = useQuery(templatesOptions)
   const navigate = useNavigate()
-  const { run, apply } = useTemplateChange()
+  const { run } = useServingChange()
+  const reordering = useServingChange()
   const queryClient = useQueryClient()
   // Already loaded by the /serving layout.
   const user = layout.useLoaderData()
@@ -44,19 +46,26 @@ function TemplatesPage() {
   function reorder(moved: NonNullable<typeof data>) {
     // Shown in the new order at once; reloading after the save puts it back if that fails.
     queryClient.setQueryData(templatesOptions.queryKey, moved)
-    apply(() => reorderTemplates({ data: { templateIds: moved.map((template) => template.id) } }))
+    reordering.apply(
+      () => reorderTemplates({ data: { templateIds: moved.map((template) => template.id) } }),
+      {
+        failure: "The templates could not be reordered",
+      },
+    )
   }
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
-      <AppBreadcrumb parent={{ label: "Serving", to: "/serving" }} current="Templates" />
+      <AppBreadcrumb parent="/serving" current="Templates" />
       <div className="flex items-center justify-between gap-3">
         <h1 className="font-display text-2xl font-bold">Templates</h1>
         <NameDialog
           title="New template"
           textLabel="Notes"
           onSave={async ({ name, text }) => {
-            const { id } = await run(() => createTemplate({ data: { title: name, notes: text } }))
+            const { id } = await run(() => createTemplate({ data: { title: name, notes: text } }), {
+              success: "Template created",
+            })
             if (id) {
               await navigate({ to: "/serving/templates/$templateId", params: { templateId: id } })
             }
@@ -122,7 +131,7 @@ function TemplatesPage() {
                     {schedules && (
                       <CreateServicesDialog templateId={template.id} title={template.title} />
                     )}
-                    {handle}
+                    {reordering.busy ? <SavingMark /> : handle}
                   </div>
                   <div id={detailsId} hidden={!open} className="px-3 pb-3 sm:pr-4 sm:pb-4 sm:pl-13">
                     {open && <TemplateDetails templateId={template.id} />}

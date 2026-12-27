@@ -80,3 +80,24 @@ export function scheduleText(schedule: {
         : every.replace("e", "E")
   return `${often} · ${startTime && endTime ? `${startTime}–${endTime}` : "no times set"}`
 }
+
+/**
+ * How services copied from one on `date` are spaced, and the first date offered: a step or more
+ * after it, and not before `today`. Weekly, unless its template repeats at another interval.
+ */
+export function copySchedule(
+  date: string,
+  template: { frequency: Frequency; repeatEvery: number; repeatUnit: IntervalUnit } | null,
+  today: string,
+) {
+  const repeats = template !== null && template.frequency !== "once"
+  const repeatEvery = repeats ? template.repeatEvery : 1
+  const repeatUnit: IntervalUnit = repeats ? template.repeatUnit : "week"
+  // Counted from the original, so a monthly one keeps its place in the month.
+  for (let count = 2; ; count *= 2) {
+    const first = occurrenceDates(date, repeatUnit, repeatEvery, count)
+      .slice(1)
+      .find((next) => next >= today)
+    if (first) return { repeatEvery, repeatUnit, first }
+  }
+}

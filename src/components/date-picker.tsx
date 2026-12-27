@@ -4,6 +4,7 @@ import { useState } from "react"
 import { Button } from "#/components/ui/button"
 import { Calendar } from "#/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "#/components/ui/popover"
+import { sastDate } from "#/lib/service-dates"
 
 // The calendar works in the browser's own dates, so a date is read and written with local parts.
 const toDate = (value: string) => {
@@ -21,7 +22,13 @@ const shown = new Intl.DateTimeFormat("en-ZA", {
   year: "numeric",
 })
 
-/** A button showing a date, which opens a calendar. The value is "YYYY-MM-DD", or "" for none. */
+/** How far ahead the calendar goes. */
+const YEARS_AHEAD = 5
+
+/**
+ * A button showing a date, which opens a calendar for scheduling: only today and later can be
+ * picked. The value is "YYYY-MM-DD", or "" for none; an earlier one is shown but not offered again.
+ */
 export function DatePicker({
   id,
   value,
@@ -33,6 +40,7 @@ export function DatePicker({
 }) {
   const [open, setOpen] = useState(false)
   const selected = value ? toDate(value) : undefined
+  const today = toDate(sastDate(new Date()))
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -47,7 +55,10 @@ export function DatePicker({
           mode="single"
           autoFocus
           selected={selected}
-          defaultMonth={selected}
+          defaultMonth={selected && selected > today ? selected : today}
+          startMonth={today}
+          endMonth={new Date(today.getFullYear() + YEARS_AHEAD, 11)}
+          disabled={{ before: today }}
           captionLayout="dropdown"
           onSelect={(date) => {
             if (!date) return

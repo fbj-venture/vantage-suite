@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
 
-import { getServicePlan } from "./create-services.fn"
+import { getServiceCopyPlan, getServicePlan } from "./create-services.fn"
 
 import { getTemplate, listTemplates, searchTemplatePeople } from "./templates.fn"
 
@@ -25,4 +25,10 @@ export const servicePlanOptions = (templateId: string) =>
   queryOptions({
     queryKey: ["serving", "service-plan", templateId],
     queryFn: () => getServicePlan({ data: { templateId } }),
+  })
+
+export const serviceCopyPlanOptions = (serviceId: string) =>
+  queryOptions({
+    queryKey: ["serving", "service-copy-plan", serviceId],
+    queryFn: () => getServiceCopyPlan({ data: { serviceId } }),
   })

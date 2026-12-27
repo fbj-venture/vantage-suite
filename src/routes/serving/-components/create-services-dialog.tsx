@@ -1,12 +1,13 @@
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { CalendarPlusIcon } from "lucide-react"
-import { useState, type FormEvent } from "react"
+import { useState, type FormEvent, type RefObject } from "react"
 import { toast } from "sonner"
 
 import { DatePicker } from "#/components/date-picker"
 import { NumberInput } from "#/components/number-input"
 import { Badge } from "#/components/ui/badge"
+import { Spinner } from "#/components/spinner"
 import { Button } from "#/components/ui/button"
 import { Checkbox } from "#/components/ui/checkbox"
 import {
@@ -21,20 +22,31 @@ import {
 import { Input } from "#/components/ui/input"
 import { Label } from "#/components/ui/label"
 import {
-  nextDate,
+  copySchedule,
   occurrenceDates,
   sastDate,
   sastInstant,
   SERVICE_BATCH_MAX,
   serviceCount,
   timesError,
+  type Frequency,
+  type IntervalUnit,
 } from "#/lib/service-dates"
 import { formatServiceDate } from "#/lib/service-schedule"
-import { createTemplateServices, type getServicePlan } from "./create-services.fn"
-import { servicePlanOptions } from "./templates.queries"
-import { useTemplateChange } from "./use-template-change"
+import { createServiceCopies, createTemplateServices } from "./create-services.fn"
+import type { NewService } from "#/server/create-services.query"
+import type { Result } from "#/server/templates.query"
+import { serviceCopyPlanOptions, servicePlanOptions } from "./templates.queries"
+import { useServingChange } from "./use-serving-change"
 
-type Plan = NonNullable<Awaited<ReturnType<typeof getServicePlan>>>
+/** How the dates offered are spaced, and when a service like these already is. */
+type Plan = {
+  frequency: Frequency
+  occurrences: number | null
+  repeatEvery: number
+  repeatUnit: IntervalUnit
+  taken: Date[]
+}
 
 /** A button that opens the form for making services from a template. */
 export function CreateServicesDialog({ templateId, title }: { templateId: string; title: string }) {
@@ -81,8 +93,13 @@ export function CreateServicesDialog({ templateId, title }: { templateId: string
           </p>
         ) : (
           <CreateForm
-            templateId={templateId}
             plan={plan}
+            initialFirst={
+              plan.lastStart && plan.frequency !== "once"
+                ? copySchedule(sastDate(plan.lastStart), plan, sastDate(new Date())).first
+                : ""
+            }
+            create={(services) => createTemplateServices({ data: { templateId, services } })}
             startTime={plan.startTime}
             endTime={plan.endTime}
             onCreated={() => setOpen(false)}
@@ -95,28 +112,84 @@ export function CreateServicesDialog({ templateId, title }: { templateId: string
 
 type Change = { on?: boolean; startTime?: string; endTime?: string }
 
+/** The same form for copies of a service, opened from its menu. */
+export function CopyServiceDialog({
+  serviceId,
+  title,
+  open,
+  onOpenChange,
+  returnFocus,
+}: {
+  serviceId: string
+  title: string
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  returnFocus: RefObject<HTMLElement | null>
+}) {
+  const { data: plan, isError } = useQuery({
+    ...serviceCopyPlanOptions(serviceId),
+    enabled: open,
+  })
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        className="max-h-[90dvh] overflow-y-auto"
+        onCloseAutoFocus={(event) => {
+          event.preventDefault()
+          returnFocus.current?.focus()
+        }}
+      >
+        <DialogHeader>
+          <DialogTitle>Create services from {title}</DialogTitle>
+          <DialogDescription>
+            Each gets this service’s notes, teams and roles, with nobody allocated and no sermon.
+          </DialogDescription>
+        </DialogHeader>
+        {isError || plan === null ? (
+          <p role="alert" className="text-sm text-destructive">
+            The service could not be loaded.
+          </p>
+        ) : !plan ? (
+          <p className="text-sm text-muted-foreground">Loading…</p>
+        ) : (
+          <CreateForm
+            plan={{ ...plan, frequency: "repeating", occurrences: null }}
+            initialFirst={plan.first}
+            initialCount="1"
+            startTime={plan.startTime}
+            endTime={plan.endTime}
+            create={(services) => createServiceCopies({ data: { serviceId, services } })}
+            onCreated={() => onOpenChange(false)}
+          />
+        )}
+      </DialogContent>
+    </Dialog>
+  )
+}
+
 function CreateForm({
-  templateId,
   plan,
+  initialFirst,
+  initialCount = "4",
+  create,
   onCreated,
   ...defaults
 }: {
-  templateId: string
   plan: Plan
+  initialFirst: string
+  initialCount?: string
+  create: (services: NewService[]) => Promise<Result>
   startTime: string
   endTime: string
   onCreated: () => void
 }) {
-  const [first, setFirst] = useState(() =>
-    plan.lastStart && plan.frequency !== "once"
-      ? nextDate(sastDate(plan.lastStart), plan.repeatUnit, plan.repeatEvery)
-      : "",
-  )
-  const [asked, setAsked] = useState("4")
+  const [first, setFirst] = useState(initialFirst)
+  const [asked, setAsked] = useState(initialCount)
   // What the user has changed, by date. Everything else follows the template.
   const [changes, setChanges] = useState<Record<string, Change>>({})
   const [error, setError] = useState<string>()
-  const { run, busy } = useTemplateChange()
+  const { run, busy } = useServingChange()
 
   const taken = new Set(plan.taken.map((start) => start.getTime()))
   const count = serviceCount(plan.frequency, plan.occurrences, Number(asked))
@@ -126,7 +199,8 @@ function CreateForm({
       const startTime = change.startTime ?? defaults.startTime
       const endTime = change.endTime ?? defaults.endTime
       const clash = startTime !== "" && taken.has(sastInstant(date, startTime).getTime())
-      return { date, startTime, endTime, clash, on: change.on ?? !clash }
+      // One already there cannot be ticked; another time makes it a different service.
+      return { date, startTime, endTime, clash, on: !clash && (change.on ?? true) }
     },
   )
   const chosen = rows.filter((row) => row.on)
@@ -141,12 +215,7 @@ function CreateForm({
     setError(undefined)
     try {
       await run(() =>
-        createTemplateServices({
-          data: {
-            templateId,
-            services: chosen.map(({ date, startTime, endTime }) => ({ date, startTime, endTime })),
-          },
-        }),
+        create(chosen.map(({ date, startTime, endTime }) => ({ date, startTime, endTime }))),
       )
       toast.success(chosen.length === 1 ? "Service created." : `${chosen.length} services created.`)
       onCreated()
@@ -186,6 +255,7 @@ function CreateForm({
                 <label className="flex min-w-0 basis-full items-center gap-2 sm:flex-1 sm:basis-0">
                   <Checkbox
                     checked={row.on}
+                    disabled={row.clash}
                     onCheckedChange={(on) => change(row.date, { on: on === true })}
                   />
                   {day}
@@ -218,6 +288,7 @@ function CreateForm({
       )}
       <DialogFooter>
         <Button type="submit" disabled={busy || chosen.length === 0}>
+          {busy && <Spinner />}
           {busy
             ? "Creating…"
             : chosen.length === 1

@@ -191,6 +191,11 @@ export async function updateService(
     if (!series) return fail("That series no longer exists. Reload the page.")
   }
   const { title, date, startTime, endTime, notes, sermonTitle, seriesId } = input
+  const [before] = await tx
+    .select({ startsAt: calendarEvent.startsAt })
+    .from(service)
+    .innerJoin(calendarEvent, eq(calendarEvent.id, service.eventId))
+    .where(eq(service.id, serviceId))
   const [row] = await tx
     .update(service)
     .set({ title, notes, sermonTitle, sermonSeriesId: seriesId, updatedBy: by })
@@ -206,6 +211,17 @@ export async function updateService(
       updatedBy: by,
     })
     .where(eq(calendarEvent.id, row.eventId))
+  // A new time needs a fresh answer from everyone.
+  if (before && before.startsAt.getTime() !== sastInstant(date, startTime).getTime()) {
+    const teams = tx
+      .select({ id: serviceTeam.id })
+      .from(serviceTeam)
+      .where(eq(serviceTeam.serviceId, serviceId))
+    await tx
+      .update(serviceTeamPerson)
+      .set({ reply: null, repliedAt: null, repliedBy: null, declineReason: null })
+      .where(inArray(serviceTeamPerson.teamId, teams))
+  }
   return ok(serviceId)
 }
 

@@ -16,6 +16,7 @@ import { TEMPLATE_NAME_MAX, TEMPLATE_TEXT_MAX, tidyName } from "#/lib/template-r
 import { canSchedule } from "#/permissions/serving-permissions"
 import { requireScheduler } from "#/server/require-scheduler"
 import { requireServingViewer } from "#/server/require-serving-viewer"
+import { declineReasons, notifyStatuses } from "#/server/notify.query"
 import * as services from "#/server/service-detail.query"
 import { fileUrl } from "#/server/storage"
 import { searchPeopleQuery } from "#/server/templates.query"
@@ -49,6 +50,9 @@ export const getServiceDetail = createServerFn({ method: "GET" })
       ...rest,
       imageUrl: imageKey ? await fileUrl(imageKey) : null,
       canEdit: edits,
+      // Who has been told and what they answered, by assignment. For schedulers only.
+      statuses: edits ? await notifyStatuses(db, data.serviceId) : {},
+      declineReasons: edits ? await declineReasons(db, data.serviceId) : {},
       past: isPastService(found.startsAt, new Date()),
       teams: edits
         ? teams

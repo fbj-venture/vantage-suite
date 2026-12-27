@@ -1,0 +1,1 @@
+ALTER TABLE "serving"."service_team_person" ADD COLUMN "decline_reason" text;

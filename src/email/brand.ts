@@ -1,0 +1,14 @@
+/**
+ * The Vantage mark in emails: the V of public/vantage-icon.svg as a PNG, sent with the email and
+ * shown by its content id, so it needs no download. Mail clients do not show SVG.
+ */
+export const ICON_CID = "vantage-icon"
+
+const ICON_PNG =
+  "iVBORw0KGgoAAAANSUhEUgAAAFAAAABICAYAAABhlHJbAAAEu0lEQVR4nO2cz4rTUBTG+wiz7EoKxZUuujIbxQpFRFx0oWD8w3Q0CLORqgV1IQQRunMeYR7AxYDgKuh1+gLzCPMIfYTIGW/GGpt7vjRfe5OOPzjQ1Unna9L7+VOn1Wq1Wu3JrNeezI7ak1lqR173WiXpTge97nRw1J0OUjvyuvQeFiaIeiaIjkwQpXbkden3E4dJLw6TozhMUjvy+vceG958Ibxs5mVCtOHNF8LLZu4jRBvefCG8bOZlQrThzRfCy2Z+FmLuzsuPQS+Uu/PyA+9hYYLILAnv/E5E98RhYpaEd34nthzhZTNELuQILxtoDwMTRENHeGeD7InDZOgI72yQAE+RiwEBQnsYmCA6JQV4igToeoSzGWsXUx7hbNQ9VTFBNNbCQx7hOEzGWnjZI9wDApQDZcd1QXuIaAHKgeLcUwUTRDsFB0d+nIdIHCY7BQdHfs5P4kMgxAPtB+hOB4dAiOqeVTFBdACEd6jticPkAAjvz572ZNYpqDL56bgu3J0OOgVVJj/OPatggqgDhCd3p/PacZh0gPDk7vx7T3syi4EA1e+O7nQQAwHCNQIlV5iLJtb25Apz0fy7R77j5MQFQuy73oB8x8mJC4To3FMGE0R9IDw5mZ3fv3GY9IHw5GRevqc9mY2AAE+0H6g7HYyAANU9KCaIToAAR9qeOExOgADdeyQgIET1zUhAQIjqHg0JBghP/bAkGCA8/UOXRxQp10Ct6SPlukqtsbVFLc3yiLv22NqilmZ5xKE3BpZr9QsZLNfqniLkUCCV5hgqzSi21iDlGqk1SLkuXWtsbUFKM1JbkNJc7j1KcQZCVEupFGcgRHVPHinEQHhqaZdCDIRXvvzbWoOUa+cfi2ytQco17Ois60NKs1ZbemBpXu17WiQCEKDq+kQiAAHCzlBxfdmo4kJxfdlUEyBguVZdH1iu1T2I65OTWduDuD45mUtEtRwJh+EMJRyGMwRri/pBgLWFI4HlMSU5Q1PFGYKuT/0qAF0f768h6uAMvbk+Fr6doTfXx8KnM/Tu+lj4cobeXR8LH86wNq6PxaadYa1cH4tNOcOn+0MtuHSjro/FJpzh1Y+30y+3RkiAm3V9LNbtDF/t3kfC27zrY7FOZ3jtw5302/VnSIB+XB+LdTnDTw8eIuH5c30s1uEM++/uIuH5d30s2M7w8/AREmA9XB8LpjNslOtjwXSGjXN9LFjO8OuNPZeur5/rY8FyhlX+cbg318eC5QxX/e8J3lwfC5YzXAXvro8FyxmWxbvrY8FyhmWojetjwXKGKLVyfSxYzlCjdq6PBcsZuqit62PBcoZF1Nb1sWA5w2XU3vWxYDnDPLV3fSxYznCRxrg+FixnmNEo18eC5Qwb5/pYsJxhI10fi6rOsLGuj0UVZ9h418diVWfYeNfHYhVnuDWuj0VZZ7g1ro9FGWe4da6PBeoMt9L1sdCc4c19owWXNtL1sXA5w0uvj9M3T9Tw0sa6PhZFzvDeix9IeM11fSyWOcPL4+P0/SPo7rsYtUUj7wzD59+R8Jrv+lgsOsMrL38i4W2P62OROcPdPeju2y7Xx0LK9YV0fSzEGV5Y18fi7WOnrt9e18dC/aWv/9Fx/trhmvELmDMk5KmHtgQAAAAASUVORK5CYII="
+
+/** The attachments an email's HTML refers to. */
+export const inlineImages = (html: string) =>
+  html.includes(`cid:${ICON_CID}`)
+    ? [{ filename: "vantage.png", content: ICON_PNG, contentId: ICON_CID }]
+    : []

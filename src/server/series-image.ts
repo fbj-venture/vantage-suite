@@ -5,7 +5,7 @@ import { sermonSeries } from "#/db/schema"
 import { deleteFile, uploadFile } from "./storage"
 
 /** Removes a file nothing points at any more. A failure leaves a stray file, so it is only logged. */
-const discard = (key: string) =>
+export const discard = (key: string) =>
   deleteFile(key).catch((error: unknown) => console.error(`Could not delete ${key}`, error))
 
 /** Points a series at `key` (null for none) and returns the key it had, or throws if it has gone. */

@@ -48,8 +48,8 @@ describe("canManageSeries", () => {
   it.each([
     { levels: null, manage: false },
     { levels: ["viewer"], manage: false },
-    { levels: ["scheduler"], manage: false },
-    { levels: ["viewer", "scheduler"], manage: false },
+    { levels: ["scheduler"], manage: true },
+    { levels: ["viewer", "scheduler"], manage: true },
     { levels: ["all"], manage: true },
   ])("is $manage for $levels", ({ levels, manage }) => {
     expect(canManageSeries(defineServingPermissions(levels))).toBe(manage)

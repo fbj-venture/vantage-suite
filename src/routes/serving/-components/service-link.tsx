@@ -37,15 +37,28 @@ export function ServiceLink({
           iconClassName={featured ? "size-8" : "size-5"}
         />
         <span className="flex min-w-0 flex-col break-words">
-          <span className="text-sm text-muted-foreground">
+          {/* On a phone the date stands as the title, and the title is only read out. */}
+          <span
+            className={cn(
+              "text-sm text-muted-foreground max-sm:font-medium max-sm:text-primary",
+              featured && "max-sm:font-display max-sm:text-sm max-sm:font-bold",
+            )}
+          >
             {formatServiceDate(service.startsAt)}
           </span>
           <span
-            className={cn("font-medium", featured && "font-display text-lg font-bold sm:text-xl")}
+            className={cn(
+              "font-medium max-sm:sr-only",
+              featured && "font-display text-lg font-bold sm:text-xl",
+            )}
           >
             {service.title}
           </span>
-          {sermon && <span className="text-sm text-muted-foreground">{sermon}</span>}
+          {sermon && (
+            <span className={cn("text-sm text-muted-foreground", featured && "max-sm:text-xs")}>
+              {sermon}
+            </span>
+          )}
         </span>
       </Link>
       {actions}

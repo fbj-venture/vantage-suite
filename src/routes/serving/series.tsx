@@ -81,7 +81,7 @@ function SeriesPage() {
               No series match “{search.trim()}”.
             </p>
           ) : (
-            <ul className="flex flex-col divide-y rounded-md border">
+            <ul className="flex flex-col divide-y rounded-md border max-sm:gap-2 max-sm:divide-y-0 max-sm:rounded-none max-sm:border-0">
               {found.map((series) => (
                 <SeriesRow key={series.id} series={series} canManage={data.canManage} />
               ))}
@@ -107,11 +107,13 @@ function SeriesRow({ series, canManage }: { series: Series; canManage: boolean }
   }
 
   return (
-    <li className="flex flex-col">
-      <div className="flex flex-wrap items-center gap-2 p-3 sm:gap-4 sm:p-4">
+    <li className="flex flex-col max-sm:rounded-lg max-sm:border max-sm:bg-card">
+      {/* On a phone a card: the image, then the words, then the buttons on a line of their own. */}
+      <div className="flex flex-wrap items-center gap-2 p-3 max-sm:grid max-sm:grid-cols-[auto_1fr] max-sm:gap-1 max-sm:py-1.5 sm:gap-4 sm:p-4">
         <Button
           variant="ghost"
           size="icon"
+          className="max-sm:order-3 max-sm:size-7"
           aria-expanded={open}
           aria-controls={servicesId}
           aria-label={`Services in ${series.title}`}
@@ -119,17 +121,19 @@ function SeriesRow({ series, canManage }: { series: Series; canManage: boolean }
         >
           <ChevronDownIcon className={`transition-transform ${open ? "" : "-rotate-90"}`} />
         </Button>
-        {canManage ? (
-          <SeriesImageUpload
-            seriesId={series.id}
-            title={series.title}
-            url={series.imageUrl}
-            className="aspect-video w-16 sm:w-32"
-          />
-        ) : (
-          <SeriesImage url={series.imageUrl} className="aspect-video w-16 sm:w-32" />
-        )}
-        <div className="flex min-w-0 flex-1 flex-col break-words">
+        <div className="shrink-0 max-sm:order-1 max-sm:col-span-2">
+          {canManage ? (
+            <SeriesImageUpload
+              seriesId={series.id}
+              title={series.title}
+              url={series.imageUrl}
+              className="aspect-video w-full sm:w-32"
+            />
+          ) : (
+            <SeriesImage url={series.imageUrl} className="aspect-video w-full sm:w-32" />
+          )}
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col break-words max-sm:order-2 max-sm:col-span-2 max-sm:leading-tight">
           <span className="font-medium">{series.title}</span>
           {series.description && (
             <span className="text-sm text-muted-foreground">{series.description}</span>
@@ -139,7 +143,7 @@ function SeriesRow({ series, canManage }: { series: Series; canManage: boolean }
           </span>
         </div>
         {canManage && (
-          <div className="flex w-full justify-end gap-2 sm:w-auto">
+          <div className="flex w-full justify-end gap-2 max-sm:order-4 max-sm:gap-1 max-sm:[&_button]:size-7 sm:w-auto">
             <SeriesDialog
               series={series}
               trigger={

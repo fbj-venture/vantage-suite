@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { Route as personEdit } from "#/routes/people/$personId/edit"
+import { Route as orderItems } from "#/routes/serving/order-items"
 import { Route as templates } from "#/routes/serving/templates/route"
 
 vi.mock("#/permissions/app-access", () => ({ getAppUser: () => Promise.resolve({ id: "u" }) }))
@@ -24,6 +25,13 @@ describe("editing pages", () => {
     await expect(enter(personEdit)).rejects.toBeDefined()
     levels = { people: ["viewer", "editor"] }
     await expect(enter(personEdit)).resolves.toBeUndefined()
+  })
+
+  it("opens the order of service items page to a scheduler only", async () => {
+    levels = { serving: ["viewer", "template-editor"] }
+    await expect(enter(orderItems)).rejects.toBeDefined()
+    levels = { serving: ["viewer", "scheduler"] }
+    await expect(enter(orderItems)).resolves.toBeUndefined()
   })
 
   it("opens the template pages to a template editor only", async () => {

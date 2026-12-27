@@ -67,7 +67,7 @@ function ServingDashboardPage() {
               <Link to="/serving/order-items">
                 <ListOrderedIcon />
                 {/* The icon alone on a phone; the label is still read out. */}
-                <span className="sr-only sm:not-sr-only">Order of service items</span>
+                <span className="sr-only sm:not-sr-only">Service Items</span>
               </Link>
             </Button>
           )}

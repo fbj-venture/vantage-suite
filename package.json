@@ -23,6 +23,7 @@
     "db:seed-admin": "vpx ./scripts/seed-admin.ts",
     "db:seed-services": "vpx ./scripts/seed-services.ts",
     "db:import-people": "vpx ./scripts/import-people.ts",
+    "db:import-songs": "vpx ./scripts/import-songs.ts",
     "prepare": "vp config"
   },
   "dependencies": {

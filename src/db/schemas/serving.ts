@@ -15,6 +15,7 @@ import {
   pgSchema,
   type PgTableExtraConfigValue,
   text,
+  time,
   timestamp,
   unique,
   uuid,
@@ -46,11 +47,22 @@ const id = () =>
 // Templates.
 // ---------------------------------------------------------------------------
 
+// How often a template's services happen.
+export const frequency = servingSchema.enum("frequency", ["once", "fixed", "repeating"])
+export const repeatUnit = servingSchema.enum("repeat_unit", ["week", "month"])
+
 export const template = servingSchema.table("template", {
   id: id(),
   title: text().notNull(),
   notes: text(),
   position: integer().notNull().default(0), // Order in the list; ties go by title.
+  frequency: frequency().notNull().default("repeating"),
+  repeatEvery: integer().notNull().default(1), // Weeks or months between services.
+  repeatUnit: repeatUnit().notNull().default("week"),
+  occurrences: integer(), // How many services, when the frequency is fixed.
+  // Copied to each service's calendar event. Services cannot be created until both are set.
+  startTime: time(),
+  endTime: time(),
   ...auditColumns,
 })
 
@@ -177,6 +189,7 @@ export const serviceTeam = servingSchema.table(
     name: text().notNull(),
     description: text(),
     leaderId: uuid(), // A service_team_person of this team.
+    position: integer().notNull().default(0), // Copied from the template's team.
     ...auditColumns,
   },
   (t): PgTableExtraConfigValue[] => [

@@ -43,5 +43,8 @@ export const defineServingPermissions = (
 export const canEditTemplates = (ability: ServingAbility) =>
   ability.can("template-editor", "Serving")
 
+/** Whether the user may create services and allocate people to them. */
+export const canSchedule = (ability: ServingAbility) => ability.can("scheduler", "Serving")
+
 /** Whether the user may change sermon series, such as their images. Only `all` may. */
 export const canManageSeries = (ability: ServingAbility) => ability.can("manage", "Serving")

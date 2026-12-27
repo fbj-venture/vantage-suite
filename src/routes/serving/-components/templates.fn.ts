@@ -4,6 +4,7 @@ import * as v from "valibot"
 import { db } from "#/db"
 import { shortName } from "#/lib/person-format"
 import { searchTerms } from "#/lib/search-text"
+import { INTERVAL_MAX, SERVICE_BATCH_MAX } from "#/lib/service-dates"
 import { upcomingWindow } from "#/lib/service-schedule"
 import { TEMPLATE_NAME_MAX, TEMPLATE_TEXT_MAX, tidyName } from "#/lib/template-rules"
 import { requireTemplateEditor } from "#/server/require-template-editor"
@@ -70,6 +71,25 @@ export const updateTemplate = createServerFn({ method: "POST" })
   .validator(v.object({ templateId: Id, ...Template }))
   .handler(({ data: { templateId, ...input }, context }) =>
     db.transaction((tx) => templates.updateTemplate(tx, templateId, input, context.name)),
+  )
+
+export const updateTemplateSchedule = createServerFn({ method: "POST" })
+  .middleware([requireTemplateEditor])
+  .validator(
+    v.object({
+      templateId: Id,
+      frequency: v.picklist(["once", "fixed", "repeating"]),
+      repeatEvery: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(INTERVAL_MAX)),
+      repeatUnit: v.picklist(["week", "month"]),
+      occurrences: v.nullable(
+        v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(SERVICE_BATCH_MAX)),
+      ),
+      startTime: v.pipe(v.string(), v.isoTime()),
+      endTime: v.pipe(v.string(), v.isoTime()),
+    }),
+  )
+  .handler(({ data: { templateId, ...schedule }, context }) =>
+    db.transaction((tx) => templates.updateSchedule(tx, templateId, schedule, context.name)),
   )
 
 export const duplicateTemplate = createServerFn({ method: "POST" })

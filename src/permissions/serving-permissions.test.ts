@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { canEditTemplates, canManageSeries, defineServingPermissions } from "./serving-permissions"
+import {
+  canEditTemplates,
+  canManageSeries,
+  canSchedule,
+  defineServingPermissions,
+} from "./serving-permissions"
 
 describe("defineServingPermissions", () => {
   it("allows nothing without levels", () => {
@@ -67,5 +72,16 @@ describe("template-editor", () => {
     { levels: ["all"], edit: true },
   ])("templates can be edited: $edit for $levels", ({ levels, edit }) => {
     expect(canEditTemplates(defineServingPermissions(levels))).toBe(edit)
+  })
+})
+
+describe("canSchedule", () => {
+  it.each([
+    { levels: ["viewer"], allowed: false },
+    { levels: ["template-editor"], allowed: false },
+    { levels: ["scheduler"], allowed: true },
+    { levels: ["all"], allowed: true },
+  ])("is $allowed for $levels", ({ levels, allowed }) => {
+    expect(canSchedule(defineServingPermissions(levels))).toBe(allowed)
   })
 })

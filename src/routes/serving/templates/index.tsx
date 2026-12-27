@@ -1,15 +1,22 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
-import { LayoutTemplateIcon, PlusIcon } from "lucide-react"
+import { createFileRoute, getRouteApi, Link, useNavigate } from "@tanstack/react-router"
+import { ChevronDownIcon, LayoutTemplateIcon, PlusIcon } from "lucide-react"
+import { useState } from "react"
 
 import { AppBreadcrumb } from "#/components/app-breadcrumb"
 import { Button } from "#/components/ui/button"
+import { canSchedule, defineServingPermissions } from "#/permissions/serving-permissions"
+import { myPermissionsQuery } from "#/server/permissions.queries"
+import { CreateServicesDialog } from "../-components/create-services-dialog"
 import { EmptyPage } from "../-components/empty-page"
 import { SortableStack } from "../-components/sortable-stack"
 import { NameDialog } from "../-components/template-dialogs"
+import { TemplateDetails } from "../-components/template-details"
 import { createTemplate, reorderTemplates } from "../-components/templates.fn"
 import { templatesOptions } from "../-components/templates.queries"
 import { useTemplateChange } from "../-components/use-template-change"
+
+const layout = getRouteApi("/serving")
 
 export const Route = createFileRoute("/serving/templates/")({
   loader: ({ context }) => context.queryClient.query(templatesOptions),
@@ -21,6 +28,18 @@ function TemplatesPage() {
   const navigate = useNavigate()
   const { run, apply } = useTemplateChange()
   const queryClient = useQueryClient()
+  // Already loaded by the /serving layout.
+  const user = layout.useLoaderData()
+  const { data: permissions } = useQuery(myPermissionsQuery(user.id))
+  const schedules = canSchedule(defineServingPermissions(permissions?.serving))
+
+  // Templates start closed, and each loads its details when opened.
+  const [opened, setOpened] = useState<ReadonlySet<string>>(new Set())
+  function toggle(id: string) {
+    const next = new Set(opened)
+    if (!next.delete(id)) next.add(id)
+    setOpened(next)
+  }
 
   function reorder(moved: NonNullable<typeof data>) {
     // Shown in the new order at once; reloading after the save puts it back if that fails.
@@ -69,21 +88,48 @@ function TemplatesPage() {
             nameOf={(template) => template.title}
             onReorder={reorder}
           >
-            {(template, handle) => (
-              <div className="flex items-center gap-2 bg-background pr-3">
-                <Link
-                  to="/serving/templates/$templateId"
-                  params={{ templateId: template.id }}
-                  className="flex min-w-0 flex-1 flex-col p-4 outline-none hover:bg-accent focus-visible:bg-accent"
-                >
-                  <span className="font-medium">{template.title}</span>
-                  {template.notes && (
-                    <span className="truncate text-sm text-muted-foreground">{template.notes}</span>
-                  )}
-                </Link>
-                {handle}
-              </div>
-            )}
+            {(template, handle) => {
+              const open = opened.has(template.id)
+              const detailsId = `template-${template.id}`
+              return (
+                <div className="bg-background">
+                  <div className="flex items-center gap-2 pr-3">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="ml-2"
+                      aria-expanded={open}
+                      aria-controls={detailsId}
+                      aria-label={`Details of ${template.title}`}
+                      onClick={() => toggle(template.id)}
+                    >
+                      <ChevronDownIcon
+                        className={`transition-transform ${open ? "" : "-rotate-90"}`}
+                      />
+                    </Button>
+                    <Link
+                      to="/serving/templates/$templateId"
+                      params={{ templateId: template.id }}
+                      className="flex min-w-0 flex-1 flex-col p-4 pl-2 outline-none hover:bg-accent focus-visible:bg-accent"
+                    >
+                      <span className="font-bold">{template.title}</span>
+                      {!open && template.notes && (
+                        <span className="truncate text-sm text-muted-foreground">
+                          {template.notes}
+                        </span>
+                      )}
+                    </Link>
+                    {schedules && (
+                      <CreateServicesDialog templateId={template.id} title={template.title} />
+                    )}
+                    {handle}
+                  </div>
+                  <div id={detailsId} hidden={!open} className="pr-4 pb-4 pl-13">
+                    {open && <TemplateDetails templateId={template.id} />}
+                  </div>
+                </div>
+              )
+            }}
           </SortableStack>
         </div>
       )}

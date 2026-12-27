@@ -14,7 +14,9 @@ import * as v from "valibot"
 
 import { AppBreadcrumb } from "#/components/app-breadcrumb"
 import { Button } from "#/components/ui/button"
+import { scheduleText } from "#/lib/service-dates"
 import { EmptyPage } from "../-components/empty-page"
+import { ScheduleDialog } from "../-components/schedule-dialog"
 import { SortableTeams } from "../-components/sortable-teams"
 import { DeleteDialog, NameDialog } from "../-components/template-dialogs"
 import {
@@ -72,75 +74,81 @@ function TemplatePage() {
         <p className="text-sm text-muted-foreground">Loading…</p>
       ) : (
         <>
-          <div className="flex flex-wrap items-start gap-3">
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <h1 className="font-display text-2xl font-bold">{template.title}</h1>
+          <header className="flex flex-col gap-2">
+            <div className="flex flex-wrap items-start gap-3">
+              <h1 className="min-w-0 flex-1 font-display text-2xl font-bold">{template.title}</h1>
+              <div className="flex flex-wrap gap-2">
+                {teams.length > 1 && (
+                  <Button
+                    variant="outline"
+                    onClick={() =>
+                      setClosed(new Set(allClosed ? [] : teams.map((team) => team.id)))
+                    }
+                  >
+                    {allClosed ? <ChevronsUpDownIcon /> : <ChevronsDownUpIcon />}
+                    {allClosed ? "Expand all" : "Collapse all"}
+                  </Button>
+                )}
+                <NameDialog
+                  title="Edit template"
+                  textLabel="Notes"
+                  name={template.title}
+                  text={template.notes ?? ""}
+                  onSave={({ name, text }) =>
+                    run(() => updateTemplate({ data: { templateId, title: name, notes: text } }))
+                  }
+                  trigger={
+                    <Button variant="outline">
+                      <PencilIcon />
+                      Edit
+                    </Button>
+                  }
+                />
+                <ScheduleDialog templateId={templateId} schedule={template} />
+                <Button
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() =>
+                    apply(async () => {
+                      const result = await duplicateTemplate({ data: { templateId } })
+                      if (result.ok && result.id) await open(result.id)
+                      return result
+                    })
+                  }
+                >
+                  <CopyIcon />
+                  Duplicate
+                </Button>
+                <DeleteDialog
+                  title={`Delete ${template.title}?`}
+                  onDelete={() =>
+                    run(async () => {
+                      const result = await deleteTemplate({ data: { templateId } })
+                      // Leave before reloading, so this page does not show "not found".
+                      if (result.ok) await navigate({ to: "/serving/templates" })
+                      return result
+                    })
+                  }
+                  trigger={
+                    <Button variant="destructive">
+                      <Trash2Icon />
+                      Delete
+                    </Button>
+                  }
+                >
+                  Its teams and roles are deleted too. Past services keep their rosters.
+                </DeleteDialog>
+              </div>
+            </div>
+            <div className="flex flex-col gap-1">
+              <p className="text-sm font-medium">{scheduleText(template)}</p>
               {template.notes && (
                 <p className="whitespace-pre-line text-sm text-muted-foreground">
                   {template.notes}
                 </p>
               )}
             </div>
-            <div className="flex flex-wrap gap-2">
-              {teams.length > 1 && (
-                <Button
-                  variant="outline"
-                  onClick={() => setClosed(new Set(allClosed ? [] : teams.map((team) => team.id)))}
-                >
-                  {allClosed ? <ChevronsUpDownIcon /> : <ChevronsDownUpIcon />}
-                  {allClosed ? "Expand all" : "Collapse all"}
-                </Button>
-              )}
-              <NameDialog
-                title="Edit template"
-                textLabel="Notes"
-                name={template.title}
-                text={template.notes ?? ""}
-                onSave={({ name, text }) =>
-                  run(() => updateTemplate({ data: { templateId, title: name, notes: text } }))
-                }
-                trigger={
-                  <Button variant="outline">
-                    <PencilIcon />
-                    Edit
-                  </Button>
-                }
-              />
-              <Button
-                variant="outline"
-                disabled={busy}
-                onClick={() =>
-                  apply(async () => {
-                    const result = await duplicateTemplate({ data: { templateId } })
-                    if (result.ok && result.id) await open(result.id)
-                    return result
-                  })
-                }
-              >
-                <CopyIcon />
-                Duplicate
-              </Button>
-              <DeleteDialog
-                title={`Delete ${template.title}?`}
-                onDelete={() =>
-                  run(async () => {
-                    const result = await deleteTemplate({ data: { templateId } })
-                    // Leave before reloading, so this page does not show "not found".
-                    if (result.ok) await navigate({ to: "/serving/templates" })
-                    return result
-                  })
-                }
-                trigger={
-                  <Button variant="outline">
-                    <Trash2Icon />
-                    Delete
-                  </Button>
-                }
-              >
-                Its teams and roles are deleted too. Past services keep their rosters.
-              </DeleteDialog>
-            </div>
-          </div>
+          </header>
 
           {template.teams.length === 0 && (
             <EmptyPage icon={LayoutTemplateIcon} title="No teams yet">

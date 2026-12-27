@@ -6,7 +6,7 @@ import {
   TriangleAlertIcon,
   XIcon,
 } from "lucide-react"
-import { useId, useState } from "react"
+import { useId, useState, type ReactNode } from "react"
 import { toast } from "sonner"
 
 import { SavingMark } from "#/components/spinner"
@@ -70,7 +70,10 @@ export function ServiceTeamCard({
   team,
   open,
   onOpenChange,
+  actions,
 }: {
+  /** Shown at the right of the team's name. */
+  actions?: ReactNode
   service: Service
   team: Shown<Service["teams"][number]>
   open: boolean
@@ -119,6 +122,7 @@ export function ServiceTeamCard({
             <p className="text-sm text-muted-foreground">{team.description}</p>
           )}
         </div>
+        {actions}
         {canEdit && (
           <div className="flex items-center gap-1">
             <NameDialog

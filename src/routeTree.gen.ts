@@ -8,323 +8,333 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AdminRouteRouteImport } from './routes/admin/route'
-import { Route as CalendarRouteRouteImport } from './routes/calendar/route'
-import { Route as DashboardRouteImport } from './routes/dashboard'
-import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
-import { Route as GroupsRouteRouteImport } from './routes/groups/route'
-import { Route as PeopleRouteRouteImport } from './routes/people/route'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as ServingRouteRouteImport } from './routes/serving/route'
-import { Route as ShepherdingRouteRouteImport } from './routes/shepherding/route'
-import { Route as AdminIndexRouteImport } from './routes/admin/index'
-import { Route as CalendarIndexRouteImport } from './routes/calendar/index'
-import { Route as GroupsIndexRouteImport } from './routes/groups/index'
-import { Route as PeopleIndexRouteImport } from './routes/people/index'
-import { Route as ServingIndexRouteImport } from './routes/serving/index'
-import { Route as ServingMyServingRouteImport } from './routes/serving/my-serving'
-import { Route as ServingSeriesRouteImport } from './routes/serving/series'
-import { Route as ServingTemplatesRouteRouteImport } from './routes/serving/templates/route'
-import { Route as ShepherdingIndexRouteImport } from './routes/shepherding/index'
-import { Route as AdminUsersUserIdRouteImport } from './routes/admin/users.$userId'
-import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
-import { Route as PeoplePersonIdIndexRouteImport } from './routes/people/$personId/index'
-import { Route as PeoplePersonIdEditRouteImport } from './routes/people/$personId/edit'
-import { Route as ServingServicesServiceIdRouteImport } from './routes/serving/services/$serviceId'
-import { Route as ServingTemplatesIndexRouteImport } from './routes/serving/templates/index'
-import { Route as ServingTemplatesTemplateIdRouteImport } from './routes/serving/templates/$templateId'
+import { Route as rootRouteImport } from "./routes/__root"
+import { Route as IndexRouteImport } from "./routes/index"
+import { Route as AdminRouteRouteImport } from "./routes/admin/route"
+import { Route as CalendarRouteRouteImport } from "./routes/calendar/route"
+import { Route as DashboardRouteImport } from "./routes/dashboard"
+import { Route as ForgotPasswordRouteImport } from "./routes/forgot-password"
+import { Route as GroupsRouteRouteImport } from "./routes/groups/route"
+import { Route as PeopleRouteRouteImport } from "./routes/people/route"
+import { Route as ResetPasswordRouteImport } from "./routes/reset-password"
+import { Route as ServingRouteRouteImport } from "./routes/serving/route"
+import { Route as ShepherdingRouteRouteImport } from "./routes/shepherding/route"
+import { Route as AdminIndexRouteImport } from "./routes/admin/index"
+import { Route as CalendarIndexRouteImport } from "./routes/calendar/index"
+import { Route as GroupsIndexRouteImport } from "./routes/groups/index"
+import { Route as PeopleIndexRouteImport } from "./routes/people/index"
+import { Route as ServingIndexRouteImport } from "./routes/serving/index"
+import { Route as ServingMyServingRouteImport } from "./routes/serving/my-serving"
+import { Route as ServingOrderItemsRouteImport } from "./routes/serving/order-items"
+import { Route as ServingSeriesRouteImport } from "./routes/serving/series"
+import { Route as ServingTemplatesRouteRouteImport } from "./routes/serving/templates/route"
+import { Route as ShepherdingIndexRouteImport } from "./routes/shepherding/index"
+import { Route as AdminUsersUserIdRouteImport } from "./routes/admin/users.$userId"
+import { Route as ApiAuthSplatRouteImport } from "./routes/api/auth/$"
+import { Route as PeoplePersonIdIndexRouteImport } from "./routes/people/$personId/index"
+import { Route as PeoplePersonIdEditRouteImport } from "./routes/people/$personId/edit"
+import { Route as ServingServicesServiceIdRouteImport } from "./routes/serving/services/$serviceId"
+import { Route as ServingTemplatesIndexRouteImport } from "./routes/serving/templates/index"
+import { Route as ServingTemplatesTemplateIdRouteImport } from "./routes/serving/templates/$templateId"
 
 const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+  id: "/",
+  path: "/",
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRouteRoute = AdminRouteRouteImport.update({
-  id: '/admin',
-  path: '/admin',
+  id: "/admin",
+  path: "/admin",
   getParentRoute: () => rootRouteImport,
 } as any)
 const CalendarRouteRoute = CalendarRouteRouteImport.update({
-  id: '/calendar',
-  path: '/calendar',
+  id: "/calendar",
+  path: "/calendar",
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
+  id: "/dashboard",
+  path: "/dashboard",
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
-  id: '/forgot-password',
-  path: '/forgot-password',
+  id: "/forgot-password",
+  path: "/forgot-password",
   getParentRoute: () => rootRouteImport,
 } as any)
 const GroupsRouteRoute = GroupsRouteRouteImport.update({
-  id: '/groups',
-  path: '/groups',
+  id: "/groups",
+  path: "/groups",
   getParentRoute: () => rootRouteImport,
 } as any)
 const PeopleRouteRoute = PeopleRouteRouteImport.update({
-  id: '/people',
-  path: '/people',
+  id: "/people",
+  path: "/people",
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
+  id: "/reset-password",
+  path: "/reset-password",
   getParentRoute: () => rootRouteImport,
 } as any)
 const ServingRouteRoute = ServingRouteRouteImport.update({
-  id: '/serving',
-  path: '/serving',
+  id: "/serving",
+  path: "/serving",
   getParentRoute: () => rootRouteImport,
 } as any)
 const ShepherdingRouteRoute = ShepherdingRouteRouteImport.update({
-  id: '/shepherding',
-  path: '/shepherding',
+  id: "/shepherding",
+  path: "/shepherding",
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
-  id: '/',
-  path: '/',
+  id: "/",
+  path: "/",
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const CalendarIndexRoute = CalendarIndexRouteImport.update({
-  id: '/',
-  path: '/',
+  id: "/",
+  path: "/",
   getParentRoute: () => CalendarRouteRoute,
 } as any)
 const GroupsIndexRoute = GroupsIndexRouteImport.update({
-  id: '/',
-  path: '/',
+  id: "/",
+  path: "/",
   getParentRoute: () => GroupsRouteRoute,
 } as any)
 const PeopleIndexRoute = PeopleIndexRouteImport.update({
-  id: '/',
-  path: '/',
+  id: "/",
+  path: "/",
   getParentRoute: () => PeopleRouteRoute,
 } as any)
 const ServingIndexRoute = ServingIndexRouteImport.update({
-  id: '/',
-  path: '/',
+  id: "/",
+  path: "/",
   getParentRoute: () => ServingRouteRoute,
 } as any)
 const ServingMyServingRoute = ServingMyServingRouteImport.update({
-  id: '/my-serving',
-  path: '/my-serving',
+  id: "/my-serving",
+  path: "/my-serving",
+  getParentRoute: () => ServingRouteRoute,
+} as any)
+const ServingOrderItemsRoute = ServingOrderItemsRouteImport.update({
+  id: "/order-items",
+  path: "/order-items",
   getParentRoute: () => ServingRouteRoute,
 } as any)
 const ServingSeriesRoute = ServingSeriesRouteImport.update({
-  id: '/series',
-  path: '/series',
+  id: "/series",
+  path: "/series",
   getParentRoute: () => ServingRouteRoute,
 } as any)
 const ServingTemplatesRouteRoute = ServingTemplatesRouteRouteImport.update({
-  id: '/templates',
-  path: '/templates',
+  id: "/templates",
+  path: "/templates",
   getParentRoute: () => ServingRouteRoute,
 } as any)
 const ShepherdingIndexRoute = ShepherdingIndexRouteImport.update({
-  id: '/',
-  path: '/',
+  id: "/",
+  path: "/",
   getParentRoute: () => ShepherdingRouteRoute,
 } as any)
 const AdminUsersUserIdRoute = AdminUsersUserIdRouteImport.update({
-  id: '/users/$userId',
-  path: '/users/$userId',
+  id: "/users/$userId",
+  path: "/users/$userId",
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
-  id: '/api/auth/$',
-  path: '/api/auth/$',
+  id: "/api/auth/$",
+  path: "/api/auth/$",
   getParentRoute: () => rootRouteImport,
 } as any)
 const PeoplePersonIdIndexRoute = PeoplePersonIdIndexRouteImport.update({
-  id: '/$personId/',
-  path: '/$personId/',
+  id: "/$personId/",
+  path: "/$personId/",
   getParentRoute: () => PeopleRouteRoute,
 } as any)
 const PeoplePersonIdEditRoute = PeoplePersonIdEditRouteImport.update({
-  id: '/$personId/edit',
-  path: '/$personId/edit',
+  id: "/$personId/edit",
+  path: "/$personId/edit",
   getParentRoute: () => PeopleRouteRoute,
 } as any)
-const ServingServicesServiceIdRoute =
-  ServingServicesServiceIdRouteImport.update({
-    id: '/services/$serviceId',
-    path: '/services/$serviceId',
-    getParentRoute: () => ServingRouteRoute,
-  } as any)
+const ServingServicesServiceIdRoute = ServingServicesServiceIdRouteImport.update({
+  id: "/services/$serviceId",
+  path: "/services/$serviceId",
+  getParentRoute: () => ServingRouteRoute,
+} as any)
 const ServingTemplatesIndexRoute = ServingTemplatesIndexRouteImport.update({
-  id: '/',
-  path: '/',
+  id: "/",
+  path: "/",
   getParentRoute: () => ServingTemplatesRouteRoute,
 } as any)
-const ServingTemplatesTemplateIdRoute =
-  ServingTemplatesTemplateIdRouteImport.update({
-    id: '/$templateId',
-    path: '/$templateId',
-    getParentRoute: () => ServingTemplatesRouteRoute,
-  } as any)
+const ServingTemplatesTemplateIdRoute = ServingTemplatesTemplateIdRouteImport.update({
+  id: "/$templateId",
+  path: "/$templateId",
+  getParentRoute: () => ServingTemplatesRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/admin': typeof AdminRouteRouteWithChildren
-  '/calendar': typeof CalendarRouteRouteWithChildren
-  '/groups': typeof GroupsRouteRouteWithChildren
-  '/people': typeof PeopleRouteRouteWithChildren
-  '/serving': typeof ServingRouteRouteWithChildren
-  '/shepherding': typeof ShepherdingRouteRouteWithChildren
-  '/dashboard': typeof DashboardRoute
-  '/forgot-password': typeof ForgotPasswordRoute
-  '/reset-password': typeof ResetPasswordRoute
-  '/serving/templates': typeof ServingTemplatesRouteRouteWithChildren
-  '/serving/my-serving': typeof ServingMyServingRoute
-  '/serving/series': typeof ServingSeriesRoute
-  '/admin/': typeof AdminIndexRoute
-  '/calendar/': typeof CalendarIndexRoute
-  '/groups/': typeof GroupsIndexRoute
-  '/people/': typeof PeopleIndexRoute
-  '/serving/': typeof ServingIndexRoute
-  '/shepherding/': typeof ShepherdingIndexRoute
-  '/admin/users/$userId': typeof AdminUsersUserIdRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
-  '/people/$personId/edit': typeof PeoplePersonIdEditRoute
-  '/serving/services/$serviceId': typeof ServingServicesServiceIdRoute
-  '/serving/templates/$templateId': typeof ServingTemplatesTemplateIdRoute
-  '/people/$personId/': typeof PeoplePersonIdIndexRoute
-  '/serving/templates/': typeof ServingTemplatesIndexRoute
+  "/": typeof IndexRoute
+  "/admin": typeof AdminRouteRouteWithChildren
+  "/calendar": typeof CalendarRouteRouteWithChildren
+  "/groups": typeof GroupsRouteRouteWithChildren
+  "/people": typeof PeopleRouteRouteWithChildren
+  "/serving": typeof ServingRouteRouteWithChildren
+  "/shepherding": typeof ShepherdingRouteRouteWithChildren
+  "/dashboard": typeof DashboardRoute
+  "/forgot-password": typeof ForgotPasswordRoute
+  "/reset-password": typeof ResetPasswordRoute
+  "/serving/templates": typeof ServingTemplatesRouteRouteWithChildren
+  "/serving/my-serving": typeof ServingMyServingRoute
+  "/serving/order-items": typeof ServingOrderItemsRoute
+  "/serving/series": typeof ServingSeriesRoute
+  "/admin/": typeof AdminIndexRoute
+  "/calendar/": typeof CalendarIndexRoute
+  "/groups/": typeof GroupsIndexRoute
+  "/people/": typeof PeopleIndexRoute
+  "/serving/": typeof ServingIndexRoute
+  "/shepherding/": typeof ShepherdingIndexRoute
+  "/admin/users/$userId": typeof AdminUsersUserIdRoute
+  "/api/auth/$": typeof ApiAuthSplatRoute
+  "/people/$personId/edit": typeof PeoplePersonIdEditRoute
+  "/serving/services/$serviceId": typeof ServingServicesServiceIdRoute
+  "/serving/templates/$templateId": typeof ServingTemplatesTemplateIdRoute
+  "/people/$personId/": typeof PeoplePersonIdIndexRoute
+  "/serving/templates/": typeof ServingTemplatesIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/dashboard': typeof DashboardRoute
-  '/forgot-password': typeof ForgotPasswordRoute
-  '/reset-password': typeof ResetPasswordRoute
-  '/serving/my-serving': typeof ServingMyServingRoute
-  '/serving/series': typeof ServingSeriesRoute
-  '/admin': typeof AdminIndexRoute
-  '/calendar': typeof CalendarIndexRoute
-  '/groups': typeof GroupsIndexRoute
-  '/people': typeof PeopleIndexRoute
-  '/serving': typeof ServingIndexRoute
-  '/shepherding': typeof ShepherdingIndexRoute
-  '/admin/users/$userId': typeof AdminUsersUserIdRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
-  '/people/$personId/edit': typeof PeoplePersonIdEditRoute
-  '/serving/services/$serviceId': typeof ServingServicesServiceIdRoute
-  '/serving/templates/$templateId': typeof ServingTemplatesTemplateIdRoute
-  '/people/$personId': typeof PeoplePersonIdIndexRoute
-  '/serving/templates': typeof ServingTemplatesIndexRoute
+  "/": typeof IndexRoute
+  "/dashboard": typeof DashboardRoute
+  "/forgot-password": typeof ForgotPasswordRoute
+  "/reset-password": typeof ResetPasswordRoute
+  "/serving/my-serving": typeof ServingMyServingRoute
+  "/serving/order-items": typeof ServingOrderItemsRoute
+  "/serving/series": typeof ServingSeriesRoute
+  "/admin": typeof AdminIndexRoute
+  "/calendar": typeof CalendarIndexRoute
+  "/groups": typeof GroupsIndexRoute
+  "/people": typeof PeopleIndexRoute
+  "/serving": typeof ServingIndexRoute
+  "/shepherding": typeof ShepherdingIndexRoute
+  "/admin/users/$userId": typeof AdminUsersUserIdRoute
+  "/api/auth/$": typeof ApiAuthSplatRoute
+  "/people/$personId/edit": typeof PeoplePersonIdEditRoute
+  "/serving/services/$serviceId": typeof ServingServicesServiceIdRoute
+  "/serving/templates/$templateId": typeof ServingTemplatesTemplateIdRoute
+  "/people/$personId": typeof PeoplePersonIdIndexRoute
+  "/serving/templates": typeof ServingTemplatesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/admin': typeof AdminRouteRouteWithChildren
-  '/calendar': typeof CalendarRouteRouteWithChildren
-  '/groups': typeof GroupsRouteRouteWithChildren
-  '/people': typeof PeopleRouteRouteWithChildren
-  '/serving': typeof ServingRouteRouteWithChildren
-  '/shepherding': typeof ShepherdingRouteRouteWithChildren
-  '/dashboard': typeof DashboardRoute
-  '/forgot-password': typeof ForgotPasswordRoute
-  '/reset-password': typeof ResetPasswordRoute
-  '/serving/templates': typeof ServingTemplatesRouteRouteWithChildren
-  '/serving/my-serving': typeof ServingMyServingRoute
-  '/serving/series': typeof ServingSeriesRoute
-  '/admin/': typeof AdminIndexRoute
-  '/calendar/': typeof CalendarIndexRoute
-  '/groups/': typeof GroupsIndexRoute
-  '/people/': typeof PeopleIndexRoute
-  '/serving/': typeof ServingIndexRoute
-  '/shepherding/': typeof ShepherdingIndexRoute
-  '/admin/users/$userId': typeof AdminUsersUserIdRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
-  '/people/$personId/edit': typeof PeoplePersonIdEditRoute
-  '/serving/services/$serviceId': typeof ServingServicesServiceIdRoute
-  '/serving/templates/$templateId': typeof ServingTemplatesTemplateIdRoute
-  '/people/$personId/': typeof PeoplePersonIdIndexRoute
-  '/serving/templates/': typeof ServingTemplatesIndexRoute
+  "/": typeof IndexRoute
+  "/admin": typeof AdminRouteRouteWithChildren
+  "/calendar": typeof CalendarRouteRouteWithChildren
+  "/groups": typeof GroupsRouteRouteWithChildren
+  "/people": typeof PeopleRouteRouteWithChildren
+  "/serving": typeof ServingRouteRouteWithChildren
+  "/shepherding": typeof ShepherdingRouteRouteWithChildren
+  "/dashboard": typeof DashboardRoute
+  "/forgot-password": typeof ForgotPasswordRoute
+  "/reset-password": typeof ResetPasswordRoute
+  "/serving/templates": typeof ServingTemplatesRouteRouteWithChildren
+  "/serving/my-serving": typeof ServingMyServingRoute
+  "/serving/order-items": typeof ServingOrderItemsRoute
+  "/serving/series": typeof ServingSeriesRoute
+  "/admin/": typeof AdminIndexRoute
+  "/calendar/": typeof CalendarIndexRoute
+  "/groups/": typeof GroupsIndexRoute
+  "/people/": typeof PeopleIndexRoute
+  "/serving/": typeof ServingIndexRoute
+  "/shepherding/": typeof ShepherdingIndexRoute
+  "/admin/users/$userId": typeof AdminUsersUserIdRoute
+  "/api/auth/$": typeof ApiAuthSplatRoute
+  "/people/$personId/edit": typeof PeoplePersonIdEditRoute
+  "/serving/services/$serviceId": typeof ServingServicesServiceIdRoute
+  "/serving/templates/$templateId": typeof ServingTemplatesTemplateIdRoute
+  "/people/$personId/": typeof PeoplePersonIdIndexRoute
+  "/serving/templates/": typeof ServingTemplatesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/'
-    | '/admin'
-    | '/calendar'
-    | '/groups'
-    | '/people'
-    | '/serving'
-    | '/shepherding'
-    | '/dashboard'
-    | '/forgot-password'
-    | '/reset-password'
-    | '/serving/templates'
-    | '/serving/my-serving'
-    | '/serving/series'
-    | '/admin/'
-    | '/calendar/'
-    | '/groups/'
-    | '/people/'
-    | '/serving/'
-    | '/shepherding/'
-    | '/admin/users/$userId'
-    | '/api/auth/$'
-    | '/people/$personId/edit'
-    | '/serving/services/$serviceId'
-    | '/serving/templates/$templateId'
-    | '/people/$personId/'
-    | '/serving/templates/'
+    | "/"
+    | "/admin"
+    | "/calendar"
+    | "/groups"
+    | "/people"
+    | "/serving"
+    | "/shepherding"
+    | "/dashboard"
+    | "/forgot-password"
+    | "/reset-password"
+    | "/serving/templates"
+    | "/serving/my-serving"
+    | "/serving/order-items"
+    | "/serving/series"
+    | "/admin/"
+    | "/calendar/"
+    | "/groups/"
+    | "/people/"
+    | "/serving/"
+    | "/shepherding/"
+    | "/admin/users/$userId"
+    | "/api/auth/$"
+    | "/people/$personId/edit"
+    | "/serving/services/$serviceId"
+    | "/serving/templates/$templateId"
+    | "/people/$personId/"
+    | "/serving/templates/"
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/'
-    | '/dashboard'
-    | '/forgot-password'
-    | '/reset-password'
-    | '/serving/my-serving'
-    | '/serving/series'
-    | '/admin'
-    | '/calendar'
-    | '/groups'
-    | '/people'
-    | '/serving'
-    | '/shepherding'
-    | '/admin/users/$userId'
-    | '/api/auth/$'
-    | '/people/$personId/edit'
-    | '/serving/services/$serviceId'
-    | '/serving/templates/$templateId'
-    | '/people/$personId'
-    | '/serving/templates'
+    | "/"
+    | "/dashboard"
+    | "/forgot-password"
+    | "/reset-password"
+    | "/serving/my-serving"
+    | "/serving/order-items"
+    | "/serving/series"
+    | "/admin"
+    | "/calendar"
+    | "/groups"
+    | "/people"
+    | "/serving"
+    | "/shepherding"
+    | "/admin/users/$userId"
+    | "/api/auth/$"
+    | "/people/$personId/edit"
+    | "/serving/services/$serviceId"
+    | "/serving/templates/$templateId"
+    | "/people/$personId"
+    | "/serving/templates"
   id:
-    | '__root__'
-    | '/'
-    | '/admin'
-    | '/calendar'
-    | '/groups'
-    | '/people'
-    | '/serving'
-    | '/shepherding'
-    | '/dashboard'
-    | '/forgot-password'
-    | '/reset-password'
-    | '/serving/templates'
-    | '/serving/my-serving'
-    | '/serving/series'
-    | '/admin/'
-    | '/calendar/'
-    | '/groups/'
-    | '/people/'
-    | '/serving/'
-    | '/shepherding/'
-    | '/admin/users/$userId'
-    | '/api/auth/$'
-    | '/people/$personId/edit'
-    | '/serving/services/$serviceId'
-    | '/serving/templates/$templateId'
-    | '/people/$personId/'
-    | '/serving/templates/'
+    | "__root__"
+    | "/"
+    | "/admin"
+    | "/calendar"
+    | "/groups"
+    | "/people"
+    | "/serving"
+    | "/shepherding"
+    | "/dashboard"
+    | "/forgot-password"
+    | "/reset-password"
+    | "/serving/templates"
+    | "/serving/my-serving"
+    | "/serving/order-items"
+    | "/serving/series"
+    | "/admin/"
+    | "/calendar/"
+    | "/groups/"
+    | "/people/"
+    | "/serving/"
+    | "/shepherding/"
+    | "/admin/users/$userId"
+    | "/api/auth/$"
+    | "/people/$personId/edit"
+    | "/serving/services/$serviceId"
+    | "/serving/templates/$templateId"
+    | "/people/$personId/"
+    | "/serving/templates/"
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -341,187 +351,194 @@ export interface RootRouteChildren {
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
-declare module '@tanstack/react-router' {
+declare module "@tanstack/react-router" {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
+    "/": {
+      id: "/"
+      path: "/"
+      fullPath: "/"
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
+    "/admin": {
+      id: "/admin"
+      path: "/admin"
+      fullPath: "/admin"
       preLoaderRoute: typeof AdminRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/calendar': {
-      id: '/calendar'
-      path: '/calendar'
-      fullPath: '/calendar'
+    "/calendar": {
+      id: "/calendar"
+      path: "/calendar"
+      fullPath: "/calendar"
       preLoaderRoute: typeof CalendarRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/dashboard': {
-      id: '/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
+    "/dashboard": {
+      id: "/dashboard"
+      path: "/dashboard"
+      fullPath: "/dashboard"
       preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/forgot-password': {
-      id: '/forgot-password'
-      path: '/forgot-password'
-      fullPath: '/forgot-password'
+    "/forgot-password": {
+      id: "/forgot-password"
+      path: "/forgot-password"
+      fullPath: "/forgot-password"
       preLoaderRoute: typeof ForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/groups': {
-      id: '/groups'
-      path: '/groups'
-      fullPath: '/groups'
+    "/groups": {
+      id: "/groups"
+      path: "/groups"
+      fullPath: "/groups"
       preLoaderRoute: typeof GroupsRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/people': {
-      id: '/people'
-      path: '/people'
-      fullPath: '/people'
+    "/people": {
+      id: "/people"
+      path: "/people"
+      fullPath: "/people"
       preLoaderRoute: typeof PeopleRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
+    "/reset-password": {
+      id: "/reset-password"
+      path: "/reset-password"
+      fullPath: "/reset-password"
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/serving': {
-      id: '/serving'
-      path: '/serving'
-      fullPath: '/serving'
+    "/serving": {
+      id: "/serving"
+      path: "/serving"
+      fullPath: "/serving"
       preLoaderRoute: typeof ServingRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/shepherding': {
-      id: '/shepherding'
-      path: '/shepherding'
-      fullPath: '/shepherding'
+    "/shepherding": {
+      id: "/shepherding"
+      path: "/shepherding"
+      fullPath: "/shepherding"
       preLoaderRoute: typeof ShepherdingRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin/': {
-      id: '/admin/'
-      path: '/'
-      fullPath: '/admin/'
+    "/admin/": {
+      id: "/admin/"
+      path: "/"
+      fullPath: "/admin/"
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRouteRoute
     }
-    '/calendar/': {
-      id: '/calendar/'
-      path: '/'
-      fullPath: '/calendar/'
+    "/calendar/": {
+      id: "/calendar/"
+      path: "/"
+      fullPath: "/calendar/"
       preLoaderRoute: typeof CalendarIndexRouteImport
       parentRoute: typeof CalendarRouteRoute
     }
-    '/groups/': {
-      id: '/groups/'
-      path: '/'
-      fullPath: '/groups/'
+    "/groups/": {
+      id: "/groups/"
+      path: "/"
+      fullPath: "/groups/"
       preLoaderRoute: typeof GroupsIndexRouteImport
       parentRoute: typeof GroupsRouteRoute
     }
-    '/people/': {
-      id: '/people/'
-      path: '/'
-      fullPath: '/people/'
+    "/people/": {
+      id: "/people/"
+      path: "/"
+      fullPath: "/people/"
       preLoaderRoute: typeof PeopleIndexRouteImport
       parentRoute: typeof PeopleRouteRoute
     }
-    '/serving/': {
-      id: '/serving/'
-      path: '/'
-      fullPath: '/serving/'
+    "/serving/": {
+      id: "/serving/"
+      path: "/"
+      fullPath: "/serving/"
       preLoaderRoute: typeof ServingIndexRouteImport
       parentRoute: typeof ServingRouteRoute
     }
-    '/serving/my-serving': {
-      id: '/serving/my-serving'
-      path: '/my-serving'
-      fullPath: '/serving/my-serving'
+    "/serving/my-serving": {
+      id: "/serving/my-serving"
+      path: "/my-serving"
+      fullPath: "/serving/my-serving"
       preLoaderRoute: typeof ServingMyServingRouteImport
       parentRoute: typeof ServingRouteRoute
     }
-    '/serving/series': {
-      id: '/serving/series'
-      path: '/series'
-      fullPath: '/serving/series'
+    "/serving/order-items": {
+      id: "/serving/order-items"
+      path: "/order-items"
+      fullPath: "/serving/order-items"
+      preLoaderRoute: typeof ServingOrderItemsRouteImport
+      parentRoute: typeof ServingRouteRoute
+    }
+    "/serving/series": {
+      id: "/serving/series"
+      path: "/series"
+      fullPath: "/serving/series"
       preLoaderRoute: typeof ServingSeriesRouteImport
       parentRoute: typeof ServingRouteRoute
     }
-    '/serving/templates': {
-      id: '/serving/templates'
-      path: '/templates'
-      fullPath: '/serving/templates'
+    "/serving/templates": {
+      id: "/serving/templates"
+      path: "/templates"
+      fullPath: "/serving/templates"
       preLoaderRoute: typeof ServingTemplatesRouteRouteImport
       parentRoute: typeof ServingRouteRoute
     }
-    '/shepherding/': {
-      id: '/shepherding/'
-      path: '/'
-      fullPath: '/shepherding/'
+    "/shepherding/": {
+      id: "/shepherding/"
+      path: "/"
+      fullPath: "/shepherding/"
       preLoaderRoute: typeof ShepherdingIndexRouteImport
       parentRoute: typeof ShepherdingRouteRoute
     }
-    '/admin/users/$userId': {
-      id: '/admin/users/$userId'
-      path: '/users/$userId'
-      fullPath: '/admin/users/$userId'
+    "/admin/users/$userId": {
+      id: "/admin/users/$userId"
+      path: "/users/$userId"
+      fullPath: "/admin/users/$userId"
       preLoaderRoute: typeof AdminUsersUserIdRouteImport
       parentRoute: typeof AdminRouteRoute
     }
-    '/api/auth/$': {
-      id: '/api/auth/$'
-      path: '/api/auth/$'
-      fullPath: '/api/auth/$'
+    "/api/auth/$": {
+      id: "/api/auth/$"
+      path: "/api/auth/$"
+      fullPath: "/api/auth/$"
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/people/$personId/': {
-      id: '/people/$personId/'
-      path: '/$personId'
-      fullPath: '/people/$personId/'
+    "/people/$personId/": {
+      id: "/people/$personId/"
+      path: "/$personId"
+      fullPath: "/people/$personId/"
       preLoaderRoute: typeof PeoplePersonIdIndexRouteImport
       parentRoute: typeof PeopleRouteRoute
     }
-    '/people/$personId/edit': {
-      id: '/people/$personId/edit'
-      path: '/$personId/edit'
-      fullPath: '/people/$personId/edit'
+    "/people/$personId/edit": {
+      id: "/people/$personId/edit"
+      path: "/$personId/edit"
+      fullPath: "/people/$personId/edit"
       preLoaderRoute: typeof PeoplePersonIdEditRouteImport
       parentRoute: typeof PeopleRouteRoute
     }
-    '/serving/services/$serviceId': {
-      id: '/serving/services/$serviceId'
-      path: '/services/$serviceId'
-      fullPath: '/serving/services/$serviceId'
+    "/serving/services/$serviceId": {
+      id: "/serving/services/$serviceId"
+      path: "/services/$serviceId"
+      fullPath: "/serving/services/$serviceId"
       preLoaderRoute: typeof ServingServicesServiceIdRouteImport
       parentRoute: typeof ServingRouteRoute
     }
-    '/serving/templates/': {
-      id: '/serving/templates/'
-      path: '/'
-      fullPath: '/serving/templates/'
+    "/serving/templates/": {
+      id: "/serving/templates/"
+      path: "/"
+      fullPath: "/serving/templates/"
       preLoaderRoute: typeof ServingTemplatesIndexRouteImport
       parentRoute: typeof ServingTemplatesRouteRoute
     }
-    '/serving/templates/$templateId': {
-      id: '/serving/templates/$templateId'
-      path: '/$templateId'
-      fullPath: '/serving/templates/$templateId'
+    "/serving/templates/$templateId": {
+      id: "/serving/templates/$templateId"
+      path: "/$templateId"
+      fullPath: "/serving/templates/$templateId"
       preLoaderRoute: typeof ServingTemplatesTemplateIdRouteImport
       parentRoute: typeof ServingTemplatesRouteRoute
     }
@@ -538,9 +555,7 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminUsersUserIdRoute: AdminUsersUserIdRoute,
 }
 
-const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
-  AdminRouteRouteChildren,
-)
+const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(AdminRouteRouteChildren)
 
 interface CalendarRouteRouteChildren {
   CalendarIndexRoute: typeof CalendarIndexRoute
@@ -562,9 +577,7 @@ const GroupsRouteRouteChildren: GroupsRouteRouteChildren = {
   GroupsIndexRoute: GroupsIndexRoute,
 }
 
-const GroupsRouteRouteWithChildren = GroupsRouteRoute._addFileChildren(
-  GroupsRouteRouteChildren,
-)
+const GroupsRouteRouteWithChildren = GroupsRouteRoute._addFileChildren(GroupsRouteRouteChildren)
 
 interface PeopleRouteRouteChildren {
   PeopleIndexRoute: typeof PeopleIndexRoute
@@ -578,9 +591,7 @@ const PeopleRouteRouteChildren: PeopleRouteRouteChildren = {
   PeoplePersonIdIndexRoute: PeoplePersonIdIndexRoute,
 }
 
-const PeopleRouteRouteWithChildren = PeopleRouteRoute._addFileChildren(
-  PeopleRouteRouteChildren,
-)
+const PeopleRouteRouteWithChildren = PeopleRouteRoute._addFileChildren(PeopleRouteRouteChildren)
 
 interface ServingTemplatesRouteRouteChildren {
   ServingTemplatesTemplateIdRoute: typeof ServingTemplatesTemplateIdRoute
@@ -592,14 +603,14 @@ const ServingTemplatesRouteRouteChildren: ServingTemplatesRouteRouteChildren = {
   ServingTemplatesIndexRoute: ServingTemplatesIndexRoute,
 }
 
-const ServingTemplatesRouteRouteWithChildren =
-  ServingTemplatesRouteRoute._addFileChildren(
-    ServingTemplatesRouteRouteChildren,
-  )
+const ServingTemplatesRouteRouteWithChildren = ServingTemplatesRouteRoute._addFileChildren(
+  ServingTemplatesRouteRouteChildren,
+)
 
 interface ServingRouteRouteChildren {
   ServingTemplatesRouteRoute: typeof ServingTemplatesRouteRouteWithChildren
   ServingMyServingRoute: typeof ServingMyServingRoute
+  ServingOrderItemsRoute: typeof ServingOrderItemsRoute
   ServingSeriesRoute: typeof ServingSeriesRoute
   ServingIndexRoute: typeof ServingIndexRoute
   ServingServicesServiceIdRoute: typeof ServingServicesServiceIdRoute
@@ -608,14 +619,13 @@ interface ServingRouteRouteChildren {
 const ServingRouteRouteChildren: ServingRouteRouteChildren = {
   ServingTemplatesRouteRoute: ServingTemplatesRouteRouteWithChildren,
   ServingMyServingRoute: ServingMyServingRoute,
+  ServingOrderItemsRoute: ServingOrderItemsRoute,
   ServingSeriesRoute: ServingSeriesRoute,
   ServingIndexRoute: ServingIndexRoute,
   ServingServicesServiceIdRoute: ServingServicesServiceIdRoute,
 }
 
-const ServingRouteRouteWithChildren = ServingRouteRoute._addFileChildren(
-  ServingRouteRouteChildren,
-)
+const ServingRouteRouteWithChildren = ServingRouteRoute._addFileChildren(ServingRouteRouteChildren)
 
 interface ShepherdingRouteRouteChildren {
   ShepherdingIndexRoute: typeof ShepherdingIndexRoute
@@ -625,8 +635,9 @@ const ShepherdingRouteRouteChildren: ShepherdingRouteRouteChildren = {
   ShepherdingIndexRoute: ShepherdingIndexRoute,
 }
 
-const ShepherdingRouteRouteWithChildren =
-  ShepherdingRouteRoute._addFileChildren(ShepherdingRouteRouteChildren)
+const ShepherdingRouteRouteWithChildren = ShepherdingRouteRoute._addFileChildren(
+  ShepherdingRouteRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -645,9 +656,9 @@ export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
 
-import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
-declare module '@tanstack/react-start' {
+import type { getRouter } from "./router.tsx"
+import type { createStart } from "@tanstack/react-start"
+declare module "@tanstack/react-start" {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>

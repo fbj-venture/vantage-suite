@@ -24,6 +24,7 @@ import {
   DropdownMenuTrigger,
 } from "#/components/ui/dropdown-menu"
 import { applyRosterChanges } from "#/lib/roster-changes"
+import { OrderOfService } from "../-components/order-of-service"
 import { sastTime } from "#/lib/service-rules"
 import { formatServiceDate } from "#/lib/service-schedule"
 import { EmptyPage } from "../-components/empty-page"
@@ -107,17 +108,6 @@ function ServicePage() {
                 {service.title}
               </h1>
               <div className="flex flex-wrap gap-2">
-                {tab === "teams" && teams.length > 1 && (
-                  <Button
-                    variant="outline"
-                    onClick={() =>
-                      setClosed(new Set(allClosed ? [] : teams.map((team) => team.id)))
-                    }
-                  >
-                    {allClosed ? <ChevronsUpDownIcon /> : <ChevronsDownUpIcon />}
-                    {allClosed ? "Expand all" : "Collapse all"}
-                  </Button>
-                )}
                 {service.canEdit &&
                   (editing ? (
                     <>
@@ -210,9 +200,28 @@ function ServicePage() {
                 </EmptyPage>
               )}
               {/* Read-only, the teams run on as one list, divided by lines. */}
-              <div className={editing ? "flex flex-col gap-3" : "flex flex-col divide-y border-y"}>
-                {teams.map((team) => (
+              <div className={editing ? "flex flex-col gap-3" : "flex flex-col divide-y border-b"}>
+                {teams.map((team, index) => (
                   <ServiceTeamCard
+                    // On the first team's line, though it folds them all.
+                    actions={
+                      index === 0 &&
+                      teams.length > 1 && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() =>
+                            setClosed(new Set(allClosed ? [] : teams.map((team) => team.id)))
+                          }
+                        >
+                          {allClosed ? <ChevronsUpDownIcon /> : <ChevronsDownUpIcon />}
+                          {/* The icon alone on a phone; the label is still read out. */}
+                          <span className="sr-only sm:not-sr-only">
+                            {allClosed ? "Expand all" : "Collapse all"}
+                          </span>
+                        </Button>
+                      )
+                    }
                     key={team.id}
                     service={{ ...service, teams, canEdit: editing }}
                     team={team}
@@ -222,8 +231,9 @@ function ServicePage() {
                 ))}
               </div>
             </TabsContent>
-            {/* Nothing here yet. */}
-            <TabsContent value="order" />
+            <TabsContent value="order">
+              <OrderOfService serviceId={serviceId} editing={editing} />
+            </TabsContent>
           </Tabs>
           {editing && (
             <>

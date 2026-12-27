@@ -38,6 +38,7 @@
     "@fontsource-variable/sora": "^5.3.1",
     "@judgeknot/outcomes": "^0.2.2",
     "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/markdown": "^1.2.4",
     "@tanstack/match-sorter-utils": "9.2.6",
     "@tanstack/react-devtools": "0.10.15",
     "@tanstack/react-form": "1.33.6",

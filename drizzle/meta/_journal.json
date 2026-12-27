@@ -141,6 +141,13 @@
       "when": 1798314713191,
       "tag": "0019_slimy_vulcan",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1798374730137,
+      "tag": "0020_regular_otto_octavius",
+      "breakpoints": true
     }
   ]
 }

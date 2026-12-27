@@ -1,6 +1,12 @@
 import { useQuery } from "@tanstack/react-query"
 import { createFileRoute, getRouteApi, Link } from "@tanstack/react-router"
-import { BookOpenIcon, CalendarDaysIcon, LayoutTemplateIcon, UserCheckIcon } from "lucide-react"
+import {
+  BookOpenIcon,
+  CalendarDaysIcon,
+  LayoutTemplateIcon,
+  ListOrderedIcon,
+  UserCheckIcon,
+} from "lucide-react"
 
 import { AppBreadcrumb } from "#/components/app-breadcrumb"
 import { Button } from "#/components/ui/button"
@@ -51,14 +57,25 @@ function ServingDashboardPage() {
             <Button asChild variant="outline">
               <Link to="/serving/templates">
                 <LayoutTemplateIcon />
-                Templates
+                {/* The icon alone on a phone; the label is still read out. */}
+                <span className="sr-only sm:not-sr-only">Templates</span>
+              </Link>
+            </Button>
+          )}
+          {schedules && (
+            <Button asChild variant="outline">
+              <Link to="/serving/order-items">
+                <ListOrderedIcon />
+                {/* The icon alone on a phone; the label is still read out. */}
+                <span className="sr-only sm:not-sr-only">Order of service items</span>
               </Link>
             </Button>
           )}
           <Button asChild variant="outline">
             <Link to="/serving/series">
               <BookOpenIcon />
-              Sermon series
+              {/* The icon alone on a phone; the label is still read out. */}
+              <span className="sr-only sm:not-sr-only">Sermon series</span>
             </Link>
           </Button>
         </div>

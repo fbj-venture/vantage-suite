@@ -18,6 +18,7 @@ import {
   time,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core"
 
@@ -167,6 +168,7 @@ export const service = servingSchema.table(
     notes: text(),
     sermonTitle: text(),
     sermonSeriesId: uuid().references(() => sermonSeries.id, { onDelete: "set null" }),
+    songListUrl: text(), // One link, such as a playlist, for all its songs.
     ...auditColumns,
   },
   (t) => [
@@ -246,5 +248,83 @@ export const serviceTeamPerson = servingSchema.table(
     unique("service_team_person_id_team_uq").on(t.id, t.teamId),
     index("service_team_person_team_idx").on(t.teamId),
     index("service_team_person_person_idx").on(t.personId),
+  ],
+)
+
+// ---------------------------------------------------------------------------
+// Order of service: a service's items, each of a kind that schedulers name.
+// ---------------------------------------------------------------------------
+
+// What an item of a kind holds: free text, or songs from the library.
+export const itemBehaviour = servingSchema.enum("item_behaviour", ["text", "song"])
+
+export const itemKind = servingSchema.table(
+  "item_kind",
+  {
+    id: id(),
+    name: text().notNull(),
+    behaviour: itemBehaviour().notNull(), // Never changes: items are filled in to suit it.
+    position: integer().notNull().default(0),
+    ...auditColumns,
+  },
+  (t) => [uniqueIndex("item_kind_name_uq").on(sql`lower(${t.name})`)],
+)
+
+export const song = servingSchema.table(
+  "song",
+  {
+    id: id(),
+    title: text().notNull(),
+    author: text(),
+    url: text(),
+    ...auditColumns,
+  },
+  (t) => [
+    uniqueIndex("song_title_author_uq").on(
+      sql`lower(${t.title})`,
+      sql`lower(coalesce(${t.author}, ''))`,
+    ),
+  ],
+)
+
+export const orderItem = servingSchema.table(
+  "order_item",
+  {
+    id: id(),
+    serviceId: uuid()
+      .notNull()
+      .references(() => service.id, { onDelete: "cascade" }),
+    // No cascade: a kind in use cannot be deleted.
+    kindId: uuid()
+      .notNull()
+      .references(() => itemKind.id),
+    position: integer().notNull().default(0),
+    text: text(),
+    notes: text(),
+    ...auditColumns,
+  },
+  (t) => [
+    index("order_item_service_idx").on(t.serviceId),
+    index("order_item_kind_idx").on(t.kindId),
+  ],
+)
+
+export const orderItemSong = servingSchema.table(
+  "order_item_song",
+  {
+    id: id(),
+    itemId: uuid()
+      .notNull()
+      .references(() => orderItem.id, { onDelete: "cascade" }),
+    // No cascade: a song in use cannot be deleted.
+    songId: uuid()
+      .notNull()
+      .references(() => song.id),
+    position: integer().notNull().default(0),
+    ...auditColumns,
+  },
+  (t) => [
+    unique("order_item_song_uq").on(t.itemId, t.songId),
+    index("order_item_song_song_idx").on(t.songId),
   ],
 )

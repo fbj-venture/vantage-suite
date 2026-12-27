@@ -1,6 +1,7 @@
 import { useMutation, useMutationState, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
+import type { OrderChange } from "#/lib/order-changes"
 import type { RosterChange } from "#/lib/roster-changes"
 import type { Result } from "#/server/templates.query"
 
@@ -11,6 +12,8 @@ export type ChangeOptions = {
   failure?: string
   /** How a template's or service's roster looks meanwhile; `parentId` is its id. */
   roster?: { parentId: string; change: RosterChange }
+  /** The same for a service's order of service. */
+  order?: { parentId: string; change: OrderChange }
 }
 
 type Variables = ChangeOptions & { change: () => Promise<Result> }
@@ -20,6 +23,15 @@ const KEY = ["serving", "change"]
 let temporary = 0
 /** An id for something shown before it is saved. */
 export const tempId = () => `saving-${++temporary}`
+
+/** A real id, chosen here. `randomUUID` is not used: it needs HTTPS, which a phone on the LAN lacks. */
+export function newId() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16))
+  bytes[6] = (bytes[6]! & 0x0f) | 0x40
+  bytes[8] = (bytes[8]! & 0x3f) | 0x80
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("")
+  return hex.replace(/^(.{8})(.{4})(.{4})(.{4})/, "$1-$2-$3-$4-")
+}
 
 /**
  * Runs a change in Serving and reloads what is shown. Changes are saved one at a time, in the order
@@ -63,4 +75,13 @@ export function usePendingRoster(parentId: string) {
     select: (mutation) => (mutation.state.variables as Variables | undefined)?.roster,
   })
   return pending.flatMap((roster) => (roster?.parentId === parentId ? [roster.change] : []))
+}
+
+/** The order of service changes still being saved for one service, in the order made. */
+export function usePendingOrder(parentId: string) {
+  const pending = useMutationState({
+    filters: { mutationKey: KEY, status: "pending" },
+    select: (mutation) => (mutation.state.variables as Variables | undefined)?.order,
+  })
+  return pending.flatMap((order) => (order?.parentId === parentId ? [order.change] : []))
 }

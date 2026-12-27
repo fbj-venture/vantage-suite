@@ -9,6 +9,7 @@ import {
   Trash2Icon,
 } from "lucide-react"
 import { useState } from "react"
+import { toast } from "sonner"
 
 import { AppBreadcrumb } from "#/components/app-breadcrumb"
 import { Button } from "#/components/ui/button"
@@ -36,7 +37,7 @@ function SeriesPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
-      <AppBreadcrumb parent={{ label: "Serving", to: "/serving" }} current="Sermon series" />
+      <AppBreadcrumb parent="/serving" current="Sermon series" />
       <div className="flex items-center justify-between gap-3">
         <h1 className="font-display text-2xl font-bold">Sermon series</h1>
         {data?.canManage && (
@@ -102,6 +103,7 @@ function SeriesRow({ series, canManage }: { series: Series; canManage: boolean }
     // Refreshed when refused too: the refusal means the list was out of date.
     await queryClient.invalidateQueries({ queryKey: ["serving"] })
     if (!result.ok) throw new Error(result.error)
+    toast.success("Series deleted")
   }
 
   return (

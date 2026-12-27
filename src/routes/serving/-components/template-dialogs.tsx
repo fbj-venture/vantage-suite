@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type ReactNode, type RefObject } from "react"
 
+import { Spinner } from "#/components/spinner"
 import { Button } from "#/components/ui/button"
 import {
   Dialog,
@@ -54,8 +55,11 @@ export function NameDialog({
   name = "",
   text = "",
   onSave,
+  closeAtOnce = false,
   ...opening
 }: Opening & {
+  /** Closes without waiting for the save, and opens again with what was typed if it fails. */
+  closeAtOnce?: boolean
   title: string
   textLabel: string
   name?: string
@@ -65,17 +69,31 @@ export function NameDialog({
   const { open, setOpen, onCloseAutoFocus } = useOpening(opening)
   const [error, setError] = useState<string>()
   const [saving, setSaving] = useState(false)
+  const [draft, setDraft] = useState<{ name: string; text: string }>()
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
-    setSaving(true)
+    const values = { name: field(form, "name"), text: field(form, "text") }
+    const refused = (cause: unknown) =>
+      setError(cause instanceof Error ? cause.message : "That could not be saved.")
     setError(undefined)
+    setDraft(undefined)
+    if (closeAtOnce) {
+      setOpen(false)
+      onSave(values).catch((cause: unknown) => {
+        setDraft(values)
+        refused(cause)
+        setOpen(true)
+      })
+      return
+    }
+    setSaving(true)
     try {
-      await onSave({ name: field(form, "name"), text: field(form, "text") })
+      await onSave(values)
       setOpen(false)
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "That could not be saved.")
+      refused(cause)
     } finally {
       setSaving(false)
     }
@@ -87,6 +105,7 @@ export function NameDialog({
       onOpenChange={(next) => {
         setOpen(next)
         setError(undefined)
+        setDraft(undefined)
       }}
     >
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
@@ -100,7 +119,7 @@ export function NameDialog({
             <Input
               id="name-dialog-name"
               name="name"
-              defaultValue={name}
+              defaultValue={draft?.name ?? name}
               maxLength={TEMPLATE_NAME_MAX}
               required
               pattern=".*\S.*"
@@ -112,7 +131,7 @@ export function NameDialog({
             <Textarea
               id="name-dialog-text"
               name="text"
-              defaultValue={text}
+              defaultValue={draft?.text ?? text}
               maxLength={TEMPLATE_TEXT_MAX}
             />
           </div>
@@ -123,6 +142,7 @@ export function NameDialog({
           )}
           <DialogFooter>
             <Button type="submit" disabled={saving}>
+              {saving && <Spinner />}
               {saving ? "Saving…" : "Save"}
             </Button>
           </DialogFooter>
@@ -138,8 +158,11 @@ export function DeleteDialog({
   title,
   children,
   onDelete,
+  closeAtOnce = false,
   ...opening
 }: Opening & {
+  /** Closes without waiting; the caller says if it fails. */
+  closeAtOnce?: boolean
   title: string
   children: ReactNode
   onDelete: () => Promise<unknown>
@@ -149,6 +172,11 @@ export function DeleteDialog({
   const [deleting, setDeleting] = useState(false)
 
   async function confirm() {
+    if (closeAtOnce) {
+      setOpen(false)
+      onDelete().catch(() => {})
+      return
+    }
     setDeleting(true)
     setError(undefined)
     try {
@@ -181,10 +209,11 @@ export function DeleteDialog({
           </p>
         )}
         <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)}>
+          <Button variant="outline" disabled={deleting} onClick={() => setOpen(false)}>
             Cancel
           </Button>
           <Button variant="destructive" disabled={deleting} onClick={confirm}>
+            {deleting && <Spinner />}
             {deleting ? "Deleting…" : "Delete"}
           </Button>
         </DialogFooter>

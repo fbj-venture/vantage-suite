@@ -9,11 +9,13 @@ import {
 import { useId, useState } from "react"
 import { toast } from "sonner"
 
+import { SavingMark } from "#/components/spinner"
 import { Badge } from "#/components/ui/badge"
 import { Button } from "#/components/ui/button"
 import { Card, CardContent, CardHeader } from "#/components/ui/card"
 import { Popover, PopoverContent, PopoverTrigger } from "#/components/ui/popover"
 import { clashWarnings } from "#/lib/service-rules"
+import type { RosterChange, Shown } from "#/lib/roster-changes"
 import { isDefaultRole, isOnlyDefaultRole } from "#/lib/template-rules"
 import {
   addServicePerson,
@@ -27,7 +29,7 @@ import {
 } from "./service-detail.fn"
 import { ServicePersonAdder } from "./service-person-adder"
 import { DeleteDialog, NameDialog } from "./template-dialogs"
-import { useTemplateChange } from "./use-template-change"
+import { tempId, useServingChange } from "./use-serving-change"
 
 type Service = NonNullable<Awaited<ReturnType<typeof getServiceDetail>>>
 
@@ -70,11 +72,13 @@ export function ServiceTeamCard({
   onOpenChange,
 }: {
   service: Service
-  team: Service["teams"][number]
+  team: Shown<Service["teams"][number]>
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
-  const { run, apply, busy } = useTemplateChange()
+  const { run, apply } = useServingChange()
+  // What is shown until the save is done, for this service.
+  const meanwhile = (change: RosterChange) => ({ parentId: service.id, change })
   const rolesId = useId()
   const unnamed = isOnlyDefaultRole(team.roles)
   const { canEdit } = service
@@ -90,9 +94,9 @@ export function ServiceTeamCard({
 
   return (
     <Card
-      className={
+      className={`${
         canEdit ? "gap-1 py-2" : "gap-0 rounded-none border-0 bg-transparent py-2 shadow-none"
-      }
+      } ${team.saving ? "opacity-60" : ""}`}
     >
       <CardHeader className={`flex items-center gap-2 ${canEdit ? "px-3 sm:px-4" : "px-0"}`}>
         <div className="flex min-w-0 flex-1 flex-col break-words">
@@ -108,6 +112,7 @@ export function ServiceTeamCard({
                 className={`size-4 shrink-0 transition-transform ${open ? "" : "-rotate-90"}`}
               />
               {team.name}
+              {team.saving && <SavingMark />}
             </button>
           </h2>
           {canEdit && team.description && (
@@ -118,23 +123,51 @@ export function ServiceTeamCard({
           <div className="flex items-center gap-1">
             <NameDialog
               title="Edit team"
+              closeAtOnce
               textLabel="Description"
               name={team.name}
               text={team.description ?? ""}
               onSave={({ name, text }) =>
-                run(() => updateServiceTeam({ data: { teamId: team.id, name, description: text } }))
+                run(
+                  () => updateServiceTeam({ data: { teamId: team.id, name, description: text } }),
+                  {
+                    failure: `${team.name} could not be changed`,
+                    roster: meanwhile({
+                      type: "updateTeam",
+                      teamId: team.id,
+                      name,
+                      description: text || null,
+                    }),
+                  },
+                )
               }
               trigger={
-                <Button variant="ghost" size="icon" aria-label={`Edit ${team.name}`}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  disabled={team.saving}
+                  aria-label={`Edit ${team.name}`}
+                >
                   <PencilIcon />
                 </Button>
               }
             />
             <DeleteDialog
               title={`Delete ${team.name}?`}
-              onDelete={() => run(() => deleteServiceTeam({ data: { teamId: team.id } }))}
+              closeAtOnce
+              onDelete={() =>
+                run(() => deleteServiceTeam({ data: { teamId: team.id } }), {
+                  failure: `${team.name} could not be deleted`,
+                  roster: meanwhile({ type: "deleteTeam", teamId: team.id }),
+                })
+              }
               trigger={
-                <Button variant="ghost" size="icon" aria-label={`Delete ${team.name}`}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  disabled={team.saving}
+                  aria-label={`Delete ${team.name}`}
+                >
                   <Trash2Icon />
                 </Button>
               }
@@ -163,7 +196,10 @@ export function ServiceTeamCard({
                 {!(unnamed && isDefaultRole(role)) && (
                   <div className="flex items-start gap-2">
                     <div className="flex min-w-0 flex-1 flex-col">
-                      <h3 className="text-sm font-medium">{role.name}</h3>
+                      <h3 className="flex items-center gap-1.5 text-sm font-medium">
+                        {role.name}
+                        {role.saving && <SavingMark />}
+                      </h3>
                       {canEdit && role.description && (
                         <p className="text-sm text-muted-foreground">{role.description}</p>
                       )}
@@ -172,29 +208,54 @@ export function ServiceTeamCard({
                       <>
                         <NameDialog
                           title="Edit role"
+                          closeAtOnce
                           textLabel="Description"
                           name={role.name}
                           text={role.description ?? ""}
                           onSave={({ name, text }) =>
-                            run(() =>
-                              updateServiceRole({
-                                data: { roleId: role.id, name, description: text },
-                              }),
+                            run(
+                              () =>
+                                updateServiceRole({
+                                  data: { roleId: role.id, name, description: text },
+                                }),
+                              {
+                                failure: `${role.name} could not be changed`,
+                                roster: meanwhile({
+                                  type: "updateRole",
+                                  roleId: role.id,
+                                  name,
+                                  description: text || null,
+                                }),
+                              },
                             )
                           }
                           trigger={
-                            <Button variant="ghost" size="icon" aria-label={`Edit ${role.name}`}>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              disabled={role.saving}
+                              aria-label={`Edit ${role.name}`}
+                            >
                               <PencilIcon />
                             </Button>
                           }
                         />
                         <DeleteDialog
                           title={`Delete ${role.name}?`}
+                          closeAtOnce
                           onDelete={() =>
-                            run(() => deleteServiceRole({ data: { roleId: role.id } }))
+                            run(() => deleteServiceRole({ data: { roleId: role.id } }), {
+                              failure: `${role.name} could not be deleted`,
+                              roster: meanwhile({ type: "deleteRole", roleId: role.id }),
+                            })
                           }
                           trigger={
-                            <Button variant="ghost" size="icon" aria-label={`Delete ${role.name}`}>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              disabled={role.saving}
+                              aria-label={`Delete ${role.name}`}
+                            >
                               <Trash2Icon />
                             </Button>
                           }
@@ -230,21 +291,32 @@ export function ServiceTeamCard({
                   )}
                   {canEdit &&
                     warned.map((person) => (
-                      <Badge key={person.id} variant="outline" className="gap-1.5 py-1 text-sm">
+                      <Badge
+                        key={person.id}
+                        variant="outline"
+                        className={`gap-1.5 py-1 text-sm ${person.saving ? "opacity-60" : ""}`}
+                      >
                         {person.name}
                         {person.isChild && <Badge variant="secondary">Child</Badge>}
                         {!person.isActive && <Badge variant="secondary">Inactive</Badge>}
                         {!writtenOut && person.warnings.length > 0 && (
                           <WarningIcon name={person.name} warnings={person.warnings} />
                         )}
-                        {canEdit && (
+                        {canEdit && person.saving && <SavingMark />}
+                        {canEdit && !person.saving && (
                           <button
                             type="button"
-                            disabled={busy}
                             aria-label={`Remove ${person.name} from ${roleName}`}
                             onClick={() =>
-                              apply(() =>
-                                removeServicePerson({ data: { assignmentId: person.id } }),
+                              apply(
+                                () => removeServicePerson({ data: { assignmentId: person.id } }),
+                                {
+                                  failure: `${person.name} could not be removed`,
+                                  roster: meanwhile({
+                                    type: "removePerson",
+                                    assignmentId: person.id,
+                                  }),
+                                },
                               )
                             }
                             className="-m-1.5 rounded-sm p-1.5 outline-none hover:text-destructive focus-visible:ring-[3px] focus-visible:ring-ring/50"
@@ -264,24 +336,27 @@ export function ServiceTeamCard({
                       onOpenChange={(on) => setAddingTo(role.id, on)}
                       pool={role.pool}
                       held={role.people.map((p) => p.personId)}
-                      onPick={(personId) =>
-                        apply(async () => {
-                          const result = await addServicePerson({
-                            data: { roleId: role.id, personId },
-                          })
-                          if (result.ok) {
-                            // The new assignment counts as none of theirs, so all others show.
-                            const clashes = clashWarnings(
-                              service.teams,
-                              personId,
-                              result.id ?? "",
-                              service.elsewhere,
-                            )
-                            if (clashes.length > 0) toast.warning(clashes.join(". "))
-                          }
-                          return result
+                      disabled={role.saving}
+                      onPick={(person) => {
+                        const { personId } = person
+                        // Said at once; the new assignment is none of theirs yet, so all others show.
+                        const clashes = clashWarnings(
+                          service.teams,
+                          personId,
+                          "",
+                          service.elsewhere,
+                        )
+                        if (clashes.length > 0) toast.warning(clashes.join(". "))
+                        apply(() => addServicePerson({ data: { roleId: role.id, personId } }), {
+                          failure: `${person.name} could not be added`,
+                          roster: meanwhile({
+                            type: "addPerson",
+                            roleId: role.id,
+                            tempId: tempId(),
+                            person,
+                          }),
                         })
-                      }
+                      }}
                     />
                   )}
                 </div>
@@ -306,12 +381,22 @@ export function ServiceTeamCard({
         {canEdit && (
           <NameDialog
             title={`New role in ${team.name}`}
+            closeAtOnce
             textLabel="Description"
             onSave={({ name, text }) =>
-              run(() => addServiceRole({ data: { teamId: team.id, name, description: text } }))
+              run(() => addServiceRole({ data: { teamId: team.id, name, description: text } }), {
+                failure: `${name} could not be added`,
+                roster: meanwhile({
+                  type: "addRole",
+                  teamId: team.id,
+                  tempId: tempId(),
+                  name,
+                  description: text || null,
+                }),
+              })
             }
             trigger={
-              <Button variant="outline" size="sm" className="self-start">
+              <Button variant="outline" size="sm" className="self-start" disabled={team.saving}>
                 <PlusIcon />
                 Role
               </Button>

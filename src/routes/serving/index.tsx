@@ -5,10 +5,15 @@ import { BookOpenIcon, CalendarDaysIcon, LayoutTemplateIcon, UserCheckIcon } fro
 import { AppBreadcrumb } from "#/components/app-breadcrumb"
 import { Button } from "#/components/ui/button"
 import { groupByMonth } from "#/lib/service-schedule"
-import { canEditTemplates, defineServingPermissions } from "#/permissions/serving-permissions"
+import {
+  canEditTemplates,
+  canSchedule,
+  defineServingPermissions,
+} from "#/permissions/serving-permissions"
 import { myPermissionsQuery } from "#/server/permissions.queries"
 import { EmptyPage } from "./-components/empty-page"
 import { ServiceLink } from "./-components/service-link"
+import { ServiceMenu } from "./-components/service-menu"
 import { upcomingServicesOptions } from "./-components/services.queries"
 
 const layout = getRouteApi("/serving")
@@ -25,7 +30,9 @@ function ServingDashboardPage() {
   // Already loaded by the /serving layout.
   const user = layout.useLoaderData()
   const { data: permissions } = useQuery(myPermissionsQuery(user.id))
-  const showTemplates = canEditTemplates(defineServingPermissions(permissions?.serving))
+  const ability = defineServingPermissions(permissions?.serving)
+  const showTemplates = canEditTemplates(ability)
+  const schedules = canSchedule(ability)
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
@@ -38,20 +45,23 @@ function ServingDashboardPage() {
             My Serving
           </Link>
         </Button>
-        {showTemplates && (
+        {/* The pages for running services sit apart, on the right. */}
+        <div className="ml-auto flex flex-wrap justify-end gap-3">
+          {showTemplates && (
+            <Button asChild variant="outline">
+              <Link to="/serving/templates">
+                <LayoutTemplateIcon />
+                Templates
+              </Link>
+            </Button>
+          )}
           <Button asChild variant="outline">
-            <Link to="/serving/templates">
-              <LayoutTemplateIcon />
-              Templates
+            <Link to="/serving/series">
+              <BookOpenIcon />
+              Sermon series
             </Link>
           </Button>
-        )}
-        <Button asChild variant="outline">
-          <Link to="/serving/series">
-            <BookOpenIcon />
-            Sermon series
-          </Link>
-        </Button>
+        </div>
       </nav>
 
       {isError ? (
@@ -68,7 +78,11 @@ function ServingDashboardPage() {
         <>
           <section className="flex flex-col gap-2">
             <h2 className="font-display text-sm font-semibold">Next service</h2>
-            <ServiceLink service={next} featured />
+            <ServiceLink
+              service={next}
+              featured
+              actions={schedules && <ServiceMenu service={next} />}
+            />
           </section>
           {groupByMonth(later).map((month) => (
             <section key={month.label} className="flex flex-col gap-2">
@@ -76,7 +90,10 @@ function ServingDashboardPage() {
               <ul className="flex flex-col divide-y rounded-md border">
                 {month.services.map((service) => (
                   <li key={service.id}>
-                    <ServiceLink service={service} />
+                    <ServiceLink
+                      service={service}
+                      actions={schedules && <ServiceMenu service={service} />}
+                    />
                   </li>
                 ))}
               </ul>

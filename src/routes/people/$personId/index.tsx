@@ -42,10 +42,7 @@ function PersonPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
-      <AppBreadcrumb
-        parent={{ label: "People Dashboard", to: "/people" }}
-        current={person ? fullName(person) : "Person"}
-      />
+      <AppBreadcrumb parent="/people" current={person ? fullName(person) : "Person"} />
 
       {notFound ? (
         <div className="flex flex-col items-start gap-3">

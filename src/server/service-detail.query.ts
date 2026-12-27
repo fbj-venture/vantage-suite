@@ -28,7 +28,8 @@ const ok = (id?: string): Result => ({ ok: true, id })
 const fail = (error: string): Result => ({ ok: false, error })
 const GONE = "That no longer exists. Reload the page."
 
-const lock = (tx: Tx) => tx.execute(sql`select pg_advisory_xact_lock(hashtext('serving.service'))`)
+export const lockServices = (tx: Tx) =>
+  tx.execute(sql`select pg_advisory_xact_lock(hashtext('serving.service'))`)
 
 const created = (by: string) => ({ createdBy: by, updatedBy: by })
 
@@ -178,7 +179,7 @@ export async function updateService(
   input: ServiceInput,
   by: string,
 ): Promise<Result> {
-  await lock(tx)
+  await lockServices(tx)
   const error = timesError(input.startTime, input.endTime)
   if (error) return fail(error)
   if (input.seriesId) {
@@ -210,7 +211,7 @@ export async function updateService(
 
 /** Deletes a service, its roster and its calendar event. Past services are kept. */
 export async function deleteService(tx: Tx, serviceId: string, now: Date): Promise<Result> {
-  await lock(tx)
+  await lockServices(tx)
   const [row] = await tx
     .select({ eventId: service.eventId, startsAt: calendarEvent.startsAt })
     .from(service)
@@ -256,7 +257,7 @@ export async function addServiceTeam(
   input: PartInput,
   by: string,
 ): Promise<Result> {
-  await lock(tx)
+  await lockServices(tx)
   const [parent] = await tx
     .select({ id: service.id })
     .from(service)
@@ -285,7 +286,7 @@ export async function updateServiceTeam(
   input: PartInput,
   by: string,
 ): Promise<Result> {
-  await lock(tx)
+  await lockServices(tx)
   const [row] = await tx
     .select({ serviceId: serviceTeam.serviceId })
     .from(serviceTeam)
@@ -302,7 +303,7 @@ export async function updateServiceTeam(
 }
 
 export async function deleteServiceTeam(tx: Tx, teamId: string): Promise<Result> {
-  await lock(tx)
+  await lockServices(tx)
   await tx.delete(serviceTeam).where(eq(serviceTeam.id, teamId))
   return ok()
 }
@@ -313,7 +314,7 @@ export async function addServiceRole(
   input: PartInput,
   by: string,
 ): Promise<Result> {
-  await lock(tx)
+  await lockServices(tx)
   const [parent] = await tx
     .select({ id: serviceTeam.id })
     .from(serviceTeam)
@@ -335,7 +336,7 @@ export async function updateServiceRole(
   input: PartInput,
   by: string,
 ): Promise<Result> {
-  await lock(tx)
+  await lockServices(tx)
   const [row] = await tx
     .select({ teamId: serviceTeamRole.teamId })
     .from(serviceTeamRole)
@@ -352,7 +353,7 @@ export async function updateServiceRole(
 }
 
 export async function deleteServiceRole(tx: Tx, roleId: string): Promise<Result> {
-  await lock(tx)
+  await lockServices(tx)
   await tx.delete(serviceTeamRole).where(eq(serviceTeamRole.id, roleId))
   return ok()
 }
@@ -367,7 +368,7 @@ export async function addServicePerson(
   personId: string,
   by: string,
 ): Promise<Result> {
-  await lock(tx)
+  await lockServices(tx)
   const [role] = await tx
     .select({ teamId: serviceTeamRole.teamId })
     .from(serviceTeamRole)
@@ -387,7 +388,7 @@ export async function addServicePerson(
 }
 
 export async function removeServicePerson(tx: Tx, assignmentId: string): Promise<Result> {
-  await lock(tx)
+  await lockServices(tx)
   await tx.delete(serviceTeamPerson).where(eq(serviceTeamPerson.id, assignmentId))
   return ok()
 }

@@ -1,0 +1,35 @@
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
+
+import { Route as personEdit } from "#/routes/people/$personId/edit"
+import { Route as templates } from "#/routes/serving/templates/route"
+
+vi.mock("#/permissions/app-access", () => ({ getAppUser: () => Promise.resolve({ id: "u" }) }))
+
+let levels: { people?: string[]; serving?: string[] } = {}
+beforeEach(() => {
+  levels = {}
+})
+
+/** Runs a page's guard for a user with `levels`; resolves unless it redirects. */
+const enter = (route: { options: { beforeLoad?: unknown } }) =>
+  (route.options.beforeLoad as (args: object) => Promise<void>)({
+    context: { queryClient: { query: () => Promise.resolve(levels) } },
+    params: { personId: "p" },
+  })
+
+describe("editing pages", () => {
+  it("opens the person edit page to a People editor only", async () => {
+    await expect(enter(personEdit)).rejects.toBeDefined()
+    levels = { people: ["viewer"] }
+    await expect(enter(personEdit)).rejects.toBeDefined()
+    levels = { people: ["viewer", "editor"] }
+    await expect(enter(personEdit)).resolves.toBeUndefined()
+  })
+
+  it("opens the template pages to a template editor only", async () => {
+    levels = { serving: ["viewer", "scheduler"] }
+    await expect(enter(templates)).rejects.toBeDefined()
+    levels = { serving: ["viewer", "template-editor"] }
+    await expect(enter(templates)).resolves.toBeUndefined()
+  })
+})

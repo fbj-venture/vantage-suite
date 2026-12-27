@@ -2,6 +2,7 @@ import { CalendarClockIcon } from "lucide-react"
 import { useState, type FormEvent } from "react"
 
 import { NumberInput } from "#/components/number-input"
+import { Spinner } from "#/components/spinner"
 import { Button } from "#/components/ui/button"
 import {
   Dialog,
@@ -28,7 +29,7 @@ import {
   type IntervalUnit,
 } from "#/lib/service-dates"
 import { updateTemplateSchedule } from "./templates.fn"
-import { useTemplateChange } from "./use-template-change"
+import { useServingChange } from "./use-serving-change"
 
 type Schedule = {
   frequency: Frequency
@@ -90,7 +91,7 @@ function ScheduleForm({
   const [startTime, setStartTime] = useState(schedule.startTime ?? "")
   const [endTime, setEndTime] = useState(schedule.endTime ?? "")
   const [error, setError] = useState<string>()
-  const { run, busy } = useTemplateChange()
+  const { run, busy } = useServingChange()
 
   async function submit(event: FormEvent) {
     event.preventDefault()
@@ -98,19 +99,21 @@ function ScheduleForm({
     if (problem) return setError(problem)
     setError(undefined)
     try {
-      await run(() =>
-        updateTemplateSchedule({
-          data: {
-            templateId,
-            frequency,
-            // Not used for a single event, whose hidden field may hold anything.
-            repeatEvery: frequency === "once" ? 1 : Number(every),
-            repeatUnit: unit,
-            occurrences: frequency === "fixed" ? Number(occurrences) : null,
-            startTime,
-            endTime,
-          },
-        }),
+      await run(
+        () =>
+          updateTemplateSchedule({
+            data: {
+              templateId,
+              frequency,
+              // Not used for a single event, whose hidden field may hold anything.
+              repeatEvery: frequency === "once" ? 1 : Number(every),
+              repeatUnit: unit,
+              occurrences: frequency === "fixed" ? Number(occurrences) : null,
+              startTime,
+              endTime,
+            },
+          }),
+        { success: "Schedule saved" },
       )
       onSaved()
     } catch (cause) {
@@ -204,6 +207,7 @@ function ScheduleForm({
       )}
       <DialogFooter>
         <Button type="submit" disabled={busy}>
+          {busy && <Spinner />}
           {busy ? "Saving…" : "Save"}
         </Button>
       </DialogFooter>

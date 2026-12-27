@@ -13,7 +13,9 @@ import { useState } from "react"
 import * as v from "valibot"
 
 import { AppBreadcrumb } from "#/components/app-breadcrumb"
+import { Spinner } from "#/components/spinner"
 import { Button } from "#/components/ui/button"
+import { applyRosterChanges } from "#/lib/roster-changes"
 import { scheduleText } from "#/lib/service-dates"
 import { EmptyPage } from "../-components/empty-page"
 import { ScheduleDialog } from "../-components/schedule-dialog"
@@ -26,7 +28,7 @@ import {
   updateTemplate,
 } from "../-components/templates.fn"
 import { templateOptions } from "../-components/templates.queries"
-import { useTemplateChange } from "../-components/use-template-change"
+import { tempId, usePendingRoster, useServingChange } from "../-components/use-serving-change"
 
 const IdSchema = v.pipe(v.string(), v.uuid())
 
@@ -47,20 +49,20 @@ function TemplatePage() {
     enabled: validId,
   })
   const navigate = useNavigate()
-  const { run, apply, busy } = useTemplateChange()
+  const { run } = useServingChange()
+  // On its own, so only duplicating turns its button's spinner.
+  const duplicating = useServingChange()
   // Teams start open, a new one included.
   const [closed, setClosed] = useState<ReadonlySet<string>>(new Set())
-  const teams = template?.teams ?? []
+  // As saved, with the changes still on their way laid over.
+  const teams = applyRosterChanges(template?.teams ?? [], usePendingRoster(templateId))
   const allClosed = teams.every((team) => closed.has(team.id))
   const open = (id: string) =>
     navigate({ to: "/serving/templates/$templateId", params: { templateId: id } })
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
-      <AppBreadcrumb
-        parent={{ label: "Templates", to: "/serving/templates" }}
-        current={template?.title ?? "Template"}
-      />
+      <AppBreadcrumb parent="/serving/templates" current={template?.title ?? "Template"} />
 
       {isError ? (
         <p role="alert" className="text-sm text-destructive">
@@ -97,7 +99,9 @@ function TemplatePage() {
                   name={template.title}
                   text={template.notes ?? ""}
                   onSave={({ name, text }) =>
-                    run(() => updateTemplate({ data: { templateId, title: name, notes: text } }))
+                    run(() => updateTemplate({ data: { templateId, title: name, notes: text } }), {
+                      success: "Template saved",
+                    })
                   }
                   trigger={
                     <Button variant="outline">
@@ -109,27 +113,36 @@ function TemplatePage() {
                 <ScheduleDialog templateId={templateId} schedule={template} />
                 <Button
                   variant="outline"
-                  disabled={busy}
+                  disabled={duplicating.busy}
                   onClick={() =>
-                    apply(async () => {
-                      const result = await duplicateTemplate({ data: { templateId } })
-                      if (result.ok && result.id) await open(result.id)
-                      return result
-                    })
+                    duplicating.apply(
+                      async () => {
+                        const result = await duplicateTemplate({ data: { templateId } })
+                        if (result.ok && result.id) await open(result.id)
+                        return result
+                      },
+                      {
+                        success: "Template duplicated",
+                        failure: "The template could not be duplicated",
+                      },
+                    )
                   }
                 >
-                  <CopyIcon />
+                  {duplicating.busy ? <Spinner /> : <CopyIcon />}
                   Duplicate
                 </Button>
                 <DeleteDialog
                   title={`Delete ${template.title}?`}
                   onDelete={() =>
-                    run(async () => {
-                      const result = await deleteTemplate({ data: { templateId } })
-                      // Leave before reloading, so this page does not show "not found".
-                      if (result.ok) await navigate({ to: "/serving/templates" })
-                      return result
-                    })
+                    run(
+                      async () => {
+                        const result = await deleteTemplate({ data: { templateId } })
+                        // Leave before reloading, so this page does not show "not found".
+                        if (result.ok) await navigate({ to: "/serving/templates" })
+                        return result
+                      },
+                      { success: "Template deleted" },
+                    )
                   }
                   trigger={
                     <Button variant="destructive">
@@ -152,22 +165,29 @@ function TemplatePage() {
             </div>
           </header>
 
-          {template.teams.length === 0 && (
+          {teams.length === 0 && (
             <EmptyPage icon={LayoutTemplateIcon} title="No teams yet">
               Add a team, such as a band or a welcome team, then its roles.
             </EmptyPage>
           )}
           <SortableTeams
             templateId={templateId}
-            teams={template.teams}
+            teams={teams}
             closed={closed}
             onClosedChange={setClosed}
           />
           <NameDialog
             title="New team"
+            closeAtOnce
             textLabel="Description"
             onSave={({ name, text }) =>
-              run(() => addTeam({ data: { templateId, name, description: text } }))
+              run(() => addTeam({ data: { templateId, name, description: text } }), {
+                failure: `${name} could not be added`,
+                roster: {
+                  parentId: templateId,
+                  change: { type: "addTeam", tempId: tempId(), name, description: text || null },
+                },
+              })
             }
             trigger={
               <Button className="self-start">

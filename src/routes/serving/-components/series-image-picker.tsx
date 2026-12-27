@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useRef, type ComponentProps } from "react"
 import { toast } from "sonner"
 
+import { Spinner } from "#/components/spinner"
 import { prepareSeriesImage } from "#/lib/prepare-series-image"
 import { SERIES_IMAGE_ACCEPT } from "#/lib/series-image"
 import { cn } from "#/lib/utils"
@@ -51,7 +52,14 @@ export function SeriesImagePicker({
           className,
         )}
       >
-        <SeriesImage url={null} className="size-full" iconClassName={iconClassName} />
+        {disabled ? (
+          <span role="status" className="flex size-full items-center justify-center">
+            <Spinner />
+            <span className="sr-only">Uploading</span>
+          </span>
+        ) : (
+          <SeriesImage url={null} className="size-full" iconClassName={iconClassName} />
+        )}
       </button>
     </>
   )
@@ -74,6 +82,7 @@ export function SeriesImageUpload({
       const result = await uploadSeriesImage({ data: form })
       if (!result.ok) throw new Error(result.error)
     },
+    onSuccess: () => toast.success("Image uploaded"),
     onError: (error) => toast.error(error.message || "The image could not be uploaded."),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["serving"] }),
   })

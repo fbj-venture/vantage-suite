@@ -148,6 +148,20 @@
       "when": 1798374730137,
       "tag": "0020_regular_otto_octavius",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798380817078,
+      "tag": "0021_oval_cerise",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1798385439741,
+      "tag": "0022_jazzy_sharon_ventura",
+      "breakpoints": true
     }
   ]
 }

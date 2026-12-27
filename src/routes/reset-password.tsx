@@ -16,9 +16,12 @@ import { signOut } from "#/server/session"
 // the link was already used or has expired.
 export const Route = createFileRoute("/reset-password")({
   head: () => ({ meta: [{ title: "Choose a password | Vantage Suite" }] }),
-  validateSearch: (search: Record<string, unknown>) => ({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { token?: string; error?: string; next?: "my-serving" } => ({
     token: typeof search.token === "string" && search.token ? search.token : undefined,
     error: typeof search.error === "string" ? search.error : undefined,
+    next: search.next === "my-serving" ? "my-serving" : undefined,
   }),
   component: ResetPassword,
 })
@@ -44,6 +47,7 @@ function ResetPassword() {
 
 function ChoosePassword({ token }: { token: string }) {
   const router = useRouter()
+  const { next } = Route.useSearch()
   const [serverError, setServerError] = useState<string | null>(null)
   const [showPassword, setShowPassword] = useState(false)
 
@@ -65,7 +69,7 @@ function ChoosePassword({ token }: { token: string }) {
         await signOut()
       } finally {
         await router.invalidate()
-        await router.navigate({ to: "/", replace: true })
+        await router.navigate({ to: "/", search: { next }, replace: true })
         toast.success("Password saved. Sign in with your new password.")
       }
     },

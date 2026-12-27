@@ -1,6 +1,8 @@
 import { Resend } from "resend"
 import { ENV } from "varlock/env"
 
+import { inlineImages } from "./brand"
+
 export type EmailMessage = {
   to: string
   subject: string
@@ -39,6 +41,7 @@ export async function sendEmail(message: EmailMessage): Promise<SendEmailResult>
     subject: message.subject,
     html: message.html,
     text: message.text,
+    attachments: inlineImages(message.html),
   })
   if (error) return { ok: false, error: error.message }
   return { ok: true, id: data?.id ?? null }

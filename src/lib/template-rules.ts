@@ -40,3 +40,7 @@ export const isDefaultRole = (role: { name: string }) =>
 /** Whether a team has only the default role, which is then not named when the team is shown. */
 export const isOnlyDefaultRole = (roles: { name: string }[]) =>
   roles.length === 1 && isDefaultRole(roles[0])
+
+/** A team and role in words; the default role goes unnamed. */
+export const teamAndRole = (team: string, role: string) =>
+  isDefaultRole({ name: role }) ? team : `${team}, ${role}`

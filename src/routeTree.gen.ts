@@ -15,6 +15,7 @@ import { Route as CalendarRouteRouteImport } from "./routes/calendar/route"
 import { Route as DashboardRouteImport } from "./routes/dashboard"
 import { Route as ForgotPasswordRouteImport } from "./routes/forgot-password"
 import { Route as GroupsRouteRouteImport } from "./routes/groups/route"
+import { Route as NoticeRouteImport } from "./routes/notice"
 import { Route as PeopleRouteRouteImport } from "./routes/people/route"
 import { Route as ResetPasswordRouteImport } from "./routes/reset-password"
 import { Route as ServingRouteRouteImport } from "./routes/serving/route"
@@ -65,6 +66,11 @@ const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
 const GroupsRouteRoute = GroupsRouteRouteImport.update({
   id: "/groups",
   path: "/groups",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NoticeRoute = NoticeRouteImport.update({
+  id: "/notice",
+  path: "/notice",
   getParentRoute: () => rootRouteImport,
 } as any)
 const PeopleRouteRoute = PeopleRouteRouteImport.update({
@@ -183,6 +189,7 @@ export interface FileRoutesByFullPath {
   "/shepherding": typeof ShepherdingRouteRouteWithChildren
   "/dashboard": typeof DashboardRoute
   "/forgot-password": typeof ForgotPasswordRoute
+  "/notice": typeof NoticeRoute
   "/reset-password": typeof ResetPasswordRoute
   "/serving/templates": typeof ServingTemplatesRouteRouteWithChildren
   "/serving/my-serving": typeof ServingMyServingRoute
@@ -206,6 +213,7 @@ export interface FileRoutesByTo {
   "/": typeof IndexRoute
   "/dashboard": typeof DashboardRoute
   "/forgot-password": typeof ForgotPasswordRoute
+  "/notice": typeof NoticeRoute
   "/reset-password": typeof ResetPasswordRoute
   "/serving/my-serving": typeof ServingMyServingRoute
   "/serving/order-items": typeof ServingOrderItemsRoute
@@ -235,6 +243,7 @@ export interface FileRoutesById {
   "/shepherding": typeof ShepherdingRouteRouteWithChildren
   "/dashboard": typeof DashboardRoute
   "/forgot-password": typeof ForgotPasswordRoute
+  "/notice": typeof NoticeRoute
   "/reset-password": typeof ResetPasswordRoute
   "/serving/templates": typeof ServingTemplatesRouteRouteWithChildren
   "/serving/my-serving": typeof ServingMyServingRoute
@@ -266,6 +275,7 @@ export interface FileRouteTypes {
     | "/shepherding"
     | "/dashboard"
     | "/forgot-password"
+    | "/notice"
     | "/reset-password"
     | "/serving/templates"
     | "/serving/my-serving"
@@ -289,6 +299,7 @@ export interface FileRouteTypes {
     | "/"
     | "/dashboard"
     | "/forgot-password"
+    | "/notice"
     | "/reset-password"
     | "/serving/my-serving"
     | "/serving/order-items"
@@ -317,6 +328,7 @@ export interface FileRouteTypes {
     | "/shepherding"
     | "/dashboard"
     | "/forgot-password"
+    | "/notice"
     | "/reset-password"
     | "/serving/templates"
     | "/serving/my-serving"
@@ -347,6 +359,7 @@ export interface RootRouteChildren {
   ShepherdingRouteRoute: typeof ShepherdingRouteRouteWithChildren
   DashboardRoute: typeof DashboardRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
+  NoticeRoute: typeof NoticeRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
@@ -393,6 +406,13 @@ declare module "@tanstack/react-router" {
       path: "/groups"
       fullPath: "/groups"
       preLoaderRoute: typeof GroupsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/notice": {
+      id: "/notice"
+      path: "/notice"
+      fullPath: "/notice"
+      preLoaderRoute: typeof NoticeRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/people": {
@@ -649,6 +669,7 @@ const rootRouteChildren: RootRouteChildren = {
   ShepherdingRouteRoute: ShepherdingRouteRouteWithChildren,
   DashboardRoute: DashboardRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
+  NoticeRoute: NoticeRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }

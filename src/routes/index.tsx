@@ -3,11 +3,14 @@ import { createFileRoute, Link, redirect } from "@tanstack/react-router"
 import { isUserSignedIn } from "../permissions/app-access"
 
 export const Route = createFileRoute("/")({
+  // Where to go after signing in; only the places named here.
+  validateSearch: (search: Record<string, unknown>): { next?: "my-serving" } =>
+    search.next === "my-serving" ? { next: "my-serving" } : {},
   // Already signed in: skip the login page.
-  beforeLoad: async () => {
+  beforeLoad: async ({ search }) => {
     const outcome = await isUserSignedIn()
     outcome.match().with("Success", () => {
-      throw redirect({ to: "/dashboard" })
+      throw redirect({ to: search.next ? "/serving/my-serving" : "/dashboard" })
     })
   },
   component: Home,

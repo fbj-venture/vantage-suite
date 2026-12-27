@@ -26,14 +26,20 @@ type RosterTeam = {
 
 /**
  * Why to think twice about one assignment: the person's other roles in this service, and other
- * services they serve in that day (`elsewhere`, titles by person).
+ * services they serve in that day (`elsewhere`, titles by person). Someone who has accepted all
+ * their roles here (`statuses`, by assignment) knows about them, so those are not mentioned.
  */
 export function clashWarnings(
   teams: RosterTeam[],
   personId: string,
   assignmentId: string,
   elsewhere: Record<string, string[] | undefined>,
+  statuses: Record<string, string | undefined> = {},
 ) {
+  const agreed = teams
+    .flatMap((team) => team.roles.flatMap((role) => role.people))
+    .filter((p) => p.personId === personId)
+    .every((p) => statuses[p.id] === "accepted")
   const here = teams.flatMap((team) =>
     team.roles
       .filter((role) => role.people.some((p) => p.personId === personId && p.id !== assignmentId))
@@ -44,7 +50,7 @@ export function clashWarnings(
       ),
   )
   const there = (elsewhere[personId] ?? []).map((title) => `Also serving in ${title} that day`)
-  return [...here, ...there]
+  return agreed ? there : [...here, ...there]
 }
 
 /** The people whose name has every word of the search. */

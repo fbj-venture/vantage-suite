@@ -225,6 +225,8 @@ export const serviceTeamRole = servingSchema.table(
   ],
 )
 
+export const reply = servingSchema.enum("reply", ["accepted", "declined"])
+
 export const serviceTeamPerson = servingSchema.table(
   "service_team_person",
   {
@@ -236,6 +238,11 @@ export const serviceTeamPerson = servingSchema.table(
     personId: uuid()
       .notNull()
       .references(() => person.id, { onDelete: "cascade" }),
+    // What they, or their parent, said on My Serving. Null until then.
+    reply: reply(),
+    repliedAt: timestamp({ withTimezone: true }),
+    repliedBy: text(),
+    declineReason: text(), // Why, when an acceptance was taken back.
     ...auditColumns,
   },
   (t) => [
@@ -327,4 +334,48 @@ export const orderItemSong = servingSchema.table(
     unique("order_item_song_uq").on(t.itemId, t.songId),
     index("order_item_song_song_idx").on(t.songId),
   ],
+)
+
+// ---------------------------------------------------------------------------
+// Notifications: the emails sent about a service, and what each one said.
+// ---------------------------------------------------------------------------
+
+export const notification = servingSchema.table(
+  "notification",
+  {
+    id: id(),
+    serviceId: uuid()
+      .notNull()
+      .references(() => service.id, { onDelete: "cascade" }),
+    personId: uuid() // Who it was sent to.
+      .notNull()
+      .references(() => person.id, { onDelete: "cascade" }),
+    address: text().notNull(),
+    // The one-off link, kept only as a hash. Null for an email without one.
+    tokenHash: text().unique(),
+    expiresAt: timestamp({ withTimezone: true }),
+    usedAt: timestamp({ withTimezone: true }),
+    sentAt: timestamp({ withTimezone: true }), // Null when it failed.
+    error: text(),
+    ...auditColumns, // createdBy is who pressed Send.
+  },
+  (t) => [index("notification_service_idx").on(t.serviceId)],
+)
+
+export const notificationItem = servingSchema.table(
+  "notification_item",
+  {
+    id: id(),
+    notificationId: uuid()
+      .notNull()
+      .references(() => notification.id, { onDelete: "cascade" }),
+    personId: uuid() // Who is serving.
+      .notNull()
+      .references(() => person.id, { onDelete: "cascade" }),
+    // As they were when sent, so a later change shows.
+    team: text().notNull(),
+    role: text().notNull(),
+    startsAt: timestamp({ withTimezone: true }).notNull(),
+  },
+  (t) => [index("notification_item_notification_idx").on(t.notificationId)],
 )

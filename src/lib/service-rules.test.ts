@@ -73,3 +73,28 @@ describe("matchingPeople", () => {
     expect(matchingPeople(people, "sam jones")).toEqual([])
   })
 })
+
+describe("clashWarnings after acceptance", () => {
+  const person = (id: string) => ({ id, personId: "sam" })
+  const teams = [
+    {
+      name: "Band",
+      roles: [
+        { name: "Drums", people: [person("a")] },
+        { name: "Vocals", people: [person("b")] },
+      ],
+    },
+  ]
+  const away = { sam: ["Youth"] }
+
+  it("drops the other roles here once every one is accepted, keeping other services", () => {
+    const both = { a: "accepted", b: "accepted" }
+    expect(clashWarnings(teams, "sam", "a", away, both)).toEqual(["Also serving in Youth that day"])
+  })
+
+  it("still warns while any of them is not accepted", () => {
+    expect(clashWarnings(teams, "sam", "a", {}, { a: "accepted", b: "waiting" })).toEqual([
+      "Also Vocals in Band",
+    ])
+  })
+})

@@ -77,6 +77,16 @@ export function usePendingRoster(parentId: string) {
   return pending.flatMap((roster) => (roster?.parentId === parentId ? [roster.change] : []))
 }
 
+/** The same for several at once: the changes still being saved, by the id of each. */
+export function usePendingRosters() {
+  const pending = useMutationState({
+    filters: { mutationKey: KEY, status: "pending" },
+    select: (mutation) => (mutation.state.variables as Variables | undefined)?.roster,
+  })
+  return (parentId: string) =>
+    pending.flatMap((roster) => (roster?.parentId === parentId ? [roster.change] : []))
+}
+
 /** The order of service changes still being saved for one service, in the order made. */
 export function usePendingOrder(parentId: string) {
   const pending = useMutationState({

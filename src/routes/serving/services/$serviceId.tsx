@@ -112,7 +112,9 @@ function ServicePage() {
                 {service.canEdit &&
                   (editing ? (
                     <>
-                      {!service.past && <NotifyDialog serviceId={serviceId} />}
+                      {!service.past && (
+                        <NotifyDialog services={[{ id: serviceId, label: service.title }]} />
+                      )}
                       <Button onClick={() => setEditing(false)}>
                         <CheckIcon />
                         Done

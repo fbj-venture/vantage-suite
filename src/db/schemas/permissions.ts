@@ -6,6 +6,7 @@ import { authSchema, user } from "./auth-schema"
 export const peoplePermissions = pgEnum("people_permissions", ["viewer", "editor", "all"])
 export const servingPermissions = pgEnum("serving_permissions", [
   "viewer",
+  "editor",
   "scheduler",
   "template-editor",
   "all",

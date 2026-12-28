@@ -12,6 +12,7 @@ import { AppBreadcrumb } from "#/components/app-breadcrumb"
 import { Button } from "#/components/ui/button"
 import { groupByMonth } from "#/lib/service-schedule"
 import {
+  canEditServices,
   canEditTemplates,
   canSchedule,
   defineServingPermissions,
@@ -38,6 +39,7 @@ function ServingDashboardPage() {
   const { data: permissions } = useQuery(myPermissionsQuery(user.id))
   const ability = defineServingPermissions(permissions?.serving)
   const showTemplates = canEditTemplates(ability)
+  const edits = canEditServices(ability)
   const schedules = canSchedule(ability)
 
   return (
@@ -62,7 +64,7 @@ function ServingDashboardPage() {
               </Link>
             </Button>
           )}
-          {schedules && (
+          {edits && (
             <Button asChild variant="outline">
               <Link to="/serving/order-items">
                 <ListOrderedIcon />
@@ -98,7 +100,7 @@ function ServingDashboardPage() {
             <ServiceLink
               service={next}
               featured
-              actions={schedules && <ServiceMenu service={next} />}
+              actions={edits && <ServiceMenu service={next} canDuplicate={schedules} />}
             />
           </section>
           {groupByMonth(later).map((month) => (
@@ -109,7 +111,7 @@ function ServingDashboardPage() {
                   <li key={service.id}>
                     <ServiceLink
                       service={service}
-                      actions={schedules && <ServiceMenu service={service} />}
+                      actions={edits && <ServiceMenu service={service} canDuplicate={schedules} />}
                     />
                   </li>
                 ))}

@@ -19,3 +19,5 @@ scripts/
 .vitest/
 .gstack/
 data-seaweedfs/
+/.scratchpad/
+/.scratch/

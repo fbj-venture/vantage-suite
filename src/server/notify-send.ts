@@ -23,7 +23,7 @@ export async function deliverNotice({ email, service, token }: Outgoing) {
 /**
  * An account with no password and an unverified address: nobody can sign in to it until the link
  * in the email is used to choose one. Called without request headers, which Better Auth allows
- * from the server, because a scheduler is not an admin.
+ * from the server, because an editor is not an admin.
  */
 async function createAccount(name: string, email: string) {
   const created = await auth.api.createUser({

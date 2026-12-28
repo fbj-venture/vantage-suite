@@ -259,7 +259,7 @@ export const serviceTeamPerson = servingSchema.table(
 )
 
 // ---------------------------------------------------------------------------
-// Order of service: a service's items, each of a kind that schedulers name.
+// Order of service: a service's items, each of a kind that editors name.
 // ---------------------------------------------------------------------------
 
 // What an item of a kind holds: free text, or songs from the library.

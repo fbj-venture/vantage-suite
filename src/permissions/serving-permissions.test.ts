@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test"
 
 import {
+  canEditServices,
   canEditTemplates,
   canManageSeries,
   canSchedule,
@@ -48,6 +49,8 @@ describe("canManageSeries", () => {
   it.each([
     { levels: null, manage: false },
     { levels: ["viewer"], manage: false },
+    { levels: ["editor"], manage: false },
+    { levels: ["viewer", "editor"], manage: false },
     { levels: ["scheduler"], manage: true },
     { levels: ["viewer", "scheduler"], manage: true },
     { levels: ["all"], manage: true },
@@ -83,5 +86,25 @@ describe("canSchedule", () => {
     { levels: ["all"], allowed: true },
   ])("is $allowed for $levels", ({ levels, allowed }) => {
     expect(canSchedule(defineServingPermissions(levels))).toBe(allowed)
+  })
+})
+
+describe("editor and scheduler", () => {
+  it.each([
+    { levels: null, edit: false, schedule: false },
+    { levels: ["viewer"], edit: false, schedule: false },
+    { levels: ["template-editor"], edit: false, schedule: false },
+    { levels: ["editor"], edit: true, schedule: false },
+    { levels: ["scheduler"], edit: true, schedule: true },
+    { levels: ["all"], edit: true, schedule: true },
+  ])("$levels edits services: $edit, creates them: $schedule", ({ levels, edit, schedule }) => {
+    const ability = defineServingPermissions(levels)
+    expect(canEditServices(ability)).toBe(edit)
+    expect(canSchedule(ability)).toBe(schedule)
+    expect(canManageSeries(ability)).toBe(schedule)
+  })
+
+  it("editor does not include viewer", () => {
+    expect(defineServingPermissions(["editor"]).can("viewer", "Serving")).toBe(false)
   })
 })

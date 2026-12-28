@@ -1,6 +1,6 @@
 import { AbilityBuilder, createMongoAbility, type MongoAbility } from "@casl/ability"
 
-export type ServingAction = "viewer" | "scheduler" | "template-editor" | "manage"
+export type ServingAction = "viewer" | "editor" | "scheduler" | "template-editor" | "manage"
 export type ServingSubjects = "Serving" | "all"
 export type ServingAbility = MongoAbility<[ServingAction, ServingSubjects]>
 
@@ -10,7 +10,10 @@ export type ServingAbility = MongoAbility<[ServingAction, ServingSubjects]>
  * These are the basic rules; add finer ones as the app's features are built.
  *
  * - `viewer` lets them read the rotas and teams.
- * - `scheduler` lets them change who is scheduled. A level of its own: it does not include `viewer`, so a scheduler who should also read is given both.
+ * - `editor` lets them change a service's teams, people and order of service, and the songs.
+ * - `scheduler` includes `editor`, and also creates, duplicates and deletes services edits their details, and manages sermon series and
+ *   service item kinds. Neither
+ *   includes `viewer`, so someone who should also read is given both.
  * - `template-editor` lets them change the templates. Also a level of its own.
  * - `all` lets them do everything (CASL's `manage`, which covers every action).
  */
@@ -24,7 +27,11 @@ export const defineServingPermissions = (
       case "viewer":
         can("viewer", "Serving")
         break
+      case "editor":
+        can("editor", "Serving")
+        break
       case "scheduler":
+        can("editor", "Serving")
         can("scheduler", "Serving")
         break
       case "template-editor":
@@ -43,7 +50,10 @@ export const defineServingPermissions = (
 export const canEditTemplates = (ability: ServingAbility) =>
   ability.can("template-editor", "Serving")
 
-/** Whether the user may create services and allocate people to them. */
+/** Whether the user may change what goes in a service, including who serves. */
+export const canEditServices = (ability: ServingAbility) => ability.can("editor", "Serving")
+
+/** Whether the user may create, duplicate and delete services, and edit their details. */
 export const canSchedule = (ability: ServingAbility) => ability.can("scheduler", "Serving")
 
 /** Whether the user may create, change and delete sermon series. */

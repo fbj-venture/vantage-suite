@@ -27,9 +27,11 @@ describe("editing pages", () => {
     await expect(enter(personEdit)).resolves.toBeUndefined()
   })
 
-  it("opens the order of service items page to a scheduler only", async () => {
+  it("opens the order of service items page to an editor or scheduler", async () => {
     levels = { serving: ["viewer", "template-editor"] }
     await expect(enter(orderItems)).rejects.toBeDefined()
+    levels = { serving: ["viewer", "editor"] }
+    await expect(enter(orderItems)).resolves.toBeUndefined()
     levels = { serving: ["viewer", "scheduler"] }
     await expect(enter(orderItems)).resolves.toBeUndefined()
   })

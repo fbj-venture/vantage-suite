@@ -13,8 +13,14 @@ import { formatServiceDate } from "#/lib/service-schedule"
 import { CopyServiceDialog } from "./create-services-dialog"
 import type { ServiceSummary } from "./services.fn"
 
-/** What a scheduler can do with a service from the list. */
-export function ServiceMenu({ service }: { service: ServiceSummary }) {
+/** What an editor can do with a service from the list. Only a scheduler may duplicate one. */
+export function ServiceMenu({
+  service,
+  canDuplicate,
+}: {
+  service: ServiceSummary
+  canDuplicate: boolean
+}) {
   const [copying, setCopying] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
 
@@ -43,19 +49,23 @@ export function ServiceMenu({ service }: { service: ServiceSummary }) {
               Edit
             </Link>
           </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => setCopying(true)}>
-            <CalendarPlusIcon />
-            Duplicate service
-          </DropdownMenuItem>
+          {canDuplicate && (
+            <DropdownMenuItem onSelect={() => setCopying(true)}>
+              <CalendarPlusIcon />
+              Duplicate service
+            </DropdownMenuItem>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
-      <CopyServiceDialog
-        serviceId={service.id}
-        title={service.title}
-        open={copying}
-        onOpenChange={setCopying}
-        returnFocus={trigger}
-      />
+      {canDuplicate && (
+        <CopyServiceDialog
+          serviceId={service.id}
+          title={service.title}
+          open={copying}
+          onOpenChange={setCopying}
+          returnFocus={trigger}
+        />
+      )}
     </>
   )
 }

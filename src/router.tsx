@@ -1,5 +1,6 @@
 import { createRouter as createTanStackRouter } from "@tanstack/react-router"
 import { routeTree } from "./routeTree.gen"
+import { PagePending } from "./components/page-pending"
 
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query"
 
@@ -14,6 +15,10 @@ export function getRouter() {
     scrollRestoration: true,
     defaultPreload: "intent",
     defaultPreloadStaleTime: 0,
+    // A page change that takes longer than this shows a waiting mark, for long enough not to flash.
+    defaultPendingComponent: PagePending,
+    defaultPendingMs: 300,
+    defaultPendingMinMs: 500,
   })
 
   setupRouterSsrQueryIntegration({ router, queryClient: context.queryClient })

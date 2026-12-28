@@ -39,6 +39,8 @@ export type PlanInput = {
   accountEmails: string[]
   /** A person to send to once more: only the email covering them is planned. */
   again?: string
+  /** Blocked out on the service's date, so not asked about it. */
+  unavailable?: string[]
 }
 
 export type EmailLine = RosterLine & { name: string; why: "new" | "moved" | null }
@@ -55,7 +57,8 @@ export type PlannedEmail = {
 export type Unreachable = { name: string; reason: string }
 
 export function planNotifications(input: PlanInput) {
-  const { startsAt, roster, told } = input
+  const { startsAt, told } = input
+  const roster = input.roster.filter((line) => !input.unavailable?.includes(line.personId))
   const byId = new Map(input.people.map((person) => [person.id, person]))
   const addressOf = (person: Member) => person.accountEmail ?? person.email
 

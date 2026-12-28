@@ -169,6 +169,13 @@
       "when": 1798450980583,
       "tag": "0023_nosy_tenebrous",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798453120430,
+      "tag": "0024_rainy_fabian_cortez",
+      "breakpoints": true
     }
   ]
 }

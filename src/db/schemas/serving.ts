@@ -9,6 +9,8 @@
 // cannot express, so migration 0014 sets it by hand. Keep it if these foreign keys are regenerated.
 import { sql } from "drizzle-orm"
 import {
+  check,
+  date,
   foreignKey,
   index,
   integer,
@@ -255,6 +257,28 @@ export const serviceTeamPerson = servingSchema.table(
     unique("service_team_person_id_team_uq").on(t.id, t.teamId),
     index("service_team_person_team_idx").on(t.teamId),
     index("service_team_person_person_idx").on(t.personId),
+  ],
+)
+
+// ---------------------------------------------------------------------------
+// Blockout dates: when a person is not available to serve.
+// ---------------------------------------------------------------------------
+
+export const blockout = servingSchema.table(
+  "blockout",
+  {
+    id: id(),
+    personId: uuid()
+      .notNull()
+      .references(() => person.id, { onDelete: "cascade" }),
+    fromDate: date({ mode: "string" }).notNull(),
+    toDate: date({ mode: "string" }).notNull(), // Included; the same as fromDate for one day.
+    reason: text(),
+    ...auditColumns,
+  },
+  (t) => [
+    check("blockout_dates_ck", sql`${t.toDate} >= ${t.fromDate}`),
+    index("blockout_person_idx").on(t.personId, t.toDate),
   ],
 )
 

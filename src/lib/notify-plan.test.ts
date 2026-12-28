@@ -139,3 +139,22 @@ describe("a role already answered", () => {
     expect(planNotifications(input({ roster, people: [adult("sam")] })).emails).toEqual([])
   })
 })
+
+describe("unavailable people", () => {
+  const people = [adult("sam"), adult("jo")]
+  const roster = [role("sam"), role("jo", "Tech")]
+
+  it("are not emailed, or listed as unreachable", () => {
+    const plan = planNotifications(input({ roster, people, unavailable: ["sam"] }))
+    expect(plan.emails.map((email) => email.recipientId)).toEqual(["jo"])
+    const unreachable = planNotifications(
+      input({ roster, people: [adult("sam", { email: null })], unavailable: ["sam"] }),
+    )
+    expect(unreachable.unreachable).toEqual([])
+  })
+
+  it("are not sent to again", () => {
+    const plan = planNotifications(input({ roster, people, unavailable: ["sam"], again: "sam" }))
+    expect(plan.emails).toEqual([])
+  })
+})

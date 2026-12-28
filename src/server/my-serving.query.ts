@@ -13,6 +13,7 @@ import {
 } from "#/db/schema"
 import { shortName } from "#/lib/person-format"
 import { replyChange, type Reply } from "#/lib/reply-rules"
+import { unavailableOn } from "./blockout.query"
 import type { Tx } from "./transaction"
 
 /*
@@ -22,7 +23,7 @@ import type { Tx } from "./transaction"
 
 type Db<T extends Record<string, unknown>> = NodePgDatabase<T> | Tx
 
-async function answersFor<T extends Record<string, unknown>>(db: Db<T>, userId: string) {
+export async function answersFor<T extends Record<string, unknown>>(db: Db<T>, userId: string) {
   const [me] = await db
     .select({ id: person.id, isChild: person.isChild })
     .from(userPerson)
@@ -73,10 +74,18 @@ export async function myServing<T extends Record<string, unknown>>(
     .innerJoin(calendarEvent, eq(calendarEvent.id, service.eventId))
     .where(and(inArray(serviceTeamPerson.personId, who.ids), gte(calendarEvent.startsAt, from)))
     .orderBy(asc(calendarEvent.startsAt), asc(serviceTeamPerson.id))
+  // By service and person: blocked out on its date, so shown as declined.
+  const away = new Set<string>()
+  for (const row of rows) {
+    const found = await unavailableOn(db, [row.personId], row.startsAt)
+    if (row.personId in found) away.add(row.assignmentId)
+  }
   return {
     linked: true,
     roles: rows.map(({ firstName, nickname, lastName, personId, ...row }) => ({
       ...row,
+      unavailable: away.has(row.assignmentId),
+      reply: away.has(row.assignmentId) ? ("declined" as const) : row.reply,
       name: shortName({ firstName, nickname, lastName }),
       mine: personId === who.myId,
     })),
@@ -96,6 +105,9 @@ export async function answerRole<T extends Record<string, unknown>>(
   const mine = roles.find((role) => role.assignmentId === assignmentId)
   if (!mine) {
     return { ok: false as const, error: "That is no longer yours to answer. Reload the page." }
+  }
+  if (mine.unavailable && reply === "accepted") {
+    return { ok: false as const, error: "Remove the blockout for that date first." }
   }
   const change = replyChange(mine.reply, reply, reason, mine.declineReason)
   if (!change.ok) return change

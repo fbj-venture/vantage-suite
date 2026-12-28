@@ -26,13 +26,20 @@ import { groupByService } from "#/lib/group-by-service"
 import { DECLINE_REASON_MAX, type Reply } from "#/lib/reply-rules"
 import { formatServiceDate } from "#/lib/service-schedule"
 import { teamAndRole } from "#/lib/template-rules"
+import { BlockoutList } from "./-components/blockout-list"
+import { deleteMyBlockout, getMyBlockouts, saveMyBlockout } from "./-components/blockouts.fn"
 import { EmptyPage } from "./-components/empty-page"
 import { answerServing, getMyServing } from "./-components/my-serving.fn"
 
 const options = { queryKey: ["serving", "mine"], queryFn: () => getMyServing() }
+const blockoutOptions = {
+  queryKey: ["serving", "my-blockouts"],
+  queryFn: () => getMyBlockouts(),
+}
 
 export const Route = createFileRoute("/serving/my-serving")({
-  loader: ({ context }) => context.queryClient.query(options),
+  loader: ({ context }) =>
+    Promise.all([context.queryClient.query(options), context.queryClient.query(blockoutOptions)]),
   component: MyServing,
 })
 
@@ -65,7 +72,37 @@ function MyServing() {
           ))}
         </ul>
       )}
+      {data?.linked && <MyBlockouts />}
     </div>
+  )
+}
+
+/** When they, or their children, are not available. */
+function MyBlockouts() {
+  const { data, isError } = useQuery(blockoutOptions)
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="font-display text-lg font-semibold">Blockout dates</h2>
+      {isError ? (
+        <p role="alert" className="text-sm text-destructive">
+          Your blockout dates could not be loaded.
+        </p>
+      ) : !data ? (
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      ) : (
+        data.people.map(({ personId, name, blockouts }) => (
+          <div key={personId} className="flex flex-col gap-2">
+            {data.people.length > 1 && <h3 className="text-sm font-medium">{name}</h3>}
+            <BlockoutList
+              name={name}
+              blockouts={blockouts}
+              save={(values) => saveMyBlockout({ data: { personId, ...values } })}
+              remove={(id) => deleteMyBlockout({ data: { personId, id } })}
+            />
+          </div>
+        ))
+      )}
+    </section>
   )
 }
 
@@ -117,7 +154,12 @@ function RoleRow({ role }: { role: Role }) {
         {!role.mine && ` · ${role.name}`}
         {role.declineReason && <span className="text-destructive"> ({role.declineReason})</span>}
       </span>
-      {role.reply === "accepted" ? (
+      {role.unavailable ? (
+        <span className="ml-auto flex items-center gap-1 text-sm font-medium text-destructive">
+          <XIcon className="size-4" />
+          Unavailable
+        </span>
+      ) : role.reply === "accepted" ? (
         <div className="ml-auto flex items-center gap-1">
           <span className="flex items-center gap-1 text-sm font-medium text-green-700 dark:text-green-400">
             <CheckIcon className="size-4" />

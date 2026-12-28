@@ -25,6 +25,7 @@ import { Route as CalendarIndexRouteImport } from "./routes/calendar/index"
 import { Route as GroupsIndexRouteImport } from "./routes/groups/index"
 import { Route as PeopleIndexRouteImport } from "./routes/people/index"
 import { Route as ServingIndexRouteImport } from "./routes/serving/index"
+import { Route as ServingBlockoutsRouteImport } from "./routes/serving/blockouts"
 import { Route as ServingMyServingRouteImport } from "./routes/serving/my-serving"
 import { Route as ServingOrderItemsRouteImport } from "./routes/serving/order-items"
 import { Route as ServingSeriesRouteImport } from "./routes/serving/series"
@@ -118,6 +119,11 @@ const ServingIndexRoute = ServingIndexRouteImport.update({
   path: "/",
   getParentRoute: () => ServingRouteRoute,
 } as any)
+const ServingBlockoutsRoute = ServingBlockoutsRouteImport.update({
+  id: "/blockouts",
+  path: "/blockouts",
+  getParentRoute: () => ServingRouteRoute,
+} as any)
 const ServingMyServingRoute = ServingMyServingRouteImport.update({
   id: "/my-serving",
   path: "/my-serving",
@@ -192,6 +198,7 @@ export interface FileRoutesByFullPath {
   "/notice": typeof NoticeRoute
   "/reset-password": typeof ResetPasswordRoute
   "/serving/templates": typeof ServingTemplatesRouteRouteWithChildren
+  "/serving/blockouts": typeof ServingBlockoutsRoute
   "/serving/my-serving": typeof ServingMyServingRoute
   "/serving/order-items": typeof ServingOrderItemsRoute
   "/serving/series": typeof ServingSeriesRoute
@@ -215,6 +222,7 @@ export interface FileRoutesByTo {
   "/forgot-password": typeof ForgotPasswordRoute
   "/notice": typeof NoticeRoute
   "/reset-password": typeof ResetPasswordRoute
+  "/serving/blockouts": typeof ServingBlockoutsRoute
   "/serving/my-serving": typeof ServingMyServingRoute
   "/serving/order-items": typeof ServingOrderItemsRoute
   "/serving/series": typeof ServingSeriesRoute
@@ -246,6 +254,7 @@ export interface FileRoutesById {
   "/notice": typeof NoticeRoute
   "/reset-password": typeof ResetPasswordRoute
   "/serving/templates": typeof ServingTemplatesRouteRouteWithChildren
+  "/serving/blockouts": typeof ServingBlockoutsRoute
   "/serving/my-serving": typeof ServingMyServingRoute
   "/serving/order-items": typeof ServingOrderItemsRoute
   "/serving/series": typeof ServingSeriesRoute
@@ -278,6 +287,7 @@ export interface FileRouteTypes {
     | "/notice"
     | "/reset-password"
     | "/serving/templates"
+    | "/serving/blockouts"
     | "/serving/my-serving"
     | "/serving/order-items"
     | "/serving/series"
@@ -301,6 +311,7 @@ export interface FileRouteTypes {
     | "/forgot-password"
     | "/notice"
     | "/reset-password"
+    | "/serving/blockouts"
     | "/serving/my-serving"
     | "/serving/order-items"
     | "/serving/series"
@@ -331,6 +342,7 @@ export interface FileRouteTypes {
     | "/notice"
     | "/reset-password"
     | "/serving/templates"
+    | "/serving/blockouts"
     | "/serving/my-serving"
     | "/serving/order-items"
     | "/serving/series"
@@ -476,6 +488,13 @@ declare module "@tanstack/react-router" {
       path: "/"
       fullPath: "/serving/"
       preLoaderRoute: typeof ServingIndexRouteImport
+      parentRoute: typeof ServingRouteRoute
+    }
+    "/serving/blockouts": {
+      id: "/serving/blockouts"
+      path: "/blockouts"
+      fullPath: "/serving/blockouts"
+      preLoaderRoute: typeof ServingBlockoutsRouteImport
       parentRoute: typeof ServingRouteRoute
     }
     "/serving/my-serving": {
@@ -629,6 +648,7 @@ const ServingTemplatesRouteRouteWithChildren = ServingTemplatesRouteRoute._addFi
 
 interface ServingRouteRouteChildren {
   ServingTemplatesRouteRoute: typeof ServingTemplatesRouteRouteWithChildren
+  ServingBlockoutsRoute: typeof ServingBlockoutsRoute
   ServingMyServingRoute: typeof ServingMyServingRoute
   ServingOrderItemsRoute: typeof ServingOrderItemsRoute
   ServingSeriesRoute: typeof ServingSeriesRoute
@@ -638,6 +658,7 @@ interface ServingRouteRouteChildren {
 
 const ServingRouteRouteChildren: ServingRouteRouteChildren = {
   ServingTemplatesRouteRoute: ServingTemplatesRouteRouteWithChildren,
+  ServingBlockoutsRoute: ServingBlockoutsRoute,
   ServingMyServingRoute: ServingMyServingRoute,
   ServingOrderItemsRoute: ServingOrderItemsRoute,
   ServingSeriesRoute: ServingSeriesRoute,

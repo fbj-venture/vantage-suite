@@ -196,6 +196,12 @@ export function ServiceTeamCard({
   const rolesId = useId()
   const unnamed = isOnlyDefaultRole(team.roles)
   const { canEdit } = service
+  /** Why they are not serving, after their name: blocked out, or their own reason. */
+  const reasonFor = ({ id, personId }: { id: string; personId: string }) => {
+    if (!(personId in service.unavailable)) return service.declineReasons[id]
+    const why = service.unavailable[personId]
+    return why ? `Unavailable: ${why}` : "Unavailable"
+  }
   // The roles that people are being added to. Their warnings are written out until Done.
   const [adding, setAdding] = useState<ReadonlySet<string>>(new Set())
   const setAddingTo = (roleId: string, on: boolean) =>
@@ -400,7 +406,7 @@ export function ServiceTeamCard({
                           {person.name}
                           {person.isChild && " (child)"}
                           {!person.isActive && " (inactive)"}
-                          <Reason of={service.declineReasons[person.id]} />
+                          <Reason of={reasonFor(person)} />
                           <Status of={service.statuses[person.id]} />
                           {person.warnings.length > 0 && (
                             <span className="ml-1 inline-block align-middle">
@@ -419,14 +425,12 @@ export function ServiceTeamCard({
                         variant="outline"
                         // A reason can be long, so that badge wraps.
                         className={`gap-1.5 py-1 text-sm ${person.saving ? "opacity-60" : ""} ${
-                          service.declineReasons[person.id]
-                            ? "max-w-full shrink flex-wrap whitespace-normal"
-                            : ""
+                          reasonFor(person) ? "max-w-full shrink flex-wrap whitespace-normal" : ""
                         }`}
                       >
                         <span>
                           {person.name}
-                          <Reason of={service.declineReasons[person.id]} />
+                          <Reason of={reasonFor(person)} />
                         </span>
                         {person.isChild && <Badge variant="secondary">Child</Badge>}
                         {!person.isActive && <Badge variant="secondary">Inactive</Badge>}
@@ -495,6 +499,8 @@ export function ServiceTeamCard({
                       roleName={roleName}
                       open={writtenOut}
                       onOpenChange={(on) => setAddingTo(role.id, on)}
+                      serviceId={service.id}
+                      unavailable={service.unavailable}
                       pool={role.pool}
                       held={role.people.map((p) => p.personId)}
                       disabled={role.saving}

@@ -18,6 +18,7 @@ import {
 } from "#/db/schema"
 import { chosenEmails, planNotifications, type Member, type PlannedEmail } from "#/lib/notify-plan"
 import { shortName } from "#/lib/person-format"
+import { assignmentUnavailable, unavailableOn } from "./blockout.query"
 import type { Tx } from "./transaction"
 
 /* What a service's notifications are built from. Callers check permissions. */
@@ -78,10 +79,17 @@ export async function notifyStatuses<T extends Record<string, unknown>>(
   const notified = new Set(
     told.filter((t) => t.startsAt.getTime() === found.startsAt.getTime()).map(key),
   )
+  const away = await unavailableOn(
+    db,
+    roster.map((line) => line.personId),
+    found.startsAt,
+  )
   return Object.fromEntries(
     roster.map((line): [string, NotifyStatus] => [
       line.assignmentId,
-      line.reply ?? (notified.has(key(line)) ? "waiting" : "not-notified"),
+      line.personId in away
+        ? "declined"
+        : (line.reply ?? (notified.has(key(line)) ? "waiting" : "not-notified")),
     ]),
   )
 }
@@ -179,17 +187,21 @@ export async function notificationPlan<T extends Record<string, unknown>>(
       told,
       accountEmails: accounts.map((a) => a.email),
       again,
+      unavailable: Object.keys(await unavailableOn(db, rostered, found.startsAt)),
     }),
   }
 }
 
 /** An editor records that someone said yes, without emailing them. */
-export const acceptAssignment = <T extends Record<string, unknown>>(
+export async function acceptAssignment<T extends Record<string, unknown>>(
   db: Db<T>,
   assignmentId: string,
   by: string,
-) =>
-  db
+) {
+  if (await assignmentUnavailable(db, assignmentId)) {
+    return { ok: false as const, error: "They are unavailable on that date." }
+  }
+  await db
     .update(serviceTeamPerson)
     .set({
       reply: "accepted",
@@ -199,6 +211,8 @@ export const acceptAssignment = <T extends Record<string, unknown>>(
       updatedBy: by,
     })
     .where(eq(serviceTeamPerson.id, assignmentId))
+  return { ok: true as const }
+}
 
 /** Lets an account open Serving, keeping any levels it has. */
 export const grantServingViewer = <T extends Record<string, unknown>>(db: Db<T>, userId: string) =>

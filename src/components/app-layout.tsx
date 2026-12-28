@@ -1,25 +1,7 @@
 import { Outlet } from "@tanstack/react-router"
-import {
-  CalendarDaysIcon,
-  HandHeartIcon,
-  HeartHandshakeIcon,
-  UsersIcon,
-  UsersRoundIcon,
-  type LucideIcon,
-} from "lucide-react"
-
+import { APP_BRANDS } from "#/components/app-brands"
 import { UserMenu } from "#/components/user-menu"
 import type { SectionApp } from "#/permissions/app-access"
-
-// Name, icon and brand colour of each app. The colour classes are written out in full so Tailwind
-// can see them. The glow colour (--app-glow) comes from the app's own stylesheet.
-const APP_BRANDS: Record<SectionApp, { name: string; icon: LucideIcon; colour: string }> = {
-  people: { name: "People", icon: UsersIcon, colour: "text-app-people" },
-  serving: { name: "Serving", icon: HandHeartIcon, colour: "text-app-serving" },
-  groups: { name: "Groups", icon: UsersRoundIcon, colour: "text-app-groups" },
-  shepherding: { name: "Shepherding", icon: HeartHandshakeIcon, colour: "text-app-shepherding" },
-  calendar: { name: "Calendar", icon: CalendarDaysIcon, colour: "text-app-calendar" },
-}
 
 /**
  * The page frame shared by the app sections: a header with the app brand, a slot for page links
@@ -40,7 +22,7 @@ export function AppLayout({
     <div data-app={app} className="contents">
       <header>
         <nav className="grid grid-cols-[auto_1fr_auto] items-center gap-4 border-b px-6 py-3">
-          {/* Left: app brand. Not a link. The name is the app colour; only the glow (--app-glow)
+          {/* Left: app brand. Not a link. The name is the app colour; only the glow (--app-glow, from the app's stylesheet)
               changes between light and dark mode. */}
           <div
             className={`flex items-center gap-2.5 font-display text-3xl font-bold ${colour} filter-[drop-shadow(0_0_6px_color-mix(in_oklab,var(--app-glow)_60%,transparent))_drop-shadow(0_0_20px_color-mix(in_oklab,var(--app-glow)_40%,transparent))]`}

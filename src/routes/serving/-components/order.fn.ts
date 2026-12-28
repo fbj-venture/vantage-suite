@@ -11,6 +11,7 @@ import {
   SONG_TITLE_MAX,
   URL_MAX,
 } from "#/lib/order-rules"
+import { requireEditor } from "#/server/require-editor"
 import { requireScheduler } from "#/server/require-scheduler"
 import { requireServingViewer } from "#/server/require-serving-viewer"
 import * as order from "#/server/order.query"
@@ -48,27 +49,27 @@ export const getOrderOfService = createServerFn({ method: "GET" })
   .handler(({ data }) => order.orderOfService(db, data.serviceId))
 
 export const listItemKinds = createServerFn({ method: "GET" })
-  .middleware([requireScheduler])
+  .middleware([requireEditor])
   .handler(() => order.listKinds(db))
 
 export const listSongs = createServerFn({ method: "GET" })
-  .middleware([requireScheduler])
+  .middleware([requireEditor])
   .handler(() => order.listSongs(db))
 
 export const searchSongs = createServerFn({ method: "GET" })
-  .middleware([requireScheduler])
+  .middleware([requireEditor])
   .validator(v.object({ text: v.pipe(v.string(), v.maxLength(SONG_TITLE_MAX)) }))
   .handler(({ data }) => (data.text.trim() ? order.searchSongs(db, data.text) : []))
 
 export const addOrderItem = createServerFn({ method: "POST" })
-  .middleware([requireScheduler])
+  .middleware([requireEditor])
   .validator(v.object({ serviceId: Id, kindId: Id, id: Id }))
   .handler(({ data, context }) =>
     db.transaction((tx) => order.addItem(tx, data.serviceId, data.kindId, context.name, data.id)),
   )
 
 export const updateOrderItem = createServerFn({ method: "POST" })
-  .middleware([requireScheduler])
+  .middleware([requireEditor])
   .validator(
     v.object({ itemId: Id, text: optional(ITEM_TEXT_MAX), notes: optional(ITEM_NOTES_MAX) }),
   )
@@ -77,57 +78,57 @@ export const updateOrderItem = createServerFn({ method: "POST" })
   )
 
 export const removeOrderItem = createServerFn({ method: "POST" })
-  .middleware([requireScheduler])
+  .middleware([requireEditor])
   .validator(v.object({ itemId: Id }))
   .handler(({ data }) => db.transaction((tx) => order.removeItem(tx, data.itemId)))
 
 export const reorderOrderItems = createServerFn({ method: "POST" })
-  .middleware([requireScheduler])
+  .middleware([requireEditor])
   .validator(v.object({ serviceId: Id, ids: Ids }))
   .handler(({ data, context }) =>
     db.transaction((tx) => order.reorderItems(tx, data.serviceId, data.ids, context.name)),
   )
 
 export const setSongListUrl = createServerFn({ method: "POST" })
-  .middleware([requireScheduler])
+  .middleware([requireEditor])
   .validator(v.object({ serviceId: Id, url: Url }))
   .handler(({ data, context }) =>
     db.transaction((tx) => order.setSongListUrl(tx, data.serviceId, data.url, context.name)),
   )
 
 export const addItemSong = createServerFn({ method: "POST" })
-  .middleware([requireScheduler])
+  .middleware([requireEditor])
   .validator(v.object({ itemId: Id, songId: Id }))
   .handler(({ data, context }) =>
     db.transaction((tx) => order.addSong(tx, data.itemId, data.songId, context.name)),
   )
 
 export const addNewItemSong = createServerFn({ method: "POST" })
-  .middleware([requireScheduler])
+  .middleware([requireEditor])
   .validator(v.object({ itemId: Id, ...Song }))
   .handler(({ data: { itemId, ...input }, context }) =>
     db.transaction((tx) => order.addNewSong(tx, itemId, input, context.name)),
   )
 
 export const removeItemSong = createServerFn({ method: "POST" })
-  .middleware([requireScheduler])
+  .middleware([requireEditor])
   .validator(v.object({ id: Id }))
   .handler(({ data }) => db.transaction((tx) => order.removeSong(tx, data.id)))
 
 export const reorderItemSongs = createServerFn({ method: "POST" })
-  .middleware([requireScheduler])
+  .middleware([requireEditor])
   .validator(v.object({ itemId: Id, ids: Ids }))
   .handler(({ data, context }) =>
     db.transaction((tx) => order.reorderSongs(tx, data.itemId, data.ids, context.name)),
   )
 
 export const saveSong = createServerFn({ method: "POST" })
-  .middleware([requireScheduler])
+  .middleware([requireEditor])
   .validator(v.object({ id: v.optional(Id), ...Song }))
   .handler(({ data, context }) => db.transaction((tx) => order.saveSong(tx, data, context.name)))
 
 export const deleteSong = createServerFn({ method: "POST" })
-  .middleware([requireScheduler])
+  .middleware([requireEditor])
   .validator(v.object({ songId: Id }))
   .handler(({ data }) => db.transaction((tx) => order.deleteSong(tx, data.songId)))
 

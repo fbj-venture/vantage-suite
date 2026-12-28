@@ -3,7 +3,7 @@ import * as v from "valibot"
 
 import { db } from "#/db"
 import { isPastService } from "#/lib/service-rules"
-import { requireScheduler } from "#/server/require-scheduler"
+import { requireEditor } from "#/server/require-editor"
 import { acceptAssignment, notificationPlan, sendNotifications } from "#/server/notify.query"
 import { sendDeps } from "#/server/notify-send"
 
@@ -11,7 +11,7 @@ const Input = v.object({ serviceId: v.pipe(v.string(), v.uuid()) })
 
 /** Who the Notify button would email now. */
 export const getNotifyPreview = createServerFn({ method: "GET" })
-  .middleware([requireScheduler])
+  .middleware([requireEditor])
   .validator(Input)
   .handler(async ({ data }) => {
     const plan = await notificationPlan(db, data.serviceId)
@@ -32,7 +32,7 @@ export const getNotifyPreview = createServerFn({ method: "GET" })
 const sending = new Set<string>()
 
 export const sendServiceNotifications = createServerFn({ method: "POST" })
-  .middleware([requireScheduler])
+  .middleware([requireEditor])
   .validator(
     v.object({
       ...Input.entries,
@@ -58,7 +58,7 @@ export const sendServiceNotifications = createServerFn({ method: "POST" })
 
 /** Sends the email covering one person again, to them or to whoever hears for them. */
 export const resendNotification = createServerFn({ method: "POST" })
-  .middleware([requireScheduler])
+  .middleware([requireEditor])
   .validator(v.object({ ...Input.entries, personId: v.pipe(v.string(), v.uuid()) }))
   .handler(async ({ data: { serviceId, personId }, context }) => {
     if (sending.has(serviceId)) return { ok: false as const, error: "They are being sent now." }
@@ -85,7 +85,7 @@ export const resendNotification = createServerFn({ method: "POST" })
   })
 
 export const acceptForPerson = createServerFn({ method: "POST" })
-  .middleware([requireScheduler])
+  .middleware([requireEditor])
   .validator(v.object({ assignmentId: v.pipe(v.string(), v.uuid()) }))
   .handler(async ({ data, context }) => {
     await acceptAssignment(db, data.assignmentId, context.name)

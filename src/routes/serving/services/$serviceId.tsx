@@ -141,7 +141,7 @@ function ServicePage() {
                         <PlusIcon />
                         Add team
                       </DropdownMenuItem>
-                      {!service.past && (
+                      {service.canSchedule && !service.past && (
                         <DropdownMenuItem
                           variant="destructive"
                           onSelect={() => setAction("delete")}
@@ -157,7 +157,7 @@ function ServicePage() {
             </div>
             <div className="flex items-start gap-3">
               {/* The picture belongs to the series, so there must be one to upload to. */}
-              {editing && service.seriesId ? (
+              {editing && service.canSchedule && service.seriesId ? (
                 <SeriesImageUpload
                   seriesId={service.seriesId}
                   title={service.seriesTitle ?? "the series"}
@@ -183,7 +183,7 @@ function ServicePage() {
                   {service.seriesTitle ?? "No sermon series"}
                 </p>
               </div>
-              {editing && <ServiceEditDialog service={service} />}
+              {editing && service.canSchedule && <ServiceEditDialog service={service} />}
             </div>
             {service.notes && (
               <p className="whitespace-pre-line text-sm text-muted-foreground">{service.notes}</p>

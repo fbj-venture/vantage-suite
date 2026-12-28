@@ -1,17 +1,25 @@
-import { createFileRoute, redirect } from "@tanstack/react-router"
+import { useQuery } from "@tanstack/react-query"
+import { createFileRoute, getRouteApi, redirect } from "@tanstack/react-router"
 import { useState } from "react"
 
 import { AppBreadcrumb } from "#/components/app-breadcrumb"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs"
 import { getAppUser } from "#/permissions/app-access"
-import { canSchedule, defineServingPermissions } from "#/permissions/serving-permissions"
+import {
+  canEditServices,
+  canSchedule,
+  defineServingPermissions,
+} from "#/permissions/serving-permissions"
 import { myPermissionsQuery } from "#/server/permissions.queries"
 import { KindsList } from "./-components/kinds-list"
 import { itemKindsOptions, songsOptions } from "./-components/order.queries"
 import { SongsTable } from "./-components/songs-table"
 
+const layout = getRouteApi("/serving")
+
 /**
- * The kinds of item an order of service can hold, and the song library. For schedulers:
+ * The kinds of item an order of service can hold, and the song library. For editors, though only
+ * schedulers see the kinds:
  * `beforeLoad` runs ahead of the loader, so nothing is fetched for anyone else. The server
  * functions check too.
  */
@@ -19,7 +27,7 @@ export const Route = createFileRoute("/serving/order-items")({
   beforeLoad: async ({ context }) => {
     const user = await getAppUser(context.queryClient, "serving")
     const permissions = await context.queryClient.query(myPermissionsQuery(user.id))
-    if (!canSchedule(defineServingPermissions(permissions.serving))) {
+    if (!canEditServices(defineServingPermissions(permissions.serving))) {
       throw redirect({ to: "/serving" })
     }
   },
@@ -33,6 +41,10 @@ export const Route = createFileRoute("/serving/order-items")({
 
 function OrderItemsPage() {
   const [tab, setTab] = useState("songs")
+  // Already loaded by the /serving layout.
+  const user = layout.useLoaderData()
+  const { data: permissions } = useQuery(myPermissionsQuery(user.id))
+  const showKinds = canSchedule(defineServingPermissions(permissions?.serving))
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
@@ -41,14 +53,16 @@ function OrderItemsPage() {
       <Tabs value={tab} onValueChange={setTab} className="gap-3">
         <TabsList variant="folder">
           <TabsTrigger value="songs">Songs</TabsTrigger>
-          <TabsTrigger value="kinds">Kinds</TabsTrigger>
+          {showKinds && <TabsTrigger value="kinds">Kinds</TabsTrigger>}
         </TabsList>
         <TabsContent value="songs">
           <SongsTable />
         </TabsContent>
-        <TabsContent value="kinds">
-          <KindsList />
-        </TabsContent>
+        {showKinds && (
+          <TabsContent value="kinds">
+            <KindsList />
+          </TabsContent>
+        )}
       </Tabs>
     </div>
   )

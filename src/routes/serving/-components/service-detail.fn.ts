@@ -13,7 +13,8 @@ import {
   SERVICE_TITLE_MAX,
 } from "#/lib/service-rules"
 import { TEMPLATE_NAME_MAX, TEMPLATE_TEXT_MAX, tidyName } from "#/lib/template-rules"
-import { canSchedule } from "#/permissions/serving-permissions"
+import { canEditServices, canSchedule } from "#/permissions/serving-permissions"
+import { requireEditor } from "#/server/require-editor"
 import { requireScheduler } from "#/server/require-scheduler"
 import { requireServingViewer } from "#/server/require-serving-viewer"
 import { declineReasons, notifyStatuses } from "#/server/notify.query"
@@ -36,7 +37,7 @@ const Part = { name: named(TEMPLATE_NAME_MAX), description: optional(TEMPLATE_TE
 
 /**
  * One service with its roster, or null. Only those who may change it are given the people to pick
- * from and the series to choose from.
+ * from, and only schedulers the series.
  */
 export const getServiceDetail = createServerFn({ method: "GET" })
   .middleware([requireServingViewer])
@@ -44,13 +45,16 @@ export const getServiceDetail = createServerFn({ method: "GET" })
   .handler(async ({ data, context }) => {
     const found = await services.serviceDetail(db, data.serviceId)
     if (!found) return null
-    const edits = canSchedule(context.ability)
+    const edits = canEditServices(context.ability)
+    const schedules = canSchedule(context.ability)
     const { imageKey, teams, ...rest } = found
     return {
       ...rest,
       imageUrl: imageKey ? await fileUrl(imageKey) : null,
       canEdit: edits,
-      // Who has been told and what they answered, by assignment. For schedulers only.
+      // Changing the service's own details, and deleting it.
+      canSchedule: schedules,
+      // Who has been told and what they answered, by assignment. For editors only.
       statuses: edits ? await notifyStatuses(db, data.serviceId) : {},
       declineReasons: edits ? await declineReasons(db, data.serviceId) : {},
       past: isPastService(found.startsAt, new Date()),
@@ -60,7 +64,7 @@ export const getServiceDetail = createServerFn({ method: "GET" })
             ...team,
             roles: team.roles.map((role) => ({ ...role, pool: [] as typeof role.pool })),
           })),
-      series: edits
+      series: schedules
         ? await db
             .select({ id: sermonSeries.id, title: sermonSeries.title })
             .from(sermonSeries)
@@ -71,7 +75,7 @@ export const getServiceDetail = createServerFn({ method: "GET" })
 
 /** Active people whose names match, to add to a role. */
 export const searchServicePeople = createServerFn({ method: "GET" })
-  .middleware([requireScheduler])
+  .middleware([requireEditor])
   .validator(v.object({ text: v.pipe(v.string(), v.maxLength(200)) }))
   .handler(async ({ data }) => {
     const terms = searchTerms(data.text)
@@ -110,52 +114,52 @@ export const deleteService = createServerFn({ method: "POST" })
   )
 
 export const addServiceTeam = createServerFn({ method: "POST" })
-  .middleware([requireScheduler])
+  .middleware([requireEditor])
   .validator(v.object({ serviceId: Id, ...Part }))
   .handler(({ data: { serviceId, ...input }, context }) =>
     db.transaction((tx) => services.addServiceTeam(tx, serviceId, input, context.name)),
   )
 
 export const updateServiceTeam = createServerFn({ method: "POST" })
-  .middleware([requireScheduler])
+  .middleware([requireEditor])
   .validator(v.object({ teamId: Id, ...Part }))
   .handler(({ data: { teamId, ...input }, context }) =>
     db.transaction((tx) => services.updateServiceTeam(tx, teamId, input, context.name)),
   )
 
 export const deleteServiceTeam = createServerFn({ method: "POST" })
-  .middleware([requireScheduler])
+  .middleware([requireEditor])
   .validator(v.object({ teamId: Id }))
   .handler(({ data }) => db.transaction((tx) => services.deleteServiceTeam(tx, data.teamId)))
 
 export const addServiceRole = createServerFn({ method: "POST" })
-  .middleware([requireScheduler])
+  .middleware([requireEditor])
   .validator(v.object({ teamId: Id, ...Part }))
   .handler(({ data: { teamId, ...input }, context }) =>
     db.transaction((tx) => services.addServiceRole(tx, teamId, input, context.name)),
   )
 
 export const updateServiceRole = createServerFn({ method: "POST" })
-  .middleware([requireScheduler])
+  .middleware([requireEditor])
   .validator(v.object({ roleId: Id, ...Part }))
   .handler(({ data: { roleId, ...input }, context }) =>
     db.transaction((tx) => services.updateServiceRole(tx, roleId, input, context.name)),
   )
 
 export const deleteServiceRole = createServerFn({ method: "POST" })
-  .middleware([requireScheduler])
+  .middleware([requireEditor])
   .validator(v.object({ roleId: Id }))
   .handler(({ data }) => db.transaction((tx) => services.deleteServiceRole(tx, data.roleId)))
 
 export const addServicePerson = createServerFn({ method: "POST" })
-  .middleware([requireScheduler])
+  .middleware([requireEditor])
   .validator(v.object({ roleId: Id, personId: Id }))
   .handler(({ data, context }) =>
     db.transaction((tx) => services.addServicePerson(tx, data.roleId, data.personId, context.name)),
   )
 
 export const removeServicePerson = createServerFn({ method: "POST" })
-  .middleware([requireScheduler])
+  .middleware([requireEditor])
   .validator(v.object({ assignmentId: Id }))
   .handler(({ data }) =>
     db.transaction((tx) => services.removeServicePerson(tx, data.assignmentId)),

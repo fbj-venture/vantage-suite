@@ -118,6 +118,6 @@ export function planNotifications(input: PlanInput) {
   return { emails: due, unreachable: [...unreachable.values()] }
 }
 
-/** The emails to send when the scheduler has picked who gets one. */
+/** The emails to send when the editor has picked who gets one. */
 export const chosenEmails = <T extends { recipientId: string }>(emails: T[], only?: string[]) =>
   only ? emails.filter((email) => only.includes(email.recipientId)) : emails

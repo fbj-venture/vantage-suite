@@ -183,7 +183,7 @@ export async function notificationPlan<T extends Record<string, unknown>>(
   }
 }
 
-/** A scheduler records that someone said yes, without emailing them. */
+/** An editor records that someone said yes, without emailing them. */
 export const acceptAssignment = <T extends Record<string, unknown>>(
   db: Db<T>,
   assignmentId: string,

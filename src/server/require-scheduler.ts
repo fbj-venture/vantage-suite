@@ -9,7 +9,7 @@ import { canSchedule, defineServingPermissions } from "#/permissions/serving-per
 import { actorName } from "./actor-name"
 
 /**
- * Attach to server functions that create services or allocate people. They need `viewer` and
+ * Attach to server functions that create, duplicate or delete services, or change their details. They need `viewer` and
  * `scheduler`, or `all`. The handler gets `context.name`, for `updatedBy`.
  */
 export const requireScheduler = createMiddleware({ type: "function" }).server(async ({ next }) => {

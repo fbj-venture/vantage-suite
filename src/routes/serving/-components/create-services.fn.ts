@@ -10,6 +10,7 @@ import {
   servicePlan,
 } from "#/server/create-services.query"
 import { requireScheduler } from "#/server/require-scheduler"
+import { requireTemplateEditor } from "#/server/require-template-editor"
 
 const Id = v.pipe(v.string(), v.uuid())
 const Time = v.pipe(v.string(), v.isoTime())
@@ -21,12 +22,12 @@ const Services = v.pipe(
 
 /** What is needed to choose dates for a template's next services, or null. */
 export const getServicePlan = createServerFn({ method: "GET" })
-  .middleware([requireScheduler])
+  .middleware([requireTemplateEditor, requireScheduler])
   .validator(v.object({ templateId: Id }))
   .handler(({ data }) => servicePlan(db, data.templateId))
 
 export const createTemplateServices = createServerFn({ method: "POST" })
-  .middleware([requireScheduler])
+  .middleware([requireTemplateEditor, requireScheduler])
   .validator(v.object({ templateId: Id, services: Services }))
   .handler(({ data, context }) =>
     db.transaction((tx) => createServices(tx, data.templateId, data.services, context.name)),

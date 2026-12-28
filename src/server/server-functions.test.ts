@@ -96,7 +96,7 @@ describe("server functions", () => {
       ),
       ...by(
         "scheduler",
-        `searchBlockoutPeople getPersonBlockouts savePersonBlockout deletePersonBlockout
+        `listLineupServices addToLineup searchBlockoutPeople getPersonBlockouts savePersonBlockout deletePersonBlockout
          getServiceCopyPlan createServiceCopies updateService deleteService saveSeries deleteSeries
          uploadSeriesImage deleteSeriesImage addItemKind renameItemKind deleteItemKind reorderItemKinds`,
       ),

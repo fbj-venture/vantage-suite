@@ -1,13 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { createFileRoute, getRouteApi, Link } from "@tanstack/react-router"
-import {
-  BookOpenIcon,
-  CalendarDaysIcon,
-  CalendarOffIcon,
-  LayoutTemplateIcon,
-  ListOrderedIcon,
-  UserCheckIcon,
-} from "lucide-react"
+import { CalendarDaysIcon, UserCheckIcon } from "lucide-react"
 
 import { AppBreadcrumb } from "#/components/app-breadcrumb"
 import { Button } from "#/components/ui/button"
@@ -22,6 +15,7 @@ import { myPermissionsQuery } from "#/server/permissions.queries"
 import { EmptyPage } from "./-components/empty-page"
 import { ServiceLink } from "./-components/service-link"
 import { ServiceMenu } from "./-components/service-menu"
+import { ServingMenu } from "./-components/serving-menu"
 import { upcomingServicesOptions } from "./-components/services.queries"
 
 const layout = getRouteApi("/serving")
@@ -55,42 +49,12 @@ function ServingDashboardPage() {
           </Link>
         </Button>
         {/* The pages for running services sit apart, on the right. */}
-        <div className="ml-auto flex flex-wrap justify-end gap-3">
-          {schedules && (
-            <Button asChild variant="outline">
-              <Link to="/serving/blockouts">
-                <CalendarOffIcon />
-                {/* The icon alone on a phone; the label is still read out. */}
-                <span className="sr-only sm:not-sr-only">Blockout dates</span>
-              </Link>
-            </Button>
-          )}
-          {showTemplates && (
-            <Button asChild variant="outline">
-              <Link to="/serving/templates">
-                <LayoutTemplateIcon />
-                {/* The icon alone on a phone; the label is still read out. */}
-                <span className="sr-only sm:not-sr-only">Templates</span>
-              </Link>
-            </Button>
-          )}
-          {edits && (
-            <Button asChild variant="outline">
-              <Link to="/serving/order-items">
-                <ListOrderedIcon />
-                {/* The icon alone on a phone; the label is still read out. */}
-                <span className="sr-only sm:not-sr-only">Service Items</span>
-              </Link>
-            </Button>
-          )}
-          <Button asChild variant="outline">
-            <Link to="/serving/series">
-              <BookOpenIcon />
-              {/* The icon alone on a phone; the label is still read out. */}
-              <span className="sr-only sm:not-sr-only">Sermon series</span>
-            </Link>
-          </Button>
-        </div>
+        <ServingMenu
+          className="ml-auto flex-none"
+          schedules={schedules}
+          edits={edits}
+          templates={showTemplates}
+        />
       </nav>
 
       {isError ? (

@@ -47,11 +47,13 @@ export const getServiceDetail = createServerFn({ method: "GET" })
     if (!found) return null
     const edits = canEditServices(context.ability)
     const schedules = canSchedule(context.ability)
-    const { imageKey, teams, ...rest } = found
+    const { imageKey, teams, unavailable, ...rest } = found
     return {
       ...rest,
       imageUrl: imageKey ? await fileUrl(imageKey) : null,
       canEdit: edits,
+      // Who is blocked out on this date, and why. For editors only.
+      unavailable: edits ? unavailable : {},
       // Changing the service's own details, and deleting it.
       canSchedule: schedules,
       // Who has been told and what they answered, by assignment. For editors only.
@@ -76,13 +78,19 @@ export const getServiceDetail = createServerFn({ method: "GET" })
 /** Active people whose names match, to add to a role. */
 export const searchServicePeople = createServerFn({ method: "GET" })
   .middleware([requireEditor])
-  .validator(v.object({ text: v.pipe(v.string(), v.maxLength(200)) }))
+  .validator(v.object({ serviceId: Id, text: v.pipe(v.string(), v.maxLength(200)) }))
   .handler(async ({ data }) => {
     const terms = searchTerms(data.text)
     if (terms.length === 0) return []
     const rows = await searchPeopleQuery(db, terms)
+    const away = await services.unavailableForService(
+      db,
+      data.serviceId,
+      rows.map((row) => row.id),
+    )
     return rows.map(({ id, isChild, ...name }) => ({
       personId: id,
+      unavailable: id in away,
       isChild,
       name: shortName(name),
     }))

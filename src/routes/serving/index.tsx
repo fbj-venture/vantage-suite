@@ -3,6 +3,7 @@ import { createFileRoute, getRouteApi, Link } from "@tanstack/react-router"
 import {
   BookOpenIcon,
   CalendarDaysIcon,
+  CalendarOffIcon,
   LayoutTemplateIcon,
   ListOrderedIcon,
   UserCheckIcon,
@@ -55,6 +56,15 @@ function ServingDashboardPage() {
         </Button>
         {/* The pages for running services sit apart, on the right. */}
         <div className="ml-auto flex flex-wrap justify-end gap-3">
+          {schedules && (
+            <Button asChild variant="outline">
+              <Link to="/serving/blockouts">
+                <CalendarOffIcon />
+                {/* The icon alone on a phone; the label is still read out. */}
+                <span className="sr-only sm:not-sr-only">Blockout dates</span>
+              </Link>
+            </Button>
+          )}
           {showTemplates && (
             <Button asChild variant="outline">
               <Link to="/serving/templates">

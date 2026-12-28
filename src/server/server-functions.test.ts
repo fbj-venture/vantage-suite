@@ -82,7 +82,7 @@ describe("server functions", () => {
       ),
       ...by(
         "viewer",
-        `getMyServing answerServing getOrderOfService listSeries getServiceDetail
+        `getMyBlockouts saveMyBlockout deleteMyBlockout getMyServing answerServing getOrderOfService listSeries getServiceDetail
          listUpcomingServices`,
       ),
       ...by(
@@ -96,7 +96,8 @@ describe("server functions", () => {
       ),
       ...by(
         "scheduler",
-        `getServiceCopyPlan createServiceCopies updateService deleteService saveSeries deleteSeries
+        `searchBlockoutPeople getPersonBlockouts savePersonBlockout deletePersonBlockout
+         getServiceCopyPlan createServiceCopies updateService deleteService saveSeries deleteSeries
          uploadSeriesImage deleteSeriesImage addItemKind renameItemKind deleteItemKind reorderItemKinds`,
       ),
       ...by("template-editor+scheduler", `getServicePlan createTemplateServices`),

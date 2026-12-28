@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { Route as personEdit } from "#/routes/people/$personId/edit"
+import { Route as blockouts } from "#/routes/serving/blockouts"
 import { Route as orderItems } from "#/routes/serving/order-items"
 import { Route as templates } from "#/routes/serving/templates/route"
 
@@ -34,6 +35,13 @@ describe("editing pages", () => {
     await expect(enter(orderItems)).resolves.toBeUndefined()
     levels = { serving: ["viewer", "scheduler"] }
     await expect(enter(orderItems)).resolves.toBeUndefined()
+  })
+
+  it("opens the blockout dates page to a scheduler only", async () => {
+    levels = { serving: ["viewer", "editor"] }
+    await expect(enter(blockouts)).rejects.toBeDefined()
+    levels = { serving: ["viewer", "scheduler"] }
+    await expect(enter(blockouts)).resolves.toBeUndefined()
   })
 
   it("opens the template pages to a template editor only", async () => {

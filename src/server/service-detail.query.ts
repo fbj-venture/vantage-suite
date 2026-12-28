@@ -15,6 +15,7 @@ import { shortName } from "#/lib/person-format"
 import { sastInstant, timesError } from "#/lib/service-dates"
 import { isPastService, sastDay } from "#/lib/service-rules"
 import { DEFAULT_ROLE_NAME } from "#/lib/template-rules"
+import { unavailableOn } from "./blockout.query"
 import type { Result } from "./templates.query"
 import type { Tx } from "./transaction"
 
@@ -136,9 +137,16 @@ export async function serviceDetail<T extends Record<string, unknown>>(
     ...rest
   }: P) => ({ ...rest, name: shortName({ firstName, nickname, lastName }) })
 
+  const unavailable = await unavailableOn(
+    db,
+    [...people, ...pool].map((row) => row.personId),
+    found.startsAt,
+  )
+
   return {
     ...found,
     elsewhere,
+    unavailable,
     teams: teams.map((team) => ({
       ...team,
       roles: roles
@@ -156,6 +164,20 @@ export async function serviceDetail<T extends Record<string, unknown>>(
         })),
     })),
   }
+}
+
+/** Who of these is blocked out on the date of a service. */
+export async function unavailableForService<T extends Record<string, unknown>>(
+  db: NodePgDatabase<T> | Tx,
+  serviceId: string,
+  personIds: string[],
+) {
+  const [found] = await db
+    .select({ startsAt: calendarEvent.startsAt })
+    .from(service)
+    .innerJoin(calendarEvent, eq(calendarEvent.id, service.eventId))
+    .where(eq(service.id, serviceId))
+  return found ? unavailableOn(db, personIds, found.startsAt) : {}
 }
 
 // ---------------------------------------------------------------------------
@@ -386,8 +408,11 @@ export async function addServicePerson(
 ): Promise<Result> {
   await lockServices(tx)
   const [role] = await tx
-    .select({ teamId: serviceTeamRole.teamId })
+    .select({ teamId: serviceTeamRole.teamId, startsAt: calendarEvent.startsAt })
     .from(serviceTeamRole)
+    .innerJoin(serviceTeam, eq(serviceTeam.id, serviceTeamRole.teamId))
+    .innerJoin(service, eq(service.id, serviceTeam.serviceId))
+    .innerJoin(calendarEvent, eq(calendarEvent.id, service.eventId))
     .where(eq(serviceTeamRole.id, roleId))
   const [found] = await tx
     .select({ isActive: person.isActive })
@@ -395,6 +420,9 @@ export async function addServicePerson(
     .where(eq(person.id, personId))
   if (!role || !found) return fail(GONE)
   if (!found.isActive) return fail("Inactive people cannot be added.")
+  if (personId in (await unavailableOn(tx, [personId], role.startsAt))) {
+    return fail("They are unavailable on that date.")
+  }
   const [row] = await tx
     .insert(serviceTeamPerson)
     .values({ teamRoleId: roleId, teamId: role.teamId, personId, ...created(by) })

@@ -87,7 +87,4 @@ export const resendNotification = createServerFn({ method: "POST" })
 export const acceptForPerson = createServerFn({ method: "POST" })
   .middleware([requireEditor])
   .validator(v.object({ assignmentId: v.pipe(v.string(), v.uuid()) }))
-  .handler(async ({ data, context }) => {
-    await acceptAssignment(db, data.assignmentId, context.name)
-    return { ok: true as const }
-  })
+  .handler(({ data, context }) => acceptAssignment(db, data.assignmentId, context.name))

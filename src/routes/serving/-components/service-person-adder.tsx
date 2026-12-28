@@ -10,7 +10,7 @@ import { useDebounced } from "#/lib/use-debounced"
 import { useListKeyboard } from "#/lib/use-list-keyboard"
 import { searchServicePeople } from "./service-detail.fn"
 
-type Candidate = { personId: string; name: string; isChild: boolean }
+type Candidate = { personId: string; name: string; isChild: boolean; unavailable?: boolean }
 
 /**
  * A button that opens the list of people for a role: the template role's people (`pool`) first,
@@ -18,6 +18,8 @@ type Candidate = { personId: string; name: string; isChild: boolean }
  */
 export function ServicePersonAdder({
   roleName,
+  serviceId,
+  unavailable,
   pool,
   held,
   onPick,
@@ -28,6 +30,9 @@ export function ServicePersonAdder({
   open: boolean
   onOpenChange: (open: boolean) => void
   roleName: string
+  serviceId: string
+  /** Who is blocked out on the service's date, by person. */
+  unavailable: Record<string, string | null>
   pool: Candidate[]
   held: string[]
   onPick: (person: Candidate) => void
@@ -41,8 +46,8 @@ export function ServicePersonAdder({
   const typed = text.trim()
   const term = useDebounced(text, 200).trim()
   const { data } = useQuery({
-    queryKey: ["serving", "service-people", term],
-    queryFn: () => searchServicePeople({ data: { text: term } }),
+    queryKey: ["serving", "service-people", serviceId, term],
+    queryFn: () => searchServicePeople({ data: { serviceId, text: term } }),
     enabled: term !== "",
   })
   // Only once they are for what is in the box, so a stale list is never offered.
@@ -52,8 +57,12 @@ export function ServicePersonAdder({
     (p) => !held.includes(p.personId) && !pool.some((q) => q.personId === p.personId),
   )
   const offered = [...listed, ...others]
+  // Listed, so the reason a name cannot be picked is seen.
+  const blocked = (p: Candidate) => p.unavailable || p.personId in unavailable
 
-  function pick({ personId, name, isChild }: Candidate) {
+  function pick(person: Candidate) {
+    if (blocked(person)) return
+    const { personId, name, isChild } = person
     onPick({ personId, name, isChild })
     setText("")
     inputRef.current?.focus()
@@ -86,7 +95,8 @@ export function ServicePersonAdder({
         onSubmit={(event) => {
           event.preventDefault()
           // Enter picks the first match of what was typed, never just the top of the list.
-          if (typed && offered[0]) pick(offered[0])
+          const first = offered.find((p) => !blocked(p))
+          if (typed && first) pick(first)
         }}
       >
         <Input
@@ -114,10 +124,12 @@ export function ServicePersonAdder({
                 type="button"
                 {...keyboard.itemProps(index)}
                 onClick={() => pick(person)}
-                className="flex w-full items-center justify-between gap-3 px-3 py-1.5 text-left outline-none hover:bg-accent focus-visible:bg-accent"
+                aria-disabled={blocked(person)}
+                className="flex w-full items-center justify-between gap-3 px-3 py-1.5 text-left outline-none hover:bg-accent focus-visible:bg-accent aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground"
               >
                 <span className="min-w-0 truncate">{person.name}</span>
                 <span className="flex gap-1">
+                  {blocked(person) && <Badge variant="destructive">Unavailable</Badge>}
                   {person.isChild && <Badge variant="secondary">Child</Badge>}
                   {pool.length > 0 && index >= listed.length && (
                     <Badge variant="outline">Not on template</Badge>

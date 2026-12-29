@@ -83,7 +83,11 @@ export const columns = helper.columns([
     sortFn: "text",
     cell: ({ row }) =>
       row.original.apps.length === 0 ? (
-        <span className="text-muted-foreground">None</span>
+        <>
+          <span className="text-muted-foreground max-sm:hidden">None</span>
+          {/* On a card there is no heading to say what there is none of. */}
+          <span className="text-muted-foreground sm:hidden">No applications</span>
+        </>
       ) : (
         <div className="flex flex-wrap gap-1">
           {row.original.apps.map((app) => (
@@ -100,21 +104,32 @@ export const columns = helper.columns([
     header: "Active",
     sortFn: "basic",
     // Display-only: not focusable and ignores clicks, so it can never be toggled.
+    // A card says it in words, as a tick there would have no heading.
     cell: ({ row, getValue }) => (
-      <input
-        type="checkbox"
-        checked={getValue()}
-        readOnly
-        tabIndex={-1}
-        aria-label={`${row.original.name} is ${getValue() ? "active" : "inactive"}`}
-        className="pointer-events-none size-4 accent-primary"
-      />
+      <>
+        <input
+          type="checkbox"
+          checked={getValue()}
+          readOnly
+          tabIndex={-1}
+          aria-label={`${row.original.name} is ${getValue() ? "active" : "inactive"}`}
+          className="pointer-events-none size-4 accent-primary max-sm:hidden"
+        />
+        <Badge variant={getValue() ? "outline" : "secondary"} className="sm:hidden">
+          {getValue() ? "Active" : "Inactive"}
+        </Badge>
+      </>
     ),
   }),
   helper.accessor("createdAt", {
     header: "Created",
     sortFn: "datetime",
-    cell: (info) => formatIsoDate(info.getValue()),
+    cell: (info) => (
+      <>
+        <span className="sm:hidden">Created </span>
+        {formatIsoDate(info.getValue())}
+      </>
+    ),
   }),
   // Not data, so it can't be sorted or searched. Always the last column.
   helper.display({

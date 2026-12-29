@@ -7,7 +7,7 @@ import { auth } from "#/lib/auth"
 import { DECLINE_REASON_MAX } from "#/lib/reply-rules"
 import { upcomingWindow } from "#/lib/service-schedule"
 import { actorName } from "#/server/actor-name"
-import { answerRole, myServing } from "#/server/my-serving.query"
+import { answerRole, myServing, setHouseholdAnswers } from "#/server/my-serving.query"
 import { requireServingViewer } from "#/server/require-serving-viewer"
 
 async function signedIn() {
@@ -43,4 +43,12 @@ export const answerServing = createServerFn({ method: "POST" })
       upcomingWindow(new Date()).from,
       data.reason,
     )
+  })
+
+export const setMyHouseholdAnswers = createServerFn({ method: "POST" })
+  .middleware([requireServingViewer])
+  .validator(v.object({ on: v.boolean() }))
+  .handler(async ({ data }) => {
+    const session = await signedIn()
+    return setHouseholdAnswers(db, session.user.id, data.on, await actorName(session))
   })

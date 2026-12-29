@@ -81,6 +81,9 @@ function ServicePage() {
   const teams = applyRosterChanges(service?.teams ?? [], usePendingRoster(serviceId))
   const allClosed = teams.every((team) => closed.has(team.id))
 
+  // On the first team's line; in the header where there is no such line.
+  const editOnTeamLine = tab === "teams" && teams.length > 0
+
   function setOpen(id: string, open: boolean) {
     const next = new Set(closed)
     if (open) next.delete(id)
@@ -116,23 +119,25 @@ function ServicePage() {
                   next={service.next}
                   edit={edit === true}
                 />
-                {service.canEdit &&
-                  (editing ? (
-                    <>
-                      {!service.past && (
-                        <NotifyDialog services={[{ id: serviceId, label: service.title }]} />
-                      )}
-                      <Button onClick={() => setEditing(false)}>
-                        <CheckIcon />
-                        Done
-                      </Button>
-                    </>
-                  ) : (
+                {editing ? (
+                  <>
+                    {!service.past && (
+                      <NotifyDialog services={[{ id: serviceId, label: service.title }]} />
+                    )}
+                    <Button onClick={() => setEditing(false)}>
+                      <CheckIcon />
+                      Done
+                    </Button>
+                  </>
+                ) : (
+                  service.canEdit &&
+                  !editOnTeamLine && (
                     <Button variant="outline" onClick={() => setEditing(true)}>
                       <PencilIcon />
                       Edit
                     </Button>
-                  ))}
+                  )
+                )}
                 {editing && (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -214,23 +219,32 @@ function ServicePage() {
               <div className={editing ? "flex flex-col gap-3" : "flex flex-col divide-y border-b"}>
                 {teams.map((team, index) => (
                   <ServiceTeamCard
-                    // On the first team's line, though it folds them all.
+                    // On the first team's line, though they act on the whole list.
                     actions={
-                      index === 0 &&
-                      teams.length > 1 && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() =>
-                            setClosed(new Set(allClosed ? [] : teams.map((team) => team.id)))
-                          }
-                        >
-                          {allClosed ? <ChevronsUpDownIcon /> : <ChevronsDownUpIcon />}
-                          {/* The icon alone on a phone; the label is still read out. */}
-                          <span className="sr-only sm:not-sr-only">
-                            {allClosed ? "Expand all" : "Collapse all"}
-                          </span>
-                        </Button>
+                      index === 0 && (
+                        <div className="flex items-center gap-2">
+                          {service.canEdit && !editing && (
+                            <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
+                              <PencilIcon />
+                              Edit
+                            </Button>
+                          )}
+                          {teams.length > 1 && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() =>
+                                setClosed(new Set(allClosed ? [] : teams.map((team) => team.id)))
+                              }
+                            >
+                              {allClosed ? <ChevronsUpDownIcon /> : <ChevronsDownUpIcon />}
+                              {/* The icon alone on a phone; the label is still read out. */}
+                              <span className="sr-only sm:not-sr-only">
+                                {allClosed ? "Expand all" : "Collapse all"}
+                              </span>
+                            </Button>
+                          )}
+                        </div>
                       )
                     }
                     key={team.id}

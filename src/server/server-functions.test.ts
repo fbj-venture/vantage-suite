@@ -83,7 +83,7 @@ describe("server functions", () => {
       ),
       ...by(
         "viewer",
-        `getMyBlockouts saveMyBlockout deleteMyBlockout getMyServing answerServing getOrderOfService listSeries getServiceDetail
+        `getMyBlockouts saveMyBlockout deleteMyBlockout getMyServing answerServing setMyHouseholdAnswers getOrderOfService listSeries getServiceDetail
          listUpcomingServices`,
       ),
       ...by(

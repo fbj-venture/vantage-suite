@@ -21,6 +21,7 @@ import {
   DropdownMenuTrigger,
 } from "#/components/ui/dropdown-menu"
 import { Field, FieldLabel } from "#/components/ui/field"
+import { Switch } from "#/components/ui/switch"
 import { Textarea } from "#/components/ui/textarea"
 import { groupByService } from "#/lib/group-by-service"
 import { DECLINE_REASON_MAX, type Reply } from "#/lib/reply-rules"
@@ -29,7 +30,7 @@ import { teamAndRole } from "#/lib/template-rules"
 import { BlockoutList } from "./-components/blockout-list"
 import { deleteMyBlockout, getMyBlockouts, saveMyBlockout } from "./-components/blockouts.fn"
 import { EmptyPage } from "./-components/empty-page"
-import { answerServing, getMyServing } from "./-components/my-serving.fn"
+import { answerServing, getMyServing, setMyHouseholdAnswers } from "./-components/my-serving.fn"
 
 const options = { queryKey: ["serving", "mine"], queryFn: () => getMyServing() }
 const blockoutOptions = {
@@ -72,8 +73,33 @@ function MyServing() {
           ))}
         </ul>
       )}
+      {data && data.householdMayAnswer !== null && <HouseholdSwitch on={data.householdMayAnswer} />}
       {data?.linked && <MyBlockouts />}
     </div>
+  )
+}
+
+/** Whether the other adults in their households may accept and decline for them. */
+function HouseholdSwitch({ on }: { on: boolean }) {
+  const queryClient = useQueryClient()
+  const { mutate, isPending, variables } = useMutation({
+    mutationFn: (next: boolean) => setMyHouseholdAnswers({ data: { on: next } }),
+    onSuccess: (result) => {
+      if (!result.ok) toast.error(result.error)
+    },
+    onError: () => toast.error("That could not be saved."),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: options.queryKey }),
+  })
+  return (
+    <Field orientation="horizontal">
+      <Switch
+        id="household-answers"
+        checked={isPending ? variables : on}
+        disabled={isPending}
+        onCheckedChange={(next) => mutate(next)}
+      />
+      <FieldLabel htmlFor="household-answers">Let adults in my household answer for me</FieldLabel>
+    </Field>
   )
 }
 
@@ -106,7 +132,7 @@ function MyBlockouts() {
   )
 }
 
-/** One service and what they, or their children, are doing in it. */
+/** One service and what they, or those they answer for, are doing in it. */
 function ServiceRoles({ roles }: { roles: Role[] }) {
   const { serviceId, startsAt, title } = roles[0]
   return (
@@ -151,8 +177,15 @@ function RoleRow({ role }: { role: Role }) {
     <li className="flex flex-wrap items-center gap-3 py-2 last:pb-0">
       <span className="min-w-0 flex-1 break-words">
         {teamAndRole(role.team, role.role)}
-        {!role.mine && ` · ${role.name}`}
-        {role.declineReason && <span className="text-destructive"> ({role.declineReason})</span>}
+        {/* Whose it is, if not theirs, and why it was declined: (name: reason). */}
+        {(!role.mine || role.declineReason) && (
+          <>
+            {" ("}
+            {!role.mine && role.name}
+            {!role.mine && role.declineReason && ": "}
+            {role.declineReason && <span className="text-destructive">{role.declineReason}</span>})
+          </>
+        )}
       </span>
       {role.unavailable ? (
         <span className="ml-auto flex items-center gap-1 text-sm font-medium text-destructive">
@@ -163,7 +196,7 @@ function RoleRow({ role }: { role: Role }) {
         <div className="ml-auto flex items-center gap-1">
           <span className="flex items-center gap-1 text-sm font-medium text-green-700 dark:text-green-400">
             <CheckIcon className="size-4" />
-            Accepted
+            Accepted{role.answeredBy && ` (${role.answeredBy})`}
           </span>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -206,6 +239,9 @@ function RoleRow({ role }: { role: Role }) {
             <XIcon />
             {reply === "declined" ? "Declined" : "Decline"}
           </Button>
+          {role.reply === "declined" && role.answeredBy && (
+            <span className="self-center text-sm text-destructive">({role.answeredBy})</span>
+          )}
         </div>
       )}
       <Dialog open={declining} onOpenChange={(open) => !isPending && setDeclining(open)}>

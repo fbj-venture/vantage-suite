@@ -43,6 +43,12 @@ export const formatServiceDate = (startsAt: Date) => {
   return `${WEEKDAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}, ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`
 }
 
+/** Such as "3 Jan", for where there is little room. */
+export const formatShortDate = (startsAt: Date) => {
+  const d = local(startsAt)
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()].slice(0, 3)}`
+}
+
 /** Services, already in date order, under a heading for each month. */
 export const groupByMonth = <T extends { startsAt: Date }>(services: T[]) => {
   const months: { label: string; services: T[] }[] = []

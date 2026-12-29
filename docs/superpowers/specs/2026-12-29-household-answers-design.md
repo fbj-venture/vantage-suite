@@ -15,7 +15,8 @@
 
 **Who answered**
 
-- Uses the existing audit columns: `updated_by` on the roster row. No history table.
+- Uses the existing audit columns: `updated_by` on the roster row.
+- Every acceptance or decline made for someone else (household member, parent, or an editor's "Mark accepted") also adds a row to `serving.behalf_reply`. Rows are only added, and outlive the roster row and the service. People's own answers and automatic clearing are not recorded. There is no screen for it yet.
 - When someone other than the person accepted or declined, their name follows the status in brackets: "accepted (Jane Smith)". This shows on My Serving and on the service roster.
 - "The person themselves" means the name of the account linked to them. A person with no account always gets the bracket.
 

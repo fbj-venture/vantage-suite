@@ -74,9 +74,13 @@ export const STATUS = {
 }
 
 /** Where someone stands with their notification; nothing for those not shown it. */
-function Status({ of }: { of?: keyof typeof STATUS }) {
+function Status({ of, by }: { of?: keyof typeof STATUS; by?: string }) {
   if (!of) return null
-  return <span className={`ml-1 text-xs ${STATUS[of].colour}`}>{STATUS[of].label}</span>
+  return (
+    <span className={`ml-1 text-xs ${STATUS[of].colour}`}>
+      {by ? `${STATUS[of].label} (${by})` : STATUS[of].label}
+    </span>
+  )
 }
 
 type Choice = {
@@ -194,6 +198,9 @@ export function RolePeople({
   const { canEdit } = service
   /** Where they stand, which is not shown once the service is past. */
   const statusOf = (id: string) => (service.past ? undefined : service.statuses[id])
+  /** Who answered for them. A blockout declines without anyone answering. */
+  const answererOf = ({ id, personId }: { id: string; personId: string }) =>
+    personId in service.unavailable ? undefined : service.answeredBy[id]
   /** Why they are not serving, after their name: blocked out, or their own reason. */
   const reasonFor = ({ id, personId }: { id: string; personId: string }) => {
     if (!(personId in service.unavailable))
@@ -228,7 +235,7 @@ export function RolePeople({
                 {person.isChild && " (child)"}
                 {!person.isActive && " (inactive)"}
                 <Reason of={reasonFor(person)} />
-                <Status of={statusOf(person.id)} />
+                <Status of={statusOf(person.id)} by={answererOf(person)} />
                 {person.warnings.length > 0 && (
                   <span className="ml-1 inline-block align-middle">
                     <WarningIcon name={person.name} warnings={person.warnings} />
@@ -281,7 +288,7 @@ export function RolePeople({
                   choices={[markAccepted(person.id, person.name)]}
                 />
               ) : (
-                <Status of={statusOf(person.id)} />
+                <Status of={statusOf(person.id)} by={answererOf(person)} />
               )}
               {!writtenOut && person.warnings.length > 0 && (
                 <WarningIcon name={person.name} warnings={person.warnings} />

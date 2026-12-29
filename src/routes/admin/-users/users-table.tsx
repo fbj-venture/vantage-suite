@@ -21,7 +21,21 @@ import { useTablePageSize } from "#/lib/use-preferences"
 import { cn } from "#/lib/utils"
 import { columns, features } from "./columns"
 import { NewUserDialog } from "./new-user-dialog"
+import { SortControl } from "./sort-control"
 import { adminUsersQuery } from "./users.queries"
+
+// Where each cell sits on a phone's card: cells wrap in this order, and a full-width one has a
+// line to itself. The name shares the first line with the actions.
+const CARD: Record<string, string> = {
+  name: "max-sm:order-1 max-sm:min-w-0 max-sm:flex-1",
+  actions: "max-sm:order-2",
+  email: "max-sm:order-3 max-sm:basis-full max-sm:text-muted-foreground",
+  role: "max-sm:order-4",
+  emailVerified: "max-sm:order-4",
+  active: "max-sm:order-4",
+  apps: "max-sm:order-5 max-sm:basis-full",
+  createdAt: "max-sm:order-6 max-sm:basis-full max-sm:text-muted-foreground",
+}
 
 // The admin layout's loader returns the signed-in admin.
 const adminLayout = getRouteApi("/admin")
@@ -75,11 +89,17 @@ export function UsersTable() {
         </div>
       </div>
 
-      {/* overflow-x-auto is only a fallback: the table is w-full and its cells wrap, so it
+      <SortControl
+        sort={table.state.sorting[0] ?? { id: "name", desc: false }}
+        onChange={(sort) => table.setSorting([sort])}
+      />
+
+      {/* On a phone each row is a card of its own, and the headings go.
+          overflow-x-auto is only a fallback: the table is w-full and its cells wrap, so it
           scrolls horizontally only when the viewport is genuinely too narrow for the columns. */}
-      <div className="overflow-x-auto rounded-lg border bg-card/50">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b bg-muted/50">
+      <div className="overflow-x-auto rounded-lg border bg-card/50 max-sm:border-0 max-sm:bg-transparent">
+        <table className="w-full text-left text-sm max-sm:block">
+          <thead className="border-b bg-muted/50 max-sm:hidden">
             {table.getHeaderGroups().map((group) => (
               <tr key={group.id}>
                 {group.headers.map((header) => {
@@ -117,12 +137,12 @@ export function UsersTable() {
               </tr>
             ))}
           </thead>
-          <tbody>
+          <tbody className="max-sm:flex max-sm:flex-col max-sm:gap-2">
             {table.getRowModel().rows.length === 0 ? (
-              <tr>
+              <tr className="max-sm:block">
                 <td
                   colSpan={columns.length}
-                  className="px-4 py-10 text-center text-muted-foreground"
+                  className="px-4 py-10 text-center text-muted-foreground max-sm:block"
                 >
                   No users match your search.
                 </td>
@@ -131,7 +151,7 @@ export function UsersTable() {
               table.getRowModel().rows.map((row) => (
                 <tr
                   key={row.id}
-                  className="cursor-pointer border-b last:border-b-0 hover:bg-accent/40"
+                  className="cursor-pointer border-b last:border-b-0 hover:bg-accent/40 max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-2 max-sm:gap-y-1.5 max-sm:rounded-lg max-sm:border max-sm:bg-card max-sm:p-3 max-sm:last:border-b"
                   onClick={(event) => {
                     // Menus render in a portal, but React still bubbles their clicks to this row.
                     // Only react to clicks on the row's own DOM.
@@ -147,7 +167,13 @@ export function UsersTable() {
                   }}
                 >
                   {row.getAllCells().map((cell) => (
-                    <td key={cell.id} className="px-4 py-2.5 align-middle [overflow-wrap:anywhere]">
+                    <td
+                      key={cell.id}
+                      className={cn(
+                        "px-4 py-2.5 align-middle [overflow-wrap:anywhere] max-sm:p-0",
+                        CARD[cell.column.id],
+                      )}
+                    >
                       <table.FlexRender cell={cell} />
                     </td>
                   ))}

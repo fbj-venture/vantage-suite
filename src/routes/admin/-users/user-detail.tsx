@@ -22,6 +22,7 @@ import { DeleteDialog } from "./delete-dialog"
 import { EditDialog } from "./edit-dialog"
 import { PermissionsForm } from "./permissions-form"
 import { ProfileForm } from "./profile-form"
+import { SessionList } from "./session-list"
 import { ALL_LEVEL, levelLabel } from "./schemas/permissions"
 import { UsersBreadcrumb } from "./users-breadcrumb"
 import { adminUserQuery } from "./user.queries"
@@ -31,7 +32,10 @@ const layout = getRouteApi("/admin")
 
 const PROVIDER_LABELS: Record<string, string> = { credential: "Email and password" }
 
-/** One label/value pair. Empty values render as a muted dash so gaps are visible. */
+/**
+ * One label/value pair, the label above the value on a phone. Empty values render as a muted dash
+ * so gaps are visible.
+ */
 function Field({
   label,
   labelClassName = "text-muted-foreground",
@@ -43,7 +47,7 @@ function Field({
 }) {
   const empty = children === undefined || children === null || children === ""
   return (
-    <div className="grid grid-cols-[10rem_1fr] items-baseline gap-3 py-2 text-sm">
+    <div className="grid grid-cols-[10rem_1fr] items-baseline gap-3 py-2 text-sm max-sm:grid-cols-1 max-sm:gap-1">
       <dt className={labelClassName}>{label}</dt>
       <dd className="min-w-0 [overflow-wrap:anywhere]">
         {empty ? <span className="text-muted-foreground">-</span> : children}
@@ -56,19 +60,25 @@ function Section({
   title,
   description,
   action,
+  ruled = false,
   children,
 }: {
   title: string
   description: string
   action?: React.ReactNode
+  /** A line under the description. */
+  ruled?: boolean
   children: React.ReactNode
 }) {
   return (
     <Card className="bg-card/50">
-      <CardHeader>
+      {/* One column on a phone: title, description, then the button, each on its own line. */}
+      <CardHeader className="max-sm:flex max-sm:flex-col">
         <CardTitle className="font-display">{title}</CardTitle>
         <CardDescription>{description}</CardDescription>
-        {action && <CardAction>{action}</CardAction>}
+        {ruled && <hr className="col-span-full w-full" />}
+        {/* At the right on a phone too. */}
+        {action && <CardAction className="max-sm:self-end">{action}</CardAction>}
       </CardHeader>
       <CardContent>
         <dl className="divide-y">{children}</dl>
@@ -102,18 +112,19 @@ export function UserDetail({ userId }: { userId: string }) {
     <div className="flex flex-col gap-6">
       <UsersBreadcrumb current={user.name} />
 
-      <header className="flex items-center gap-4">
+      <header className="flex items-center gap-4 max-sm:flex-wrap">
         <Avatar className="size-14">
           {user.image && <AvatarImage src={user.image} alt="" />}
           <AvatarFallback>
             <UserIcon className="size-6" />
           </AvatarFallback>
         </Avatar>
-        <div className="min-w-0">
+        <div className="min-w-0 max-sm:flex-1">
           <h1 className="font-display truncate text-2xl font-bold">{user.name}</h1>
           <p className="truncate text-sm text-muted-foreground">{user.email}</p>
         </div>
-        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+        {/* A line of their own on a phone, so the name is not squeezed. */}
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2 max-sm:basis-full">
           {inactive && <Badge variant="destructive">Inactive</Badge>}
           {personId && canEditPeople && (
             <Button variant="outline" size="sm" asChild>
@@ -136,7 +147,8 @@ export function UserDetail({ userId }: { userId: string }) {
         </div>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      {/* grid-cols-1 is minmax(0, 1fr), so a long browser name cannot push a card off the screen. */}
+      <div className="grid gap-6 max-sm:grid-cols-1 lg:grid-cols-2">
         <Section
           title="Profile"
           description="Who this person is in the system, and their role."
@@ -249,13 +261,7 @@ export function UserDetail({ userId }: { userId: string }) {
         <Section
           title="Sign-in and security"
           description="How they sign in, and where they are signed in now."
-          action={
-            <EditDialog
-              label="Security actions"
-              title="Security actions"
-              description="Reset the password or sign this user out everywhere."
-            />
-          }
+          ruled
         >
           <Field label="Last sign-in">
             {lastSignIn ? formatIsoDateTime(lastSignIn) : "No recent sign-in on record"}
@@ -266,27 +272,7 @@ export function UserDetail({ userId }: { userId: string }) {
               : accounts.map((a) => PROVIDER_LABELS[a.providerId] ?? a.providerId).join(", ")}
           </Field>
           <Field label="Active sessions">
-            {sessions.length === 0 ? (
-              "None"
-            ) : (
-              <ul className="flex flex-col gap-2">
-                {sessions.map((s) => (
-                  <li key={s.id} className="rounded-md border p-2">
-                    <p>Signed in {formatIsoDateTime(s.createdAt)}</p>
-                    <p className="text-xs text-muted-foreground">
-                      Expires {formatIsoDateTime(s.expiresAt)}
-                      {s.ipAddress ? ` - ${s.ipAddress}` : ""}
-                      {s.impersonatedBy ? " - impersonated" : ""}
-                    </p>
-                    {s.userAgent && (
-                      <p className="truncate text-xs text-muted-foreground" title={s.userAgent}>
-                        {s.userAgent}
-                      </p>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
+            {sessions.length === 0 ? "None" : <SessionList key={user.id} sessions={sessions} />}
           </Field>
         </Section>
 

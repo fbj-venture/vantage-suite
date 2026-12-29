@@ -22,7 +22,7 @@ export function BirthdaysCard() {
   const { data: birthdays } = useSuspenseQuery(birthdaysQuery)
   const navigate = useNavigate()
   const showDetails = (personId: string) =>
-    void navigate({ to: "/people/$personId", params: { personId } })
+    void navigate({ to: "/people/$personId", params: { personId }, search: { from: "dashboard" } })
 
   return (
     <>

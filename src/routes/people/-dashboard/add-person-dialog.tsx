@@ -59,7 +59,11 @@ export function AddPersonDialog() {
       toast.success("Person added. Now fill in their details.")
       setOpen(false)
       reset()
-      await navigate({ to: "/people/$personId/edit", params: { personId: id } })
+      await navigate({
+        to: "/people/$personId/edit",
+        params: { personId: id },
+        search: { from: "dashboard" },
+      })
     } catch {
       toast.error("The person could not be added. Please try again.")
     } finally {
@@ -132,7 +136,11 @@ export function AddPersonDialog() {
                       <span className="text-muted-foreground"> · {formatBirthdate(match)}</span>
                     )}
                   </span>
-                  <Link to="/people/$personId" params={{ personId: match.id }}>
+                  <Link
+                    to="/people/$personId"
+                    params={{ personId: match.id }}
+                    search={{ from: "dashboard" }}
+                  >
                     Open
                   </Link>
                 </li>

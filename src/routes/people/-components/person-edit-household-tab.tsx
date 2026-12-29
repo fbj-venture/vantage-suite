@@ -179,6 +179,7 @@ export function PersonEditHouseholdTab({
                     ) : (
                       <Link
                         to="/people/$personId/edit"
+                        search={true}
                         params={{ personId: member.id }}
                         title={`Edit ${name}`}
                       >

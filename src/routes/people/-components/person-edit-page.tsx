@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { getRouteApi, useBlocker } from "@tanstack/react-router"
-import { PencilIcon } from "lucide-react"
+import { CheckIcon, PencilIcon } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
 
@@ -15,7 +15,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "#/components/ui/dialog"
+import type { CameFrom } from "#/lib/came-from"
 import { fullName } from "#/lib/person-format"
+import { BackLink } from "./back-link"
 import {
   canDeletePeopleData,
   canEditMedicalNotes,
@@ -52,9 +54,11 @@ const layout = getRouteApi("/people")
  */
 export function PersonEditPage({
   personId,
+  cameFrom,
   onClose,
 }: {
   personId: string
+  cameFrom: CameFrom
   /** Leaves the page (back to the person's details), once any unsaved changes are settled. */
   onClose: () => void
 }) {
@@ -165,11 +169,20 @@ export function PersonEditPage({
           parent="/people"
           current={person ? `Edit ${fullName(person)}` : "Edit person"}
         />
-        <h1 className="flex items-center gap-2 font-display text-2xl font-bold">
-          <PencilIcon className="size-6 shrink-0 text-primary" />
-          {person ? `Edit ${fullName(person)}` : "Edit person"}
-          {person && !person.isActive && <Badge variant="secondary">Inactive</Badge>}
-        </h1>
+        {/* Unsaved changes are asked about first, as for any way out. */}
+        <BackLink cameFrom={cameFrom} />
+        <div className="flex items-center gap-3">
+          <h1 className="flex min-w-0 items-center gap-2 font-display text-2xl font-bold">
+            <PencilIcon className="size-6 shrink-0 text-primary" />
+            {person ? `Edit ${fullName(person)}` : "Edit person"}
+            {person && !person.isActive && <Badge variant="secondary">Inactive</Badge>}
+          </h1>
+          {/* Back to the details page; unsaved changes are asked about first. */}
+          <Button variant="outline" className="ml-auto" onClick={requestClose}>
+            <CheckIcon />
+            Done
+          </Button>
+        </div>
 
         {isPending ? (
           <p className="text-sm text-muted-foreground">Loading…</p>

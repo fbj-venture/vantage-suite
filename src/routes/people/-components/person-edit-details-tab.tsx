@@ -351,14 +351,25 @@ export function PersonalFields({
         ).map(([name, label]) => (
           <form.Field key={name} name={name}>
             {(field) => (
-              <div className="flex items-center gap-2">
-                <Switch
-                  id={field.name}
-                  checked={field.state.value}
-                  onCheckedChange={field.handleChange}
-                />
-                <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
-              </div>
+              <form.Subscribe selector={(state) => state.values.isActive}>
+                {(isActive) => (
+                  <div className="flex items-center gap-2">
+                    <Switch
+                      id={field.name}
+                      checked={field.state.value}
+                      // Someone inactive cannot be an attendee.
+                      disabled={name === "isAttendee" && !isActive}
+                      onCheckedChange={(checked) => {
+                        field.handleChange(checked)
+                        if (name === "isActive" && !checked) {
+                          form.setFieldValue("isAttendee", false)
+                        }
+                      }}
+                    />
+                    <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+                  </div>
+                )}
+              </form.Subscribe>
             )}
           </form.Field>
         ))}

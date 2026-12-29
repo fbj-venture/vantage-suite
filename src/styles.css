@@ -399,6 +399,11 @@ a {
 }
 
 @layer base {
+  /* A hand over anything that can be pressed; Tailwind leaves buttons with the arrow. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
   * {
     @apply border-border outline-ring/50;
   }

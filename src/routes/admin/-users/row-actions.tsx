@@ -75,7 +75,11 @@ export function RowActions({ user }: { user: AdminUser }) {
         <DropdownMenuContent align="end">
           {user.personId && canEditPeople && (
             <DropdownMenuItem asChild>
-              <Link to="/people/$personId" params={{ personId: user.personId }}>
+              <Link
+                to="/people/$personId"
+                params={{ personId: user.personId }}
+                search={{ from: "admin" }}
+              >
                 <ContactIcon />
                 View in People
               </Link>

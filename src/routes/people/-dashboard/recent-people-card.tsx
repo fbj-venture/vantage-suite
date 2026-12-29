@@ -25,7 +25,7 @@ export function RecentPeopleCard() {
   const navigate = useNavigate()
   const select = useRecordSelected()
   const showDetails = (personId: string) =>
-    void navigate({ to: "/people/$personId", params: { personId } })
+    void navigate({ to: "/people/$personId", params: { personId }, search: { from: "dashboard" } })
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: recentPeopleQuery.queryKey })
   const failed = () => toast.error("That could not be saved. Please try again.")

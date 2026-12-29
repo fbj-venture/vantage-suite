@@ -16,6 +16,7 @@ import {
 } from "#/lib/household-edit"
 import { assertCan, canEditPeople } from "#/permissions/people-permissions"
 import { requirePeopleEditor } from "#/server/require-people-editor"
+import { householdWithMembers } from "#/server/household.query"
 import type { Tx } from "#/server/transaction"
 
 // Changing households. Every function needs the editor action (the middleware), validates its input
@@ -270,4 +271,13 @@ export const renameHousehold = createServerFn({ method: "POST" })
       .returning({ id: household.id })
     if (changed.length === 0) throw new Error("That household could not be found")
     return { ok: true as const }
+  })
+
+/** A household and its people, for its edit page. */
+export const getHousehold = createServerFn({ method: "GET" })
+  .middleware([requirePeopleEditor])
+  .validator(v.object({ householdId: Id }))
+  .handler(async ({ data, context }) => {
+    assertCan(context.ability, canEditPeople)
+    return householdWithMembers(data.householdId)
   })

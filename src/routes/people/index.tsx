@@ -1,9 +1,11 @@
-import { createFileRoute, getRouteApi } from "@tanstack/react-router"
+import { createFileRoute, getRouteApi, useNavigate } from "@tanstack/react-router"
+import { UsersIcon } from "lucide-react"
 import { useState } from "react"
 import { toast } from "sonner"
 
 import { AppBreadcrumb } from "#/components/app-breadcrumb"
 import { SortableCards, type SortableCardDef } from "#/components/sortable-cards"
+import { Button } from "#/components/ui/button"
 import { Label } from "#/components/ui/label"
 import { Switch } from "#/components/ui/switch"
 import { mergeVisibleOrder, orderByKeys } from "#/lib/order"
@@ -36,6 +38,7 @@ const layout = getRouteApi("/people")
 
 function PeopleDashboardPage() {
   const user = layout.useLoaderData()
+  const navigate = useNavigate()
   // The card order comes with the user's permissions, which the layout has already loaded.
   const { peopleDashboardOrder, peopleHiddenCards } = usePreferences(user.id)
   const savePreferences = useSavePreferences(user.id)
@@ -110,7 +113,20 @@ function PeopleDashboardPage() {
       <div className="flex items-center justify-between gap-3">
         <AppBreadcrumb current="People Dashboard" />
         <div className="flex items-center gap-2">
-          {canEdit && <AddPersonDialog />}
+          {canEdit && (
+            <>
+              <AddPersonDialog />
+              {/* A button, not a link: the global link styles would make it look unlike its neighbour. */}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => void navigate({ to: "/people/list" })}
+              >
+                <UsersIcon className="text-primary" />
+                View everyone
+              </Button>
+            </>
+          )}
           <CardsMenu
             cards={orderByKeys(cards, order, (card) => card.key)}
             hidden={hidden}

@@ -193,13 +193,17 @@ export const DatesSchema = v.pipe(
 export type DatesInput = v.InferInput<typeof DatesSchema>
 
 /** The Personal tab: gender, the flags and the medical notes. */
-export const PersonalSchema = v.object({
-  gender: optionalPick(GENDERS),
-  isChild: v.boolean(),
-  isActive: v.boolean(),
-  isAttendee: v.boolean(),
-  medicalNotes: optionalText(NOTES_MAX, `At most ${NOTES_MAX} characters`),
-})
+export const PersonalSchema = v.pipe(
+  v.object({
+    gender: optionalPick(GENDERS),
+    isChild: v.boolean(),
+    isActive: v.boolean(),
+    isAttendee: v.boolean(),
+    medicalNotes: optionalText(NOTES_MAX, `At most ${NOTES_MAX} characters`),
+  }),
+  // Someone inactive is never an attendee, whatever was sent.
+  v.transform((values) => ({ ...values, isAttendee: values.isActive && values.isAttendee })),
+)
 export type PersonalInput = v.InferInput<typeof PersonalSchema>
 
 // ---------------------------------------------------------------------------

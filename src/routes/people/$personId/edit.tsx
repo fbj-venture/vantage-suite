@@ -2,6 +2,7 @@ import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router"
 import { useCallback } from "react"
 import * as v from "valibot"
 
+import { parseCameFrom } from "#/lib/came-from"
 import { getAppUser } from "#/permissions/app-access"
 import { canEditPeople, definePeoplePermissions } from "#/permissions/people-permissions"
 import { myPermissionsQuery } from "#/server/permissions.queries"
@@ -18,11 +19,12 @@ const IdSchema = v.pipe(v.string(), v.uuid())
  * functions check too.
  */
 export const Route = createFileRoute("/people/$personId/edit")({
-  beforeLoad: async ({ context, params }) => {
+  validateSearch: parseCameFrom,
+  beforeLoad: async ({ context, params, search }) => {
     const user = await getAppUser(context.queryClient, "people")
     const permissions = await context.queryClient.query(myPermissionsQuery(user.id))
     if (!canEditPeople(definePeoplePermissions(permissions.people))) {
-      throw redirect({ to: "/people/$personId", params: { personId: params.personId } })
+      throw redirect({ to: "/people/$personId", params: { personId: params.personId }, search })
     }
   },
   // Warm the cache so the page renders with data. A malformed id cannot be a person, so skip it.
@@ -36,12 +38,13 @@ export const Route = createFileRoute("/people/$personId/edit")({
 function EditPage() {
   const { personId } = Route.useParams()
   const navigate = useNavigate()
+  const cameFrom = Route.useSearch()
   // Stable, because the page's close handling depends on it.
   const onClose = useCallback(
-    () => void navigate({ to: "/people/$personId", params: { personId } }),
-    [navigate, personId],
+    () => void navigate({ to: "/people/$personId", params: { personId }, search: cameFrom }),
+    [navigate, personId, cameFrom],
   )
   // Keyed by the person: moving to another person's edit page (from the Household tab, say) must
   // start with that person's own forms and tabs, not reuse the previous person's.
-  return <PersonEditPage key={personId} personId={personId} onClose={onClose} />
+  return <PersonEditPage key={personId} personId={personId} cameFrom={cameFrom} onClose={onClose} />
 }

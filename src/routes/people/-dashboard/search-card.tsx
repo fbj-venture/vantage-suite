@@ -31,7 +31,7 @@ export function SearchCard({ includeInactive }: { includeInactive: boolean }) {
   const [text, setText] = useState("")
   const navigate = useNavigate()
   const showDetails = (personId: string) =>
-    void navigate({ to: "/people/$personId", params: { personId } })
+    void navigate({ to: "/people/$personId", params: { personId }, search: { from: "dashboard" } })
   const inputRef = useRef<HTMLInputElement>(null)
   const keyboard = useListKeyboard(inputRef)
 

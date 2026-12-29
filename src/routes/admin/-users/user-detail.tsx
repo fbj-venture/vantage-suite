@@ -128,7 +128,11 @@ export function UserDetail({ userId }: { userId: string }) {
           {inactive && <Badge variant="destructive">Inactive</Badge>}
           {personId && canEditPeople && (
             <Button variant="outline" size="sm" asChild>
-              <Link to="/people/$personId" params={{ personId }}>
+              <Link
+                to="/people/$personId"
+                params={{ personId }}
+                search={{ from: "admin", user: user.id }}
+              >
                 <ContactIcon />
                 View in People
               </Link>
@@ -178,6 +182,7 @@ export function UserDetail({ userId }: { userId: string }) {
                 <Link
                   to="/people/$personId"
                   params={{ personId }}
+                  search={{ from: "admin", user: user.id }}
                   className="font-medium text-app-people underline-offset-4 hover:underline"
                 >
                   View personal details in People
@@ -185,6 +190,7 @@ export function UserDetail({ userId }: { userId: string }) {
                 <Link
                   to="/people/$personId/edit"
                   params={{ personId }}
+                  search={{ from: "admin", user: user.id }}
                   className="font-medium text-app-people underline-offset-4 hover:underline"
                 >
                   Edit in People

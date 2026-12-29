@@ -58,3 +58,17 @@ it.each(Object.entries(guards))("%s guard refuses someone not signed in", async 
   held.serving = ["all"]
   await expect(run(guard)).rejects.toThrow("Not signed in")
 })
+
+it.each([
+  { levels: ["viewer", "editor"], maySchedule: false },
+  { levels: ["viewer", "scheduler"], maySchedule: true },
+  { levels: ["all"], maySchedule: true },
+])("editor guard says whether $levels may schedule", async ({ levels, maySchedule }) => {
+  held.serving = levels
+  const guard = requireEditor as unknown as (args: {
+    next: (passed: { context: object }) => object
+  }) => Promise<object>
+  await expect(guard({ next: (passed) => passed })).resolves.toMatchObject({
+    context: { maySchedule },
+  })
+})

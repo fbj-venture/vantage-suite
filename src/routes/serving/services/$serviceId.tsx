@@ -31,6 +31,7 @@ import { EmptyPage } from "../-components/empty-page"
 import { SeriesImage } from "../-components/series-image"
 import { SeriesImageUpload } from "../-components/series-image-picker"
 import { addServiceTeam, deleteService } from "../-components/service-detail.fn"
+import { ServiceSteps } from "../-components/service-steps"
 import { ServiceEditDialog } from "../-components/service-edit-dialog"
 import { ServiceTeamCard } from "../-components/service-team-card"
 import { serviceOptions } from "../-components/services.queries"
@@ -109,6 +110,12 @@ function ServicePage() {
                 {service.title}
               </h1>
               <div className="flex flex-wrap gap-2">
+                {/* Asked for, not `editing`: stepping through a read-only service keeps it. */}
+                <ServiceSteps
+                  previous={service.previous}
+                  next={service.next}
+                  edit={edit === true}
+                />
                 {service.canEdit &&
                   (editing ? (
                     <>
@@ -143,7 +150,7 @@ function ServicePage() {
                         <PlusIcon />
                         Add team
                       </DropdownMenuItem>
-                      {service.canSchedule && !service.past && (
+                      {service.canSchedule && (
                         <DropdownMenuItem
                           variant="destructive"
                           onSelect={() => setAction("delete")}
@@ -236,7 +243,7 @@ function ServicePage() {
               </div>
             </TabsContent>
             <TabsContent value="order">
-              <OrderOfService serviceId={serviceId} editing={editing} />
+              <OrderOfService key={serviceId} serviceId={serviceId} editing={editing} />
             </TabsContent>
           </Tabs>
           {editing && (

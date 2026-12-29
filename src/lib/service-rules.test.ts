@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { clashWarnings, isPastService, matchingPeople, sastDay, sastTime } from "./service-rules"
+import {
+  clashWarnings,
+  isPastService,
+  matchingPeople,
+  mayChangeService,
+  neighbours,
+  sastDay,
+  sastTime,
+} from "./service-rules"
 
 const at = (date: string, time: string) => new Date(`${date}T${time}:00+02:00`)
 
@@ -96,5 +104,45 @@ describe("clashWarnings after acceptance", () => {
     expect(clashWarnings(teams, "sam", "a", {}, { a: "accepted", b: "waiting" })).toEqual([
       "Also Vocals in Band",
     ])
+  })
+})
+
+describe("mayChangeService", () => {
+  const now = new Date("2026-12-29T10:00:00+02:00")
+  const yesterday = new Date("2026-12-28T23:00:00+02:00")
+  const earlierToday = new Date("2026-12-29T07:00:00+02:00")
+  const later = new Date("2027-01-03T09:00:00+02:00")
+  const editor = { edit: true, schedule: false }
+  const scheduler = { edit: true, schedule: true }
+
+  it("lets an editor change today's and future services, not past ones", () => {
+    expect(mayChangeService(later, now, editor)).toBe(true)
+    expect(mayChangeService(earlierToday, now, editor)).toBe(true)
+    expect(mayChangeService(yesterday, now, editor)).toBe(false)
+  })
+
+  it("lets a scheduler change a past service", () => {
+    expect(mayChangeService(yesterday, now, scheduler)).toBe(true)
+  })
+
+  it("gives nothing to someone who cannot edit", () => {
+    expect(mayChangeService(later, now, { edit: false, schedule: false })).toBe(false)
+  })
+})
+
+describe("neighbours", () => {
+  const list = [{ id: "a" }, { id: "b" }, { id: "c" }]
+
+  it("gives the services either side, in the order given", () => {
+    expect(neighbours(list, "b")).toEqual({ previous: { id: "a" }, next: { id: "c" } })
+  })
+
+  it("has nothing before the first or after the last", () => {
+    expect(neighbours(list, "a").previous).toBeNull()
+    expect(neighbours(list, "c").next).toBeNull()
+  })
+
+  it("has neither for a service not in the list", () => {
+    expect(neighbours(list, "x")).toEqual({ previous: null, next: null })
   })
 })

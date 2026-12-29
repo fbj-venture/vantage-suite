@@ -200,6 +200,7 @@ export async function updateService(
   serviceId: string,
   input: ServiceInput,
   by: string,
+  now = new Date(),
 ): Promise<Result> {
   await lockServices(tx)
   const error = timesError(input.startTime, input.endTime)
@@ -233,8 +234,10 @@ export async function updateService(
       updatedBy: by,
     })
     .where(eq(calendarEvent.id, row.eventId))
-  // A new time needs a fresh answer from everyone.
-  if (before && before.startsAt.getTime() !== sastInstant(date, startTime).getTime()) {
+  // A new time needs a fresh answer from everyone, unless it is past: there is nobody to ask.
+  const startsAt = sastInstant(date, startTime)
+  const moved = before && before.startsAt.getTime() !== startsAt.getTime()
+  if (moved && !isPastService(startsAt, now)) {
     const teams = tx
       .select({ id: serviceTeam.id })
       .from(serviceTeam)
@@ -247,16 +250,14 @@ export async function updateService(
   return ok(serviceId)
 }
 
-/** Deletes a service, its roster and its calendar event. Past services are kept. */
-export async function deleteService(tx: Tx, serviceId: string, now: Date): Promise<Result> {
+/** Deletes a service, past or to come, with its roster and its calendar event. */
+export async function deleteService(tx: Tx, serviceId: string): Promise<Result> {
   await lockServices(tx)
   const [row] = await tx
-    .select({ eventId: service.eventId, startsAt: calendarEvent.startsAt })
+    .select({ eventId: service.eventId })
     .from(service)
-    .innerJoin(calendarEvent, eq(calendarEvent.id, service.eventId))
     .where(eq(service.id, serviceId))
   if (!row) return ok()
-  if (isPastService(row.startsAt, now)) return fail("A past service cannot be deleted.")
   // The service first: its event cannot go while it is used.
   await tx.delete(service).where(eq(service.id, serviceId))
   await tx.delete(calendarEvent).where(eq(calendarEvent.id, row.eventId))

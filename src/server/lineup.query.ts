@@ -19,7 +19,7 @@ export const lineupServicesQuery = <T extends Record<string, unknown>>(db: NodeP
     .select({ id: service.id, title: service.title, startsAt: calendarEvent.startsAt })
     .from(service)
     .innerJoin(calendarEvent, eq(calendarEvent.id, service.eventId))
-    .orderBy(asc(calendarEvent.startsAt), asc(service.title))
+    .orderBy(asc(calendarEvent.startsAt), asc(service.title), asc(service.id))
 
 /** A team, or one of its roles, by name. */
 export type Part = { team: string; role?: string }

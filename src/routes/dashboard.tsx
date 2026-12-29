@@ -59,7 +59,6 @@ const CARD_DESCRIPTION = "lg:text-[clamp(1rem,0.5rem+0.55vw,1.25rem)] lg:line-cl
 
 // The cards on the dashboard, in their default order. Colour classes are written out in full so
 // Tailwind can see them (text colour, and the border and background tint shown on hover).
-// TODO: the descriptions below are placeholders; fill them in.
 const APPS: {
   key: "admin" | "people" | "serving" | "groups" | "shepherding" | "calendar"
   to: "/admin" | "/people" | "/serving" | "/groups" | "/shepherding" | "/calendar"
@@ -73,8 +72,7 @@ const APPS: {
     key: "admin",
     to: "/admin",
     title: "Admin",
-    description:
-      "Manage users accounts, which applications in the suite they may access, and what they may do in them.",
+    description: "Set up user accounts and choose which apps each person can use.",
     icon: UserRoundCogIcon,
     colour: "text-app-admin",
     hover: "hover:border-app-admin hover:bg-app-admin/10",
@@ -83,7 +81,7 @@ const APPS: {
     key: "people",
     to: "/people",
     title: "People",
-    description: "The list of everybody that the system knows about and their details.",
+    description: "Find anyone, see their household and keep their details current.",
     icon: UsersIcon,
     colour: "text-app-people",
     hover: "hover:border-app-people hover:bg-app-people/10",
@@ -92,7 +90,7 @@ const APPS: {
     key: "serving",
     to: "/serving",
     title: "Serving",
-    description: "Teams, roles and rotas for everyone who serves.",
+    description: "Plan services, build team rosters and see when you are serving.",
     icon: HandHeartIcon,
     colour: "text-app-serving",
     hover: "hover:border-app-serving hover:bg-app-serving/10",
@@ -101,7 +99,7 @@ const APPS: {
     key: "groups",
     to: "/groups",
     title: "Groups",
-    description: "Small groups, who belongs to them and when they meet.",
+    description: "Keep track of small groups, their members and when they meet.",
     icon: UsersRoundIcon,
     colour: "text-app-groups",
     hover: "hover:border-app-groups hover:bg-app-groups/10",
@@ -110,7 +108,7 @@ const APPS: {
     key: "shepherding",
     to: "/shepherding",
     title: "Shepherding",
-    description: "Pastoral care: who is looking after whom, and follow-ups.",
+    description: "Care for people well: who is looking after whom and what is next.",
     icon: HeartHandshakeIcon,
     colour: "text-app-shepherding",
     hover: "hover:border-app-shepherding hover:bg-app-shepherding/10",
@@ -119,7 +117,7 @@ const APPS: {
     key: "calendar",
     to: "/calendar",
     title: "Calendar",
-    description: "Events, services and bookings across the church.",
+    description: "See what is happening across the church and book what you need.",
     icon: CalendarDaysIcon,
     colour: "text-app-calendar",
     hover: "hover:border-app-calendar hover:bg-app-calendar/10",

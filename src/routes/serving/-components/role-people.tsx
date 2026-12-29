@@ -192,9 +192,12 @@ export function RolePeople({
   // What is shown until the save is done, for this service.
   const meanwhile = (change: RosterChange) => ({ parentId: service.id, change })
   const { canEdit } = service
+  /** Where they stand, which is not shown once the service is past. */
+  const statusOf = (id: string) => (service.past ? undefined : service.statuses[id])
   /** Why they are not serving, after their name: blocked out, or their own reason. */
   const reasonFor = ({ id, personId }: { id: string; personId: string }) => {
-    if (!(personId in service.unavailable)) return service.declineReasons[id]
+    if (!(personId in service.unavailable))
+      return service.past ? undefined : service.declineReasons[id]
     const why = service.unavailable[personId]
     return why ? `Unavailable: ${why}` : "Unavailable"
   }
@@ -225,7 +228,7 @@ export function RolePeople({
                 {person.isChild && " (child)"}
                 {!person.isActive && " (inactive)"}
                 <Reason of={reasonFor(person)} />
-                <Status of={service.statuses[person.id]} />
+                <Status of={statusOf(person.id)} />
                 {person.warnings.length > 0 && (
                   <span className="ml-1 inline-block align-middle">
                     <WarningIcon name={person.name} warnings={person.warnings} />
@@ -252,9 +255,7 @@ export function RolePeople({
               </span>
               {person.isChild && <Badge variant="secondary">Child</Badge>}
               {!person.isActive && <Badge variant="secondary">Inactive</Badge>}
-              {service.past ? (
-                <Status of={service.statuses[person.id]} />
-              ) : service.statuses[person.id] === "waiting" ? (
+              {statusOf(person.id) === "waiting" ? (
                 <StatusAction
                   status="waiting"
                   title={`Send to ${person.name} again?`}
@@ -272,7 +273,7 @@ export function RolePeople({
                     },
                   ]}
                 />
-              ) : service.statuses[person.id] === "not-notified" ? (
+              ) : statusOf(person.id) === "not-notified" ? (
                 <StatusAction
                   status="not-notified"
                   title={`Mark ${person.name} as accepted?`}
@@ -280,7 +281,7 @@ export function RolePeople({
                   choices={[markAccepted(person.id, person.name)]}
                 />
               ) : (
-                <Status of={service.statuses[person.id]} />
+                <Status of={statusOf(person.id)} />
               )}
               {!writtenOut && person.warnings.length > 0 && (
                 <WarningIcon name={person.name} warnings={person.warnings} />

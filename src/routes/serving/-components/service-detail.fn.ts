@@ -8,15 +8,19 @@ import { shortName } from "#/lib/person-format"
 import { searchTerms } from "#/lib/search-text"
 import {
   isPastService,
+  mayChangeService,
+  neighbours,
   SERMON_TITLE_MAX,
   SERVICE_NOTES_MAX,
   SERVICE_TITLE_MAX,
 } from "#/lib/service-rules"
 import { TEMPLATE_NAME_MAX, TEMPLATE_TEXT_MAX, tidyName } from "#/lib/template-rules"
 import { canEditServices, canSchedule } from "#/permissions/serving-permissions"
+import { unlessPast } from "#/server/past-service"
 import { requireEditor } from "#/server/require-editor"
 import { requireScheduler } from "#/server/require-scheduler"
 import { requireServingViewer } from "#/server/require-serving-viewer"
+import { lineupServicesQuery } from "#/server/lineup.query"
 import { declineReasons, notifyStatuses } from "#/server/notify.query"
 import * as services from "#/server/service-detail.query"
 import { fileUrl } from "#/server/storage"
@@ -47,11 +51,15 @@ export const getServiceDetail = createServerFn({ method: "GET" })
     if (!found) return null
     const edits = canEditServices(context.ability)
     const schedules = canSchedule(context.ability)
+    const now = new Date()
     const { imageKey, teams, unavailable, ...rest } = found
     return {
       ...rest,
       imageUrl: imageKey ? await fileUrl(imageKey) : null,
-      canEdit: edits,
+      // A past service is read-only to all but schedulers.
+      canEdit: mayChangeService(found.startsAt, now, { edit: edits, schedule: schedules }),
+      // The services before and after this one, by when they start.
+      ...neighbours(await lineupServicesQuery(db), data.serviceId),
       // Who is blocked out on this date, and why. For editors only.
       unavailable: edits ? unavailable : {},
       // Changing the service's own details, and deleting it.
@@ -59,7 +67,7 @@ export const getServiceDetail = createServerFn({ method: "GET" })
       // Who has been told and what they answered, by assignment. For editors only.
       statuses: edits ? await notifyStatuses(db, data.serviceId) : {},
       declineReasons: edits ? await declineReasons(db, data.serviceId) : {},
-      past: isPastService(found.startsAt, new Date()),
+      past: isPastService(found.startsAt, now),
       teams: edits
         ? teams
         : teams.map((team) => ({
@@ -117,58 +125,92 @@ export const updateService = createServerFn({ method: "POST" })
 export const deleteService = createServerFn({ method: "POST" })
   .middleware([requireScheduler])
   .validator(v.object({ serviceId: Id }))
-  .handler(({ data }) =>
-    db.transaction((tx) => services.deleteService(tx, data.serviceId, new Date())),
-  )
+  .handler(({ data }) => db.transaction((tx) => services.deleteService(tx, data.serviceId)))
 
 export const addServiceTeam = createServerFn({ method: "POST" })
   .middleware([requireEditor])
   .validator(v.object({ serviceId: Id, ...Part }))
   .handler(({ data: { serviceId, ...input }, context }) =>
-    db.transaction((tx) => services.addServiceTeam(tx, serviceId, input, context.name)),
+    db.transaction((tx) =>
+      unlessPast(tx, { service: serviceId }, context.maySchedule, () =>
+        services.addServiceTeam(tx, serviceId, input, context.name),
+      ),
+    ),
   )
 
 export const updateServiceTeam = createServerFn({ method: "POST" })
   .middleware([requireEditor])
   .validator(v.object({ teamId: Id, ...Part }))
   .handler(({ data: { teamId, ...input }, context }) =>
-    db.transaction((tx) => services.updateServiceTeam(tx, teamId, input, context.name)),
+    db.transaction((tx) =>
+      unlessPast(tx, { team: teamId }, context.maySchedule, () =>
+        services.updateServiceTeam(tx, teamId, input, context.name),
+      ),
+    ),
   )
 
 export const deleteServiceTeam = createServerFn({ method: "POST" })
   .middleware([requireEditor])
   .validator(v.object({ teamId: Id }))
-  .handler(({ data }) => db.transaction((tx) => services.deleteServiceTeam(tx, data.teamId)))
+  .handler(({ data, context }) =>
+    db.transaction((tx) =>
+      unlessPast(tx, { team: data.teamId }, context.maySchedule, () =>
+        services.deleteServiceTeam(tx, data.teamId),
+      ),
+    ),
+  )
 
 export const addServiceRole = createServerFn({ method: "POST" })
   .middleware([requireEditor])
   .validator(v.object({ teamId: Id, ...Part }))
   .handler(({ data: { teamId, ...input }, context }) =>
-    db.transaction((tx) => services.addServiceRole(tx, teamId, input, context.name)),
+    db.transaction((tx) =>
+      unlessPast(tx, { team: teamId }, context.maySchedule, () =>
+        services.addServiceRole(tx, teamId, input, context.name),
+      ),
+    ),
   )
 
 export const updateServiceRole = createServerFn({ method: "POST" })
   .middleware([requireEditor])
   .validator(v.object({ roleId: Id, ...Part }))
   .handler(({ data: { roleId, ...input }, context }) =>
-    db.transaction((tx) => services.updateServiceRole(tx, roleId, input, context.name)),
+    db.transaction((tx) =>
+      unlessPast(tx, { role: roleId }, context.maySchedule, () =>
+        services.updateServiceRole(tx, roleId, input, context.name),
+      ),
+    ),
   )
 
 export const deleteServiceRole = createServerFn({ method: "POST" })
   .middleware([requireEditor])
   .validator(v.object({ roleId: Id }))
-  .handler(({ data }) => db.transaction((tx) => services.deleteServiceRole(tx, data.roleId)))
+  .handler(({ data, context }) =>
+    db.transaction((tx) =>
+      unlessPast(tx, { role: data.roleId }, context.maySchedule, () =>
+        services.deleteServiceRole(tx, data.roleId),
+      ),
+    ),
+  )
 
 export const addServicePerson = createServerFn({ method: "POST" })
   .middleware([requireEditor])
   .validator(v.object({ roleId: Id, personId: Id }))
   .handler(({ data, context }) =>
-    db.transaction((tx) => services.addServicePerson(tx, data.roleId, data.personId, context.name)),
+    db.transaction((tx) =>
+      unlessPast(tx, { role: data.roleId }, context.maySchedule, () =>
+        services.addServicePerson(tx, data.roleId, data.personId, context.name),
+      ),
+    ),
   )
 
 export const removeServicePerson = createServerFn({ method: "POST" })
   .middleware([requireEditor])
   .validator(v.object({ assignmentId: Id }))
-  .handler(({ data }) =>
-    db.transaction((tx) => services.removeServicePerson(tx, data.assignmentId)),
+  .handler(({ data, context }) =>
+    db.transaction((tx) =>
+      unlessPast(tx, { assignment: data.assignmentId }, context.maySchedule, () =>
+        services.removeServicePerson(tx, data.assignmentId),
+      ),
+    ),
   )

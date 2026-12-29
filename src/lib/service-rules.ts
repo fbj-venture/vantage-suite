@@ -9,6 +9,22 @@ export const SERMON_TITLE_MAX = 120
 /** A service is past from the day after it happens. */
 export const isPastService = (startsAt: Date, now: Date) => sastDate(startsAt) < sastDate(now)
 
+/** Whether they may change what is in a service: once it is past, only a scheduler. */
+export const mayChangeService = (
+  startsAt: Date,
+  now: Date,
+  may: { edit: boolean; schedule: boolean },
+) => may.edit && (may.schedule || !isPastService(startsAt, now))
+
+/** The items either side of the one with this id, or null. */
+export function neighbours<T extends { id: string }>(items: T[], id: string) {
+  const at = items.findIndex((item) => item.id === id)
+  return {
+    previous: at > 0 ? items[at - 1]! : null,
+    next: at < 0 ? null : (items[at + 1] ?? null),
+  }
+}
+
 /** Such as "09:05", on a South African clock. */
 export const sastTime = (instant: Date) =>
   new Date(instant.getTime() + 2 * 60 * 60 * 1000).toISOString().slice(11, 16)

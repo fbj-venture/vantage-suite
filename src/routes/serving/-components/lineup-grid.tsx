@@ -185,14 +185,17 @@ export function LineupGrid({
           })}
         </table>
       </div>
-      <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-        {Object.values(STATUS).map(({ label, dot }) => (
-          <span key={label} className="flex items-center gap-1.5">
-            <span className={`size-2 rounded-full ${dot}`} />
-            {label}
-          </span>
-        ))}
-      </p>
+      {/* The key to the dots, which past services do not have. */}
+      {services.some((service) => !service.past) && (
+        <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          {Object.values(STATUS).map(({ label, dot }) => (
+            <span key={label} className="flex items-center gap-1.5">
+              <span className={`size-2 rounded-full ${dot}`} />
+              {label}
+            </span>
+          ))}
+        </p>
+      )}
     </div>
   )
 }
@@ -211,7 +214,8 @@ function RoleCell({ service, role, roleName }: { service: Column; role: Role; ro
           className={`flex h-full min-h-8 w-full cursor-pointer flex-col gap-0.5 px-3 py-1.5 text-left outline-none hover:bg-accent/50 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset data-[state=open]:bg-accent/50 ${role.saving ? "opacity-60" : ""}`}
         >
           {role.people.map((person) => {
-            const status = service.statuses[person.id]
+            // Not shown once the service is past.
+            const status = service.past ? undefined : service.statuses[person.id]
             const blockedOut = person.personId in service.unavailable
             const warnings = [
               ...(blockedOut ? ["Unavailable"] : []),
@@ -309,12 +313,10 @@ function ColumnHeading({ service, onRemove }: { service: Column; onRemove: () =>
             <XIcon />
             Remove from lineup
           </DropdownMenuItem>
-          {!service.past && (
-            <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(true)}>
-              <Trash2Icon />
-              Delete service
-            </DropdownMenuItem>
-          )}
+          <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(true)}>
+            <Trash2Icon />
+            Delete service
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <DeleteDialog

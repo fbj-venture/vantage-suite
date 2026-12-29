@@ -18,7 +18,7 @@ anyone.
 
 - A service is past from the day after it happens (`isPastService`, unchanged).
 - `canEdit` on a service is false for an editor when the service is past. So there is no Edit
-  button, `?edit=true` is ignored, and the lineup shows that column read-only.
+  button and `?edit=true` is ignored. The lineup is already for schedulers only.
 - The server refuses every change by a non-scheduler to a past service's teams, roles, people,
   order of service (items and their songs) and song list link: "Only a scheduler can change a past
   service."
@@ -32,9 +32,15 @@ anyone.
   nobody to ask again. When the new time is today or later, replies are cleared as now, including
   for a past service moved forward.
 
-## Unchanged
+## No status on past services
 
-- Past services cannot be deleted.
+- No notification status (not notified, waiting, accepted, declined) or decline reason is shown on a
+  past service, to anyone, on the service page or in the lineup. Replies are still stored.
+
+## Deleting and answering
+
+- A scheduler may delete a past service, from the service page or the lineup. Its roster, order of
+  service, notification records and calendar event are deleted with it. Editors cannot delete.
 - People can still answer for themselves through My Serving or their email link.
 
 ## Structure

@@ -9,6 +9,7 @@ import {
   canReadMedicalNotes,
   canViewPeople,
   definePeoplePermissions,
+  canEditPhoto,
 } from "./people-permissions"
 
 describe("definePeoplePermissions", () => {
@@ -112,5 +113,22 @@ describe("canEditSkills", () => {
     { levels: ["all"], own: false, edit: true },
   ])("for $levels on own record: $own is $edit", ({ levels, own, edit }) => {
     expect(canEditSkills(definePeoplePermissions(levels), own)).toBe(edit)
+  })
+})
+
+describe("canEditPhoto", () => {
+  const holding = (...levels: string[]) => definePeoplePermissions(levels)
+
+  it("lets an editor change anyone's photo", () => {
+    expect(canEditPhoto(holding("editor"), false)).toBe(true)
+  })
+
+  it("lets a viewer change only their own", () => {
+    expect(canEditPhoto(holding("viewer"), true)).toBe(true)
+    expect(canEditPhoto(holding("viewer"), false)).toBe(false)
+  })
+
+  it("gives nothing to someone without People access, even for their own", () => {
+    expect(canEditPhoto(holding(), true)).toBe(false)
   })
 })

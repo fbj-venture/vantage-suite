@@ -38,6 +38,7 @@ import {
 } from "./household.fn"
 import type { PersonDetails } from "./person-details.fn"
 import { useEditControls } from "./person-edit-controls"
+import { PersonThumbnail } from "./person-thumbnail"
 
 type Home = PersonDetails["households"][number]
 
@@ -148,6 +149,17 @@ export function PersonEditHouseholdTab({
                 <ArrowRightLeftIcon />
                 Move {shortName(person)}…
               </Button>
+              {/* Out of this one, into nothing: they may belong to no household. */}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={change.isPending}
+                onClick={() => removeMember(home, person.id, shortName(person))}
+              >
+                <UserMinusIcon />
+                Remove from household
+              </Button>
             </div>
           </div>
 
@@ -157,6 +169,7 @@ export function PersonEditHouseholdTab({
               const isPrimary = member.id === home.primaryContactId
               return (
                 <li key={member.id} className="flex items-center gap-2 px-3 py-1.5">
+                  <PersonThumbnail thumbnail={member.photoThumbnail} />
                   <span className="min-w-0 flex-1 truncate">
                     {member.id === person.id ? (
                       <>

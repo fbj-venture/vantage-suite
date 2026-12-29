@@ -1,18 +1,18 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { SearchIcon, UserIcon } from "lucide-react"
+import { useQuery } from "@tanstack/react-query"
+import { SearchIcon } from "lucide-react"
 import { useRef, useState } from "react"
-import { toast } from "sonner"
 
 import { getRouteApi, useNavigate } from "@tanstack/react-router"
 
+import { PersonThumbnail } from "../-components/person-thumbnail"
 import { useDebounced } from "#/lib/use-debounced"
 import { useListKeyboard } from "#/lib/use-list-keyboard"
 import { useCanEditPeople } from "#/permissions/use-people-ability"
 import { Badge } from "#/components/ui/badge"
 import { Input } from "#/components/ui/input"
 import { EditPersonButton } from "./edit-person-button"
-import { recentPeopleQuery, searchPeopleQuery } from "./dashboard.queries"
-import { recordSelectedPerson } from "./recent-people.fn"
+import { useRecordSelected } from "./use-record-selected"
+import { searchPeopleQuery } from "./dashboard.queries"
 import { normaliseSearch } from "#/lib/search-text"
 
 const layout = getRouteApi("/people")
@@ -26,7 +26,6 @@ const layout = getRouteApi("/people")
  * Keyboard: arrows move between the box and the results (see `useListKeyboard`); Enter chooses.
  */
 export function SearchCard({ includeInactive }: { includeInactive: boolean }) {
-  const queryClient = useQueryClient()
   const user = layout.useLoaderData()
   const canEdit = useCanEditPeople(user.id)
   const [text, setText] = useState("")
@@ -42,11 +41,7 @@ export function SearchCard({ includeInactive }: { includeInactive: boolean }) {
     enabled: term !== "",
   })
 
-  const select = useMutation({
-    mutationFn: (personId: string) => recordSelectedPerson({ data: { personId } }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: recentPeopleQuery.queryKey }),
-    onError: () => toast.error("That could not be saved to your recent people."),
-  })
+  const select = useRecordSelected()
 
   return (
     <div className="flex flex-col gap-3">
@@ -77,16 +72,18 @@ export function SearchCard({ includeInactive }: { includeInactive: boolean }) {
                 type="button"
                 {...keyboard.itemProps(index)}
                 onClick={() => {
-                  select.mutate(person.id)
+                  select(person.id)
                   showDetails(person.id)
                 }}
                 className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2 text-left text-sm outline-none hover:bg-accent focus-visible:bg-accent"
               >
-                <UserIcon className="size-4 shrink-0 text-app-people" />
+                <PersonThumbnail thumbnail={person.photoThumbnail} />
                 <span className="min-w-0 flex-1 truncate">{person.name}</span>
                 {!person.isActive && <Badge variant="secondary">Inactive</Badge>}
               </button>
-              {canEdit && <EditPersonButton personId={person.id} name={person.name} />}
+              {canEdit && (
+                <EditPersonButton personId={person.id} name={person.name} onSelect={select} />
+              )}
             </li>
           ))}
         </ul>

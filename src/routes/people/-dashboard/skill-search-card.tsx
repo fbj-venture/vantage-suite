@@ -1,18 +1,16 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { getRouteApi, useNavigate } from "@tanstack/react-router"
-import { UserIcon } from "lucide-react"
 import { useState } from "react"
-import { toast } from "sonner"
 
+import { PersonThumbnail } from "../-components/person-thumbnail"
 import { Badge } from "#/components/ui/badge"
 import { SKILL_BATCH_LIMIT, SKILL_SEARCH_LIMIT } from "#/lib/skill-text"
 import { useCanEditPeople } from "#/permissions/use-people-ability"
 import { SkillPicker, type Skill } from "../-components/skill-picker"
 import { SkillTags } from "../-components/skill-tags"
 import { skillSearchOptions } from "../-components/skills.queries"
-import { recentPeopleQuery } from "./dashboard.queries"
 import { EditPersonButton } from "./edit-person-button"
-import { recordSelectedPerson } from "./recent-people.fn"
+import { useRecordSelected } from "./use-record-selected"
 
 const layout = getRouteApi("/people")
 
@@ -22,7 +20,6 @@ const layout = getRouteApi("/people")
  * switch on the card's title bar).
  */
 export function SkillSearchCard({ includeInactive }: { includeInactive: boolean }) {
-  const queryClient = useQueryClient()
   const navigate = useNavigate()
   const user = layout.useLoaderData()
   const canEdit = useCanEditPeople(user.id)
@@ -36,11 +33,7 @@ export function SkillSearchCard({ includeInactive }: { includeInactive: boolean 
     enabled: chosen.length > 0,
   })
 
-  const select = useMutation({
-    mutationFn: (personId: string) => recordSelectedPerson({ data: { personId } }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: recentPeopleQuery.queryKey }),
-    onError: () => toast.error("That could not be saved to your recent people."),
-  })
+  const select = useRecordSelected()
 
   return (
     <div className="flex flex-col gap-3">
@@ -74,12 +67,12 @@ export function SkillSearchCard({ includeInactive }: { includeInactive: boolean 
               <button
                 type="button"
                 onClick={() => {
-                  select.mutate(person.id)
+                  select(person.id)
                   void navigate({ to: "/people/$personId", params: { personId: person.id } })
                 }}
                 className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2 text-left text-sm outline-none hover:bg-accent focus-visible:bg-accent"
               >
-                <UserIcon className="size-4 shrink-0 text-app-people" />
+                <PersonThumbnail thumbnail={person.photoThumbnail} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate">{person.name}</span>
                   <span className="block truncate text-muted-foreground">
@@ -88,7 +81,9 @@ export function SkillSearchCard({ includeInactive }: { includeInactive: boolean 
                 </span>
                 {!person.isActive && <Badge variant="secondary">Inactive</Badge>}
               </button>
-              {canEdit && <EditPersonButton personId={person.id} name={person.name} />}
+              {canEdit && (
+                <EditPersonButton personId={person.id} name={person.name} onSelect={select} />
+              )}
             </li>
           ))}
         </ul>

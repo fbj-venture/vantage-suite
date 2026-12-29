@@ -45,7 +45,7 @@ export type SeriesImageCheck =
   | { ok: false; error: string }
 
 /** The width and height a picture is shown at, or null if its header does not say. */
-function shownSize(data: Uint8Array) {
+export function shownSize(data: Uint8Array) {
   try {
     const { width, height, orientation = 1 } = imageSize(data)
     if (!width || !height) return null
@@ -54,6 +54,14 @@ function shownSize(data: Uint8Array) {
   } catch {
     return null
   }
+}
+
+/** The kind of picture, judged by its first bytes and its name, which must agree; or null. */
+export function imageKind(name: string, data: Uint8Array) {
+  const found = TYPES.find((t) => t.is(data))
+  const extension = name.includes(".") ? name.split(".").pop()!.toLowerCase() : ""
+  if (!found || !(found.names as readonly string[]).includes(extension)) return null
+  return { type: found.type, extension: found.extension }
 }
 
 /**
@@ -65,11 +73,8 @@ export function checkSeriesImage(name: string, data: Uint8Array): SeriesImageChe
   if (data.length > SERIES_IMAGE_MAX_BYTES) {
     return { ok: false, error: "The image must be 5 MB or smaller." }
   }
-  const found = TYPES.find((t) => t.is(data))
-  const extension = name.includes(".") ? name.split(".").pop()!.toLowerCase() : ""
-  if (!found || !(found.names as readonly string[]).includes(extension)) {
-    return { ok: false, error: "Choose a JPEG, PNG or WebP image." }
-  }
+  const found = imageKind(name, data)
+  if (!found) return { ok: false, error: "Choose a JPEG, PNG or WebP image." }
   const size = shownSize(data)
   if (!size) return { ok: false, error: "The image could not be read." }
   const is = `The image is ${size.width} × ${size.height}.`

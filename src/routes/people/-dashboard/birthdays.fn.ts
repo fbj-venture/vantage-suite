@@ -29,6 +29,7 @@ export const listBirthdays = createServerFn({ method: "GET" })
         birthYear: person.birthYear,
         birthMonth: person.birthMonth,
         birthDay: person.birthDay,
+        photoThumbnail: person.photoThumbnail,
       })
       .from(person)
       .where(

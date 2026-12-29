@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
 import { Link, createFileRoute } from "@tanstack/react-router"
-import { UserIcon } from "lucide-react"
 import * as v from "valibot"
 
 import { AppBreadcrumb } from "#/components/app-breadcrumb"
@@ -8,6 +7,7 @@ import { Badge } from "#/components/ui/badge"
 import { fullName } from "#/lib/person-format"
 import { EditPersonButton } from "../-dashboard/edit-person-button"
 import { personDetailsQuery } from "../-components/person-details.queries"
+import { PersonPhoto } from "../-components/person-photo"
 import { PersonDetailsView } from "../-components/person-details-view"
 
 const IdSchema = v.pipe(v.string(), v.uuid())
@@ -61,10 +61,9 @@ function PersonPage() {
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="flex items-center gap-2 font-display text-2xl font-bold">
-              <UserIcon className="size-6 shrink-0 text-primary" />
-              {fullName(person)}
-            </h1>
+            {/* Keyed, so a chosen file is not carried to the next person. */}
+            <PersonPhoto key={person.id} person={person} name={fullName(person)} />
+            <h1 className="font-display text-2xl font-bold">{fullName(person)}</h1>
             {!person.isActive && <Badge variant="secondary">Inactive</Badge>}
             {/* Only for people who may change people; the server checks again on every change. */}
             {person.canEdit && (

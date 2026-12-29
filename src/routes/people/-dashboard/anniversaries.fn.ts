@@ -30,6 +30,7 @@ export const listAnniversaries = createServerFn({ method: "GET" })
         nickname: person.nickname,
         lastName: person.lastName,
         anniversary: person.anniversary,
+        photoThumbnail: person.photoThumbnail,
       })
       .from(person)
       // A person with two households is grouped by their main one.

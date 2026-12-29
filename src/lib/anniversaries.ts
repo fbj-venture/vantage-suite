@@ -65,6 +65,7 @@ type Spouse = {
   first: string | null
   last: string | null
   anniversary: string | null
+  photoThumbnail?: string | null
 }
 
 const join = (names: string[]) =>
@@ -96,8 +97,10 @@ export function combineHouseholdAnniversaries(people: readonly Spouse[]) {
             .filter(Boolean)
             .join(" ")
         : join(sorted.map((member) => [member.first, member.last].filter(Boolean).join(" ")))
+    const opened = sorted.find((member) => member.id === member.primaryContactId) ?? sorted[0]!
     return {
-      id: (sorted.find((member) => member.id === member.primaryContactId) ?? sorted[0]!).id,
+      id: opened.id,
+      photoThumbnail: opened.photoThumbnail ?? null,
       ids: sorted.map((member) => member.id),
       name: name || "Unnamed",
       anniversary: sorted[0]!.anniversary,

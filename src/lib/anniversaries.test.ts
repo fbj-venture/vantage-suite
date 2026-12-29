@@ -170,3 +170,20 @@ describe("combineHouseholdAnniversaries", () => {
     expect(combineHouseholdAnniversaries([spouse("1", null, null)])[0]?.name).toBe("Unnamed")
   })
 })
+
+describe("combineHouseholdAnniversaries thumbnails", () => {
+  const spouse = (id: string, photoThumbnail: string | null) => ({
+    id,
+    householdId: "h",
+    primaryContactId: "b",
+    first: id,
+    last: "Smith",
+    anniversary: "2015-06-20",
+    photoThumbnail,
+  })
+
+  it("shows the photo of the person the row opens", () => {
+    const [row] = combineHouseholdAnniversaries([spouse("a", "A"), spouse("b", "B")])
+    expect(row).toMatchObject({ id: "b", photoThumbnail: "B" })
+  })
+})

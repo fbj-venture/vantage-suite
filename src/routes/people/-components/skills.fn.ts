@@ -1,13 +1,12 @@
 import { createServerFn } from "@tanstack/react-start"
-import { eq } from "drizzle-orm"
 import * as v from "valibot"
 
 import { db } from "#/db"
-import { userPerson } from "#/db/schema"
 import { shortName } from "#/lib/person-format"
 import { isValidSkill, SKILL_BATCH_LIMIT, tidySkill } from "#/lib/skill-text"
 import { assertCan, canEditSkills, canViewPeople } from "#/permissions/people-permissions"
 import type { PeopleAbility } from "#/permissions/people-permissions"
+import { isOwnPerson } from "#/server/own-person"
 import { requirePeopleViewer } from "#/server/require-people-viewer"
 import {
   addSkillsTo,
@@ -18,15 +17,6 @@ import {
 } from "#/server/skills.query"
 
 const Id = v.pipe(v.string(), v.uuid())
-
-/** Whether this is the person the user's own account is linked to. */
-async function isOwnPerson(userId: string, personId: string) {
-  const [link] = await db
-    .select({ personId: userPerson.personId })
-    .from(userPerson)
-    .where(eq(userPerson.userId, userId))
-  return link?.personId === personId
-}
 
 async function assertCanEditSkillsOf(ability: PeopleAbility, userId: string, personId: string) {
   const own = await isOwnPerson(userId, personId)

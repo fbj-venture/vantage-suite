@@ -41,6 +41,7 @@ export const searchPeople = createServerFn({ method: "GET" })
         nickname: person.nickname,
         lastName: person.lastName,
         isActive: person.isActive,
+        photoThumbnail: person.photoThumbnail,
       })
       .from(person)
       .where(

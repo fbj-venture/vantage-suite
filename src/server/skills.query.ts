@@ -77,6 +77,7 @@ export const peopleWithSkillsQuery = <T extends Record<string, unknown>>(
       nickname: person.nickname,
       lastName: person.lastName,
       isActive: person.isActive,
+      photoThumbnail: person.photoThumbnail,
       skills: sql<string[]>`array_agg(${skill.name} order by ${skill.key})`,
     })
     .from(person)

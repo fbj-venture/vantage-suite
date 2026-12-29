@@ -72,7 +72,8 @@ describe("server functions", () => {
         "people-viewer",
         `getPersonSummary getPersonDetails getPersonSkills addPersonSkills removePersonSkill
          suggestSkills searchBySkills listAnniversaries listBirthdays listRecentPeople
-         recordSelectedPerson removeRecentPerson clearRecentPeople searchPeople`,
+         recordSelectedPerson removeRecentPerson clearRecentPeople searchPeople uploadPersonPhoto
+         deletePersonPhoto`,
       ),
       ...by(
         "people-editor",

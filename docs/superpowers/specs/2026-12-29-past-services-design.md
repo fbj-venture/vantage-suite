@@ -28,9 +28,9 @@ anyone.
 ## No notifications
 
 - Notify stays hidden, and sending and resending stay refused, for past services.
-- Changing the start time of a past service keeps everyone's replies. The check is on the time the
-  service had before the change: if it was already past, replies are kept. A future service moved
-  to a new time still clears them.
+- Changing a service's start time keeps everyone's replies when the new time is past, as there is
+  nobody to ask again. When the new time is today or later, replies are cleared as now, including
+  for a past service moved forward.
 
 ## Unchanged
 
@@ -50,5 +50,5 @@ Test first:
 
 - The permission rule: editor and scheduler, on past, today's and future services.
 - Each kind of change is refused for an editor on a past service and allowed for a scheduler.
-- Replies survive a time change on a past service, and are still cleared on a future one.
+- Replies survive a move to a past time, and are cleared by a move to today or later.
 - Previous and next: order, equal start times, first and last.

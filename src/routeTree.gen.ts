@@ -24,6 +24,7 @@ import { Route as AdminIndexRouteImport } from "./routes/admin/index"
 import { Route as CalendarIndexRouteImport } from "./routes/calendar/index"
 import { Route as GroupsIndexRouteImport } from "./routes/groups/index"
 import { Route as PeopleIndexRouteImport } from "./routes/people/index"
+import { Route as PeopleListRouteImport } from "./routes/people/list"
 import { Route as ServingIndexRouteImport } from "./routes/serving/index"
 import { Route as ServingBlockoutsRouteImport } from "./routes/serving/blockouts"
 import { Route as ServingLineupRouteImport } from "./routes/serving/lineup"
@@ -39,6 +40,7 @@ import { Route as PeoplePersonIdEditRouteImport } from "./routes/people/$personI
 import { Route as ServingServicesServiceIdRouteImport } from "./routes/serving/services/$serviceId"
 import { Route as ServingTemplatesIndexRouteImport } from "./routes/serving/templates/index"
 import { Route as ServingTemplatesTemplateIdRouteImport } from "./routes/serving/templates/$templateId"
+import { Route as PeopleHouseholdsHouseholdIdEditRouteImport } from "./routes/people/households/$householdId/edit"
 
 const IndexRoute = IndexRouteImport.update({
   id: "/",
@@ -113,6 +115,11 @@ const GroupsIndexRoute = GroupsIndexRouteImport.update({
 const PeopleIndexRoute = PeopleIndexRouteImport.update({
   id: "/",
   path: "/",
+  getParentRoute: () => PeopleRouteRoute,
+} as any)
+const PeopleListRoute = PeopleListRouteImport.update({
+  id: "/list",
+  path: "/list",
   getParentRoute: () => PeopleRouteRoute,
 } as any)
 const ServingIndexRoute = ServingIndexRouteImport.update({
@@ -190,6 +197,11 @@ const ServingTemplatesTemplateIdRoute = ServingTemplatesTemplateIdRouteImport.up
   path: "/$templateId",
   getParentRoute: () => ServingTemplatesRouteRoute,
 } as any)
+const PeopleHouseholdsHouseholdIdEditRoute = PeopleHouseholdsHouseholdIdEditRouteImport.update({
+  id: "/households/$householdId/edit",
+  path: "/households/$householdId/edit",
+  getParentRoute: () => PeopleRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   "/": typeof IndexRoute
@@ -204,6 +216,7 @@ export interface FileRoutesByFullPath {
   "/notice": typeof NoticeRoute
   "/reset-password": typeof ResetPasswordRoute
   "/serving/templates": typeof ServingTemplatesRouteRouteWithChildren
+  "/people/list": typeof PeopleListRoute
   "/serving/blockouts": typeof ServingBlockoutsRoute
   "/serving/lineup": typeof ServingLineupRoute
   "/serving/my-serving": typeof ServingMyServingRoute
@@ -222,6 +235,7 @@ export interface FileRoutesByFullPath {
   "/serving/templates/$templateId": typeof ServingTemplatesTemplateIdRoute
   "/people/$personId/": typeof PeoplePersonIdIndexRoute
   "/serving/templates/": typeof ServingTemplatesIndexRoute
+  "/people/households/$householdId/edit": typeof PeopleHouseholdsHouseholdIdEditRoute
 }
 export interface FileRoutesByTo {
   "/": typeof IndexRoute
@@ -229,6 +243,7 @@ export interface FileRoutesByTo {
   "/forgot-password": typeof ForgotPasswordRoute
   "/notice": typeof NoticeRoute
   "/reset-password": typeof ResetPasswordRoute
+  "/people/list": typeof PeopleListRoute
   "/serving/blockouts": typeof ServingBlockoutsRoute
   "/serving/lineup": typeof ServingLineupRoute
   "/serving/my-serving": typeof ServingMyServingRoute
@@ -247,6 +262,7 @@ export interface FileRoutesByTo {
   "/serving/templates/$templateId": typeof ServingTemplatesTemplateIdRoute
   "/people/$personId": typeof PeoplePersonIdIndexRoute
   "/serving/templates": typeof ServingTemplatesIndexRoute
+  "/people/households/$householdId/edit": typeof PeopleHouseholdsHouseholdIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -262,6 +278,7 @@ export interface FileRoutesById {
   "/notice": typeof NoticeRoute
   "/reset-password": typeof ResetPasswordRoute
   "/serving/templates": typeof ServingTemplatesRouteRouteWithChildren
+  "/people/list": typeof PeopleListRoute
   "/serving/blockouts": typeof ServingBlockoutsRoute
   "/serving/lineup": typeof ServingLineupRoute
   "/serving/my-serving": typeof ServingMyServingRoute
@@ -280,6 +297,7 @@ export interface FileRoutesById {
   "/serving/templates/$templateId": typeof ServingTemplatesTemplateIdRoute
   "/people/$personId/": typeof PeoplePersonIdIndexRoute
   "/serving/templates/": typeof ServingTemplatesIndexRoute
+  "/people/households/$householdId/edit": typeof PeopleHouseholdsHouseholdIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -296,6 +314,7 @@ export interface FileRouteTypes {
     | "/notice"
     | "/reset-password"
     | "/serving/templates"
+    | "/people/list"
     | "/serving/blockouts"
     | "/serving/lineup"
     | "/serving/my-serving"
@@ -314,6 +333,7 @@ export interface FileRouteTypes {
     | "/serving/templates/$templateId"
     | "/people/$personId/"
     | "/serving/templates/"
+    | "/people/households/$householdId/edit"
   fileRoutesByTo: FileRoutesByTo
   to:
     | "/"
@@ -321,6 +341,7 @@ export interface FileRouteTypes {
     | "/forgot-password"
     | "/notice"
     | "/reset-password"
+    | "/people/list"
     | "/serving/blockouts"
     | "/serving/lineup"
     | "/serving/my-serving"
@@ -339,6 +360,7 @@ export interface FileRouteTypes {
     | "/serving/templates/$templateId"
     | "/people/$personId"
     | "/serving/templates"
+    | "/people/households/$householdId/edit"
   id:
     | "__root__"
     | "/"
@@ -353,6 +375,7 @@ export interface FileRouteTypes {
     | "/notice"
     | "/reset-password"
     | "/serving/templates"
+    | "/people/list"
     | "/serving/blockouts"
     | "/serving/lineup"
     | "/serving/my-serving"
@@ -371,6 +394,7 @@ export interface FileRouteTypes {
     | "/serving/templates/$templateId"
     | "/people/$personId/"
     | "/serving/templates/"
+    | "/people/households/$householdId/edit"
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -495,6 +519,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof PeopleIndexRouteImport
       parentRoute: typeof PeopleRouteRoute
     }
+    "/people/list": {
+      id: "/people/list"
+      path: "/list"
+      fullPath: "/people/list"
+      preLoaderRoute: typeof PeopleListRouteImport
+      parentRoute: typeof PeopleRouteRoute
+    }
     "/serving/": {
       id: "/serving/"
       path: "/"
@@ -600,6 +631,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof ServingTemplatesTemplateIdRouteImport
       parentRoute: typeof ServingTemplatesRouteRoute
     }
+    "/people/households/$householdId/edit": {
+      id: "/people/households/$householdId/edit"
+      path: "/households/$householdId/edit"
+      fullPath: "/people/households/$householdId/edit"
+      preLoaderRoute: typeof PeopleHouseholdsHouseholdIdEditRouteImport
+      parentRoute: typeof PeopleRouteRoute
+    }
   }
 }
 
@@ -638,15 +676,19 @@ const GroupsRouteRouteChildren: GroupsRouteRouteChildren = {
 const GroupsRouteRouteWithChildren = GroupsRouteRoute._addFileChildren(GroupsRouteRouteChildren)
 
 interface PeopleRouteRouteChildren {
+  PeopleListRoute: typeof PeopleListRoute
   PeopleIndexRoute: typeof PeopleIndexRoute
   PeoplePersonIdEditRoute: typeof PeoplePersonIdEditRoute
   PeoplePersonIdIndexRoute: typeof PeoplePersonIdIndexRoute
+  PeopleHouseholdsHouseholdIdEditRoute: typeof PeopleHouseholdsHouseholdIdEditRoute
 }
 
 const PeopleRouteRouteChildren: PeopleRouteRouteChildren = {
+  PeopleListRoute: PeopleListRoute,
   PeopleIndexRoute: PeopleIndexRoute,
   PeoplePersonIdEditRoute: PeoplePersonIdEditRoute,
   PeoplePersonIdIndexRoute: PeoplePersonIdIndexRoute,
+  PeopleHouseholdsHouseholdIdEditRoute: PeopleHouseholdsHouseholdIdEditRoute,
 }
 
 const PeopleRouteRouteWithChildren = PeopleRouteRoute._addFileChildren(PeopleRouteRouteChildren)

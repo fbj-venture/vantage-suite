@@ -24,7 +24,7 @@ export function AnniversariesCard() {
   const { data: anniversaries } = useSuspenseQuery(anniversariesQuery)
   const navigate = useNavigate()
   const showDetails = (personId: string) =>
-    void navigate({ to: "/people/$personId", params: { personId } })
+    void navigate({ to: "/people/$personId", params: { personId }, search: { from: "dashboard" } })
 
   return (
     <>

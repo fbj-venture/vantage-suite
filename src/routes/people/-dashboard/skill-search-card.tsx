@@ -68,7 +68,11 @@ export function SkillSearchCard({ includeInactive }: { includeInactive: boolean 
                 type="button"
                 onClick={() => {
                   select(person.id)
-                  void navigate({ to: "/people/$personId", params: { personId: person.id } })
+                  void navigate({
+                    to: "/people/$personId",
+                    params: { personId: person.id },
+                    search: { from: "dashboard" },
+                  })
                 }}
                 className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2 text-left text-sm outline-none hover:bg-accent focus-visible:bg-accent"
               >

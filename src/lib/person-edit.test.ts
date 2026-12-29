@@ -360,3 +360,17 @@ describe("AddPersonSchema", () => {
     expect(add({ firstName: "", lastName: "" }).success).toBe(false)
   })
 })
+
+describe("PersonalSchema attendance", () => {
+  const parse = (isActive: boolean, isAttendee: boolean) =>
+    output(v.safeParse(PersonalSchema, { ...personal, isActive, isAttendee }))
+
+  it("never leaves an inactive person an attendee", () => {
+    expect(parse(false, true)).toMatchObject({ isActive: false, isAttendee: false })
+  })
+
+  it("leaves an active person's attendance alone", () => {
+    expect(parse(true, true).isAttendee).toBe(true)
+    expect(parse(true, false).isAttendee).toBe(false)
+  })
+})

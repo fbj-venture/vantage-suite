@@ -73,13 +73,13 @@ describe("server functions", () => {
         `getPersonSummary getPersonDetails getPersonSkills addPersonSkills removePersonSkill
          suggestSkills searchBySkills listAnniversaries listBirthdays listRecentPeople
          recordSelectedPerson removeRecentPerson clearRecentPeople searchPeople uploadPersonPhoto
-         deletePersonPhoto`,
+         deletePersonPhoto listPeople`,
       ),
       ...by(
         "people-editor",
         `moveHousehold addToHousehold removeFromHousehold makeMainHousehold setPrimaryContact
          renameHousehold findPeopleWithName createPerson updatePersonNames updatePersonDates
-         updatePersonPersonal saveContacts searchHouseholds`,
+         updatePersonPersonal saveContacts searchHouseholds getHousehold`,
       ),
       ...by(
         "viewer",

@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router"
 import type { ReactNode } from "react"
 
+import { parseCameFrom } from "#/lib/came-from"
 import { EmailLink, MapLink, PhoneLink } from "#/components/contact-link"
 import { DetailRow, FIT_LABEL_LIST, ReadOnlySwitch } from "#/components/detail-row"
 import { Badge } from "#/components/ui/badge"
@@ -77,6 +78,7 @@ function MemberRow({
     <Link
       to="/people/$personId"
       params={{ personId: member.id }}
+      search={true}
       className={`${className} text-foreground no-underline hover:bg-accent`}
     >
       {content}
@@ -188,7 +190,22 @@ export function PersonDetailsView({
           ? person.households.map((home) => (
               <div key={home.id} className="flex flex-col gap-2">
                 <p className="flex items-center gap-2 text-sm font-medium">
-                  {home.name}
+                  {person.canEdit ? (
+                    <Link
+                      to="/people/households/$householdId/edit"
+                      params={{ householdId: home.id }}
+                      // Back to this person, who still knows their own way back.
+                      search={(current) => ({
+                        from: "person",
+                        person: person.id,
+                        via: parseCameFrom(current),
+                      })}
+                    >
+                      {home.name}
+                    </Link>
+                  ) : (
+                    home.name
+                  )}
                   {person.households.length > 1 && home.isMain && (
                     <Badge variant="outline">Main</Badge>
                   )}

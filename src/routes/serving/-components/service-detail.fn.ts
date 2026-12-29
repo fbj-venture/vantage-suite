@@ -21,7 +21,7 @@ import { requireEditor } from "#/server/require-editor"
 import { requireScheduler } from "#/server/require-scheduler"
 import { requireServingViewer } from "#/server/require-serving-viewer"
 import { lineupServicesQuery } from "#/server/lineup.query"
-import { declineReasons, notifyStatuses } from "#/server/notify.query"
+import { answeredByOthers, declineReasons, notifyStatuses } from "#/server/notify.query"
 import * as services from "#/server/service-detail.query"
 import { fileUrl } from "#/server/storage"
 import { searchPeopleQuery } from "#/server/templates.query"
@@ -67,6 +67,7 @@ export const getServiceDetail = createServerFn({ method: "GET" })
       // Who has been told and what they answered, by assignment. For editors only.
       statuses: edits ? await notifyStatuses(db, data.serviceId) : {},
       declineReasons: edits ? await declineReasons(db, data.serviceId) : {},
+      answeredBy: edits ? await answeredByOthers(db, data.serviceId) : {},
       past: isPastService(found.startsAt, now),
       teams: edits
         ? teams

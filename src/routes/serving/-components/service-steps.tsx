@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 
 import { Button } from "#/components/ui/button"
-import { formatServiceDate } from "#/lib/service-schedule"
+import { formatServiceDate, formatShortDate } from "#/lib/service-schedule"
 
 type Step = { id: string; title: string; startsAt: Date } | null
 
@@ -18,8 +18,14 @@ export function ServiceSteps({
 }) {
   return (
     <div className="flex gap-1">
-      <StepButton to={previous} edit={edit} name="Previous" icon={<ChevronLeftIcon />} />
-      <StepButton to={next} edit={edit} name="Next" icon={<ChevronRightIcon />} />
+      <StepButton to={previous} edit={edit} name="Previous">
+        <ChevronLeftIcon />
+        {previous && formatShortDate(previous.startsAt)}
+      </StepButton>
+      <StepButton to={next} edit={edit} name="Next">
+        {next && formatShortDate(next.startsAt)}
+        <ChevronRightIcon />
+      </StepButton>
     </div>
   )
 }
@@ -28,29 +34,24 @@ function StepButton({
   to,
   edit,
   name,
-  icon,
+  children,
 }: {
   to: Step
   edit: boolean
   name: string
-  icon: React.ReactNode
+  children: React.ReactNode
 }) {
   if (!to) {
     return (
-      <Button
-        variant="outline"
-        size="icon"
-        disabled
-        aria-label={`No ${name.toLowerCase()} service`}
-      >
-        {icon}
+      <Button variant="outline" disabled aria-label={`No ${name.toLowerCase()} service`}>
+        {children}
       </Button>
     )
   }
   const label = `${name} service: ${formatServiceDate(to.startsAt)}, ${to.title}`
 
   return (
-    <Button asChild variant="outline" size="icon">
+    <Button asChild variant="outline">
       <Link
         to="/serving/services/$serviceId"
         params={{ serviceId: to.id }}
@@ -58,7 +59,7 @@ function StepButton({
         aria-label={label}
         title={label}
       >
-        {icon}
+        {children}
       </Link>
     </Button>
   )

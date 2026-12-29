@@ -18,6 +18,8 @@ import {
 } from "#/db/schema"
 import { chosenEmails, planNotifications, type Member, type PlannedEmail } from "#/lib/notify-plan"
 import { shortName } from "#/lib/person-format"
+import { answeredBy } from "#/lib/answered-by"
+import { recordBehalfReply } from "./behalf-reply"
 import { assignmentUnavailable, unavailableOn } from "./blockout.query"
 import type { Tx } from "./transaction"
 
@@ -91,6 +93,31 @@ export async function notifyStatuses<T extends Record<string, unknown>>(
         ? "declined"
         : (line.reply ?? (notified.has(key(line)) ? "waiting" : "not-notified")),
     ]),
+  )
+}
+
+/** Who answered for someone else, by assignment. Nobody for the person's own answer. */
+export async function answeredByOthers<T extends Record<string, unknown>>(
+  db: Db<T>,
+  serviceId: string,
+) {
+  const rows = await db
+    .select({
+      id: serviceTeamPerson.id,
+      reply: serviceTeamPerson.reply,
+      updatedBy: serviceTeamPerson.updatedBy,
+      accountName: user.name,
+    })
+    .from(serviceTeamPerson)
+    .innerJoin(serviceTeam, eq(serviceTeam.id, serviceTeamPerson.teamId))
+    .leftJoin(userPerson, eq(userPerson.personId, serviceTeamPerson.personId))
+    .leftJoin(user, eq(user.id, userPerson.userId))
+    .where(and(eq(serviceTeam.serviceId, serviceId), isNotNull(serviceTeamPerson.reply)))
+  return Object.fromEntries(
+    rows.flatMap((row): [string, string][] => {
+      const name = answeredBy(row.reply, row.updatedBy, row.accountName)
+      return name ? [[row.id, name]] : []
+    }),
   )
 }
 
@@ -211,6 +238,7 @@ export async function acceptAssignment<T extends Record<string, unknown>>(
       updatedBy: by,
     })
     .where(eq(serviceTeamPerson.id, assignmentId))
+  await recordBehalfReply(db, assignmentId, by)
   return { ok: true as const }
 }
 

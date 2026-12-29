@@ -240,7 +240,7 @@ export const serviceTeamPerson = servingSchema.table(
     personId: uuid()
       .notNull()
       .references(() => person.id, { onDelete: "cascade" }),
-    // What they, or their parent, said on My Serving. Null until then.
+    // What they, or someone answering for them, said. Null until then; updatedBy says who.
     reply: reply(),
     repliedAt: timestamp({ withTimezone: true }),
     repliedBy: text(),
@@ -258,6 +258,40 @@ export const serviceTeamPerson = servingSchema.table(
     index("service_team_person_team_idx").on(t.teamId),
     index("service_team_person_person_idx").on(t.personId),
   ],
+)
+
+// ---------------------------------------------------------------------------
+// People who let the other adults in their households answer for them: a row means they do.
+// ---------------------------------------------------------------------------
+
+export const householdAnswers = servingSchema.table("household_answers", {
+  personId: uuid()
+    .primaryKey()
+    .references(() => person.id, { onDelete: "cascade" }),
+  ...auditColumns,
+})
+
+// ---------------------------------------------------------------------------
+// Every acceptance or decline made for someone else: createdBy made it, at createdAt. Rows are only
+// added. No foreign keys, and names copied at the time, so it outlives the roster and the service.
+// ---------------------------------------------------------------------------
+
+export const behalfReply = servingSchema.table(
+  "behalf_reply",
+  {
+    id: id(),
+    assignmentId: uuid().notNull(), // The service_team_person answered for.
+    personId: uuid().notNull(),
+    personName: text().notNull(),
+    serviceTitle: text().notNull(),
+    startsAt: timestamp({ withTimezone: true }).notNull(),
+    team: text().notNull(),
+    role: text().notNull(),
+    reply: reply().notNull(),
+    declineReason: text(),
+    ...auditColumns,
+  },
+  (t) => [index("behalf_reply_person_idx").on(t.personId, t.createdAt)],
 )
 
 // ---------------------------------------------------------------------------

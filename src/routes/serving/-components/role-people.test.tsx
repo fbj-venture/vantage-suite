@@ -38,6 +38,7 @@ const html = (past: boolean, canEdit: boolean) =>
             unavailable: {},
             statuses: { "1": "accepted", "2": "declined", "3": "waiting", "4": "not-notified" },
             declineReasons: { "2": "Away that week" },
+            answeredBy: { "1": "Jane Smith", "2": "Sam Jones" },
           } as unknown as Service
         }
         role={role}
@@ -50,6 +51,7 @@ const html = (past: boolean, canEdit: boolean) =>
   )
 
 const SHOWN = ["accepted", "declined", "waiting", "not notified", "Away that week"]
+const ANSWERERS = ["(Jane Smith)", "(Sam Jones)"]
 
 describe.each([
   { view: "read-only", canEdit: false },
@@ -57,12 +59,12 @@ describe.each([
 ])("RolePeople $view", ({ canEdit }) => {
   it("shows where each person stands on a service to come", () => {
     const out = html(false, canEdit)
-    for (const text of SHOWN) expect(out).toContain(text)
+    for (const text of [...SHOWN, ...ANSWERERS]) expect(out).toContain(text)
   })
 
   it("shows only who served on a past service", () => {
     const out = html(true, canEdit)
-    for (const text of SHOWN) expect(out).not.toContain(text)
+    for (const text of [...SHOWN, ...ANSWERERS]) expect(out).not.toContain(text)
     for (const name of ["Ann", "Ben", "Cat", "Dan"]) expect(out).toContain(name)
   })
 })

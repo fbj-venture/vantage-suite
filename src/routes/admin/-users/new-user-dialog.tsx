@@ -31,6 +31,8 @@ export function NewUserDialog() {
         </Button>
       </DialogTrigger>
       <DialogContent
+        // Taller than the screen on a phone or a short window, so it scrolls.
+        className="max-h-[90dvh] overflow-y-auto"
         // Start in the person search, not on the first thing that can take focus.
         onOpenAutoFocus={(event) => {
           event.preventDefault()

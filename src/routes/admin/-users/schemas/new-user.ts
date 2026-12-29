@@ -1,5 +1,6 @@
 import * as v from "valibot"
 
+import { ConfirmPasswordSchema } from "#/lib/validators/new-password"
 import { passwordIssues } from "#/lib/validators/password"
 import { ProfileSchema } from "./profile"
 
@@ -32,9 +33,8 @@ const CONFIRM_MISMATCH = "Passwords do not match"
 /** Blur-time check for the confirmation field: filled in, and the same as the password. */
 export function confirmPasswordError(mode: EmailVerification, password: string, confirm: string) {
   if (mode === "send") return undefined
-  if (confirm.length === 0) return { message: CONFIRM_REQUIRED }
-  if (confirm !== password) return { message: CONFIRM_MISMATCH }
-  return undefined
+  const result = v.safeParse(ConfirmPasswordSchema, { password, confirmPassword: confirm })
+  return result.success ? undefined : { message: result.issues[0].message }
 }
 
 export const NewUserSchema = v.pipe(

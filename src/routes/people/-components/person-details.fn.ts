@@ -7,10 +7,13 @@ import { address, email, household, householdMember, person, phone } from "#/db/
 import {
   assertCan,
   canEditPeople,
+  canEditPhoto,
   canReadMedicalNotes,
   canViewPeople,
 } from "#/permissions/people-permissions"
+import { isOwnPerson } from "#/server/own-person"
 import { requirePeopleViewer } from "#/server/require-people-viewer"
+import { fileUrl } from "#/server/storage"
 
 /**
  * Everything held about one person, for the person page and the full details dialog: the person row, their household
@@ -45,6 +48,7 @@ export const getPersonDetails = createServerFn({ method: "GET" })
         isAttendee: person.isAttendee,
         phone: person.phone,
         email: person.email,
+        photoKey: person.photoKey,
         createdAt: person.createdAt,
         createdBy: person.createdBy,
         updatedAt: person.updatedAt,
@@ -91,6 +95,7 @@ export const getPersonDetails = createServerFn({ method: "GET" })
             lastName: person.lastName,
             isChild: person.isChild,
             isActive: person.isActive,
+            photoThumbnail: person.photoThumbnail,
           })
           .from(householdMember)
           .innerJoin(person, eq(person.id, householdMember.personId))
@@ -111,9 +116,12 @@ export const getPersonDetails = createServerFn({ method: "GET" })
 
     // Left out of the result on purpose: the audit columns of the contact rows, which the screens
     // do not show.
-    const personFields = row
+    const { photoKey, ...personFields } = row
+    const isOwn = await isOwnPerson(context.person.id, row.id)
     return {
       ...personFields,
+      photoUrl: photoKey ? await fileUrl(photoKey) : null,
+      canEditPhoto: canEditPhoto(context.ability, isOwn),
       medicalNotes,
       canEdit: canEditPeople(context.ability),
       households,

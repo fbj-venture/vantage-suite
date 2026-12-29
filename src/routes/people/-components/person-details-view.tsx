@@ -8,6 +8,7 @@ import { formatIsoDate } from "#/lib/date-format"
 import { capitalise, anniversaryWithYears, birthdateWithAge, shortName } from "#/lib/person-format"
 import type { PersonDetails } from "./person-details.fn"
 import { PersonSkills } from "./person-skills"
+import { PersonThumbnail } from "./person-thumbnail"
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -48,7 +49,8 @@ function MemberRow({
   const className = "flex w-full items-center justify-between gap-3 px-3 py-1.5 text-left"
   const content = (
     <>
-      <span className={isCurrent ? "font-medium" : undefined}>
+      <span className={`flex min-w-0 flex-1 items-center gap-2 ${isCurrent ? "font-medium" : ""}`}>
+        <PersonThumbnail thumbnail={member.photoThumbnail} />
         {shortName(member)}
         {isPrimary && <span className="text-muted-foreground"> · primary contact</span>}
       </span>

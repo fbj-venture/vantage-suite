@@ -1,11 +1,11 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { UserIcon } from "lucide-react"
 import { useNavigate } from "@tanstack/react-router"
 
-import { Badge } from "#/components/ui/badge"
+import { PersonThumbnail } from "../-components/person-thumbnail"
 import { BIRTHDAY_LOOKBACK_DAYS, BIRTHDAY_WINDOW_DAYS, daysAwayLabel } from "#/lib/birthdays"
 import { formatUpcomingDate } from "#/lib/person-format"
 import { birthdaysQuery } from "./dashboard.queries"
+import { SoonBadge } from "./soon-badge"
 
 /** How soon it is, with the age they turn when it is known: "Tomorrow · turns 55". */
 function badgeLabel(person: { daysAway: number; turns: number | null }) {
@@ -39,7 +39,7 @@ export function BirthdaysCard() {
                 onClick={() => showDetails(person.id)}
                 className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-accent"
               >
-                <UserIcon className="size-4 shrink-0 text-app-people" />
+                <PersonThumbnail thumbnail={person.photoThumbnail} />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate">{person.name}</span>
                   <span className="truncate text-xs text-muted-foreground">
@@ -47,17 +47,12 @@ export function BirthdaysCard() {
                   </span>
                   {/* On a phone the badge goes on a line of its own under the date. */}
                   <span className="mt-1 flex sm:hidden">
-                    <Badge variant={person.daysAway === 0 ? "default" : "secondary"}>
-                      {badgeLabel(person)}
-                    </Badge>
+                    <SoonBadge daysAway={person.daysAway}>{badgeLabel(person)}</SoonBadge>
                   </span>
                 </span>
-                <Badge
-                  variant={person.daysAway === 0 ? "default" : "secondary"}
-                  className="hidden sm:inline-flex"
-                >
+                <SoonBadge daysAway={person.daysAway} className="hidden sm:inline-flex">
                   {badgeLabel(person)}
-                </Badge>
+                </SoonBadge>
               </button>
             </li>
           ))}

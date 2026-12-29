@@ -113,6 +113,12 @@ export const person = peopleSchema.table(
     phone: text(), // E.164, same format as the phone table.
     email: text(), // Lower-cased, same as the email table.
 
+    // The photo's key in file storage (the bucket is private, so links are made when read), and a
+    // small copy of it, as a base64 data URL, for lists. Both null without a photo. Shown only in
+    // People, so never select them elsewhere.
+    photoKey: text(),
+    photoThumbnail: text(),
+
     ...auditColumns,
   },
   (t) => [

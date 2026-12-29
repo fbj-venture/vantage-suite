@@ -77,3 +77,7 @@ export function assertCan(ability: PeopleAbility, rule: (ability: PeopleAbility)
  */
 export const canEditSkills = (ability: PeopleAbility, isOwnRecord: boolean) =>
   canEditPeople(ability) || (isOwnRecord && canViewPeople(ability))
+
+/** Whether the user may change or remove a person's photo: an editor anyone's, a viewer their own. */
+export const canEditPhoto = (ability: PeopleAbility, isOwnRecord: boolean) =>
+  canEditPeople(ability) || (isOwnRecord && canViewPeople(ability))

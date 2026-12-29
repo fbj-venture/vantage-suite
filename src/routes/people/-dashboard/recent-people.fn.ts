@@ -25,6 +25,7 @@ export const listRecentPeople = createServerFn({ method: "GET" })
         nickname: person.nickname,
         lastName: person.lastName,
         isActive: person.isActive,
+        photoThumbnail: person.photoThumbnail,
       })
       .from(recentPerson)
       .innerJoin(person, eq(person.id, recentPerson.personId))

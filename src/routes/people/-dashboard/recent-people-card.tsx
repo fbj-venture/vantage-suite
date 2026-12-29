@@ -1,13 +1,15 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
-import { UserIcon, XIcon } from "lucide-react"
+import { XIcon } from "lucide-react"
 import { toast } from "sonner"
 
+import { PersonThumbnail } from "../-components/person-thumbnail"
 import { Badge } from "#/components/ui/badge"
 import { Button } from "#/components/ui/button"
 import { getRouteApi, useNavigate } from "@tanstack/react-router"
 
 import { useCanEditPeople } from "#/permissions/use-people-ability"
 import { EditPersonButton } from "./edit-person-button"
+import { useRecordSelected } from "./use-record-selected"
 import { recentPeopleQuery } from "./dashboard.queries"
 import { RecentLimitCombobox } from "./recent-limit-combobox"
 import { clearRecentPeople, removeRecentPerson } from "./recent-people.fn"
@@ -21,6 +23,7 @@ export function RecentPeopleCard() {
   const canEdit = useCanEditPeople(user.id)
   const { data: people } = useSuspenseQuery(recentPeopleQuery)
   const navigate = useNavigate()
+  const select = useRecordSelected()
   const showDetails = (personId: string) =>
     void navigate({ to: "/people/$personId", params: { personId } })
 
@@ -55,11 +58,13 @@ export function RecentPeopleCard() {
                 className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2 text-left text-sm hover:bg-accent"
               >
                 {/* Square-shouldered icon for people; the round one is kept for system users. */}
-                <UserIcon className="size-4 shrink-0 text-app-people" />
+                <PersonThumbnail thumbnail={person.photoThumbnail} />
                 <span className="min-w-0 flex-1 truncate">{person.name}</span>
                 {!person.isActive && <Badge variant="secondary">Inactive</Badge>}
               </button>
-              {canEdit && <EditPersonButton personId={person.id} name={person.name} />}
+              {canEdit && (
+                <EditPersonButton personId={person.id} name={person.name} onSelect={select} />
+              )}
               <Button
                 variant="ghost"
                 size="icon"

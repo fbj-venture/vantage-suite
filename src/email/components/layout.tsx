@@ -36,16 +36,9 @@ export function EmailLayout({
         <Body className="bg-gray-100 font-sans">
           <Preview>{preview}</Preview>
           <Container className="mx-auto my-10 max-w-xl rounded bg-white p-8">
-            <Heading as="h1" className="m-0 mb-6 text-2xl font-bold text-brand">
-              {/* The icon is the V of Vantage. */}
-              <Img
-                src={`cid:${ICON_CID}`}
-                alt="V"
-                width="22"
-                height="20"
-                style={{ display: "inline", verticalAlign: "baseline" }}
-              />
-              antage
+            <Heading as="h1" className="m-0 mb-6">
+              {/* The whole wordmark is an image: dark mode lightens coloured text, not images. */}
+              <Img src={`cid:${ICON_CID}`} alt="Vantage" width="150" height="42" />
             </Heading>
             {children}
           </Container>

@@ -65,7 +65,7 @@ describe("server functions", () => {
       ...by(
         "admin",
         `searchAccountPeople setUserActive deleteUser impersonateUser createUserAccount
-         setUserPermissions updateUserProfile sendPasswordLink getUser listUsers`,
+         setUserPermissions updateUserProfile sendPasswordLink getUser listUsers linkPerson`,
       ),
       // The skills functions check in the handler who may change whose.
       ...by(

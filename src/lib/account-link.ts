@@ -8,6 +8,26 @@ export const canHaveAccount = (person: MembershipFlags & { isChild: boolean }) =
   person.isActive && person.isAttendee && !person.isChild
 
 /**
+ * Why an existing account may not be linked to a person, or null when it may. An account using the
+ * person's email counts against them only when it is a different account.
+ */
+export function linkRefusal(
+  person: MembershipFlags & {
+    isChild: boolean
+    linkedUserId: string | null
+    emailUserId: string | null
+  },
+  userId: string,
+) {
+  if (!canHaveAccount(person)) return "That person cannot be given an account."
+  if (person.linkedUserId) return "That person already has an account."
+  if (person.emailUserId && person.emailUserId !== userId) {
+    return "That person's email belongs to a different account."
+  }
+  return null
+}
+
+/**
  * Why a linked account must be banned after a person changes, or null when it must not. Only the
  * change from active and attendee counts, so later saves do not undo an admin's reactivation.
  */

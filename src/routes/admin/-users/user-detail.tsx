@@ -21,6 +21,7 @@ import { ActiveDialog } from "./active-dialog"
 import { DeleteDialog } from "./delete-dialog"
 import { EditDialog } from "./edit-dialog"
 import { PermissionsForm } from "./permissions-form"
+import { LinkPersonDialog } from "./link-person-dialog"
 import { ProfileForm } from "./profile-form"
 import { SessionList } from "./session-list"
 import { ALL_LEVEL, levelLabel } from "./schemas/permissions"
@@ -138,6 +139,7 @@ export function UserDetail({ userId }: { userId: string }) {
               </Link>
             </Button>
           )}
+          {!personId && <LinkPersonDialog user={user} />}
           <Button variant="destructive" size="sm" onClick={() => setDeleteOpen(true)}>
             <Trash2Icon />
             Delete
@@ -176,28 +178,6 @@ export function UserDetail({ userId }: { userId: string }) {
           <Field label="Role">
             <Badge variant="secondary">{user.role ?? "user"}</Badge>
           </Field>
-          {personId && canEditPeople && (
-            <Field label="Person">
-              <span className="flex flex-wrap gap-x-4 gap-y-1">
-                <Link
-                  to="/people/$personId"
-                  params={{ personId }}
-                  search={{ from: "admin", user: user.id }}
-                  className="font-medium text-app-people underline-offset-4 hover:underline"
-                >
-                  View personal details in People
-                </Link>
-                <Link
-                  to="/people/$personId/edit"
-                  params={{ personId }}
-                  search={{ from: "admin", user: user.id }}
-                  className="font-medium text-app-people underline-offset-4 hover:underline"
-                >
-                  Edit in People
-                </Link>
-              </span>
-            </Field>
-          )}
           <Field label="User ID">
             <code>{user.id}</code>
           </Field>

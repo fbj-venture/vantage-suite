@@ -12,6 +12,7 @@ describe("the brand in emails", () => {
       lines: [],
     })
     expect(message.html).toContain(`src="cid:${ICON_CID}"`)
+    expect(message.html).toContain('alt="Vantage"')
     expect(message.text).not.toContain("cid:")
     expect(inlineImages(message.html)).toMatchObject([{ contentId: ICON_CID }])
     expect(inlineImages("<p>plain</p>")).toEqual([])
